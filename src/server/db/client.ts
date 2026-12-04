@@ -46,7 +46,8 @@ async function connect(): Promise<Db> {
     return drizzlePostgres(client, { schema }) as unknown as Db;
   }
   if (mode === "pglite-memory") return openPglite();
-  return openPglite(path.resolve(process.env.PGLITE_DIR || "./.data/pglite"));
+  // Runtime-only path (configurable), excluded from build-time file tracing.
+  return openPglite(path.resolve(/*turbopackIgnore: true*/ process.env.PGLITE_DIR || "./.data/pglite"));
 }
 
 const globalForDb = globalThis as unknown as { __nameStandardDb?: Promise<Db> };

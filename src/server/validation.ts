@@ -1,0 +1,77 @@
+import { z } from "zod";
+
+/** Request schemas for /api/v1. They mirror the engine input types. */
+
+export const gradeSchema = z.enum(["platinum", "gold", "silver", "standard", "basic"]);
+export const categorySchema = z.enum(["ai_laptop", "ai_workstation", "ai_desktop", "ai_2in1"]);
+export const orgTypeSchema = z.enum(["government", "enterprise", "education", "healthcare"]);
+export const workloadSchema = z.enum(["productivity_ai", "local_llm", "data_science", "creative", "field_mobile", "secure_operations"]);
+const slug = z.string().trim().min(1).max(120);
+
+export const deviceListQuery = z.object({
+  category: categorySchema.optional(),
+  grade: gradeSchema.optional(),
+  q: z.string().max(100).optional(),
+});
+
+export const slugBody = z.object({ slug });
+
+export const compareBody = z.object({
+  slugs: z
+    .array(slug)
+    .min(2, "Choose at least 2 devices to compare.")
+    .max(4, "Compare at most 4 devices at a time.")
+    .refine((s) => new Set(s).size === s.length, "Each device can only be compared once."),
+  baselineSlug: slug.optional(),
+});
+
+export const requirementsSchema = z
+  .object({
+    os: z.array(z.enum(["windows", "macos"])).min(1).optional(),
+    copilotPlus: z.boolean().optional(),
+    minRamGb: z.number().int().positive().max(1024).optional(),
+    maxWeightKg: z.number().positive().max(20).optional(),
+    minNpuTops: z.number().min(0).max(1000).optional(),
+  })
+  .default({});
+
+export const profileBody = z.object({
+  orgType: orgTypeSchema,
+  fleetSize: z.number().int().min(1).max(1_000_000),
+  workloads: z.array(workloadSchema).max(6).default([]),
+  requirements: requirementsSchema,
+  maxUnitPriceUsd: z.number().int().min(1).max(1_000_000).optional(),
+  minGrade: gradeSchema.optional(),
+});
+
+export const procurementBody = z.object({
+  title: z.string().trim().min(1).max(200),
+  organization: z.string().trim().min(1).max(200),
+  orgType: orgTypeSchema,
+  quantity: z.number().int().min(1, "Quantity must be at least 1.").max(100_000),
+  budgetUsd: z.number().int().min(1).max(10_000_000_000),
+  horizonYears: z.number().int().min(1).max(6),
+  minGrade: gradeSchema.optional(),
+  requirements: requirementsSchema,
+  extendedWarranty: z.boolean().default(true),
+  assumptions: z
+    .object({
+      energyPriceUsdPerKwh: z.number().min(0).max(5),
+      usageHoursPerYear: z.number().int().min(0).max(8760),
+      extendedWarrantyPctPerYear: z.number().min(0).max(50),
+    })
+    .partial()
+    .optional(),
+});
+
+export const evidencePatchBody = z
+  .object({
+    status: z.enum(["submitted", "pending", "verified", "rejected"]),
+    verifiedBy: z.enum(["manufacturer", "lab", "name_standard"]).optional(),
+  })
+  .refine((b) => b.status !== "verified" || b.verifiedBy !== undefined, {
+    message: "Say who verified the evidence: manufacturer, lab or name_standard.",
+    path: ["verifiedBy"],
+  });
+
+export const revokeBody = z.object({ reason: z.string().trim().min(1).max(300) });
