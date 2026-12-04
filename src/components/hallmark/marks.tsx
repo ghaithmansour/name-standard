@@ -1,13 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
+import logo from "../../../assets/brand/name-standard-light.png";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
 
-/** The official wordmark: NAME (Montserrat 800) over STANDARD (Montserrat 300), equal width. */
-export function Wordmark({ href = "/" }: { href?: string }) {
+/** The official logo (the supplied artwork, cropped and set in the site's ink on a transparent ground). */
+export function Wordmark({ href = "/", height = 44 }: { href?: string; height?: number }) {
   return (
-    <Link href={href} aria-label="Name Standard home" className="inline-flex flex-col items-stretch font-mark leading-[0.86] text-ink no-underline">
-      <span className="text-[31px] font-extrabold tracking-[0.01em]">NAME</span>
-      <span className="mt-[5px] text-[15.2px] font-light tracking-[0.075em]">STANDARD</span>
+    <Link href={href} aria-label="Name Standard home" className="inline-flex shrink-0 no-underline">
+      <Image src={logo} alt="" loading="eager" unoptimized style={{ height, width: "auto" }} />
     </Link>
   );
 }

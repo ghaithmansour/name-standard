@@ -6,6 +6,11 @@ import { analyzeProcurementRequest } from "@/server/services/analysis";
 import { issueCertificate } from "@/server/services/certificates";
 
 const isPdf = (b: Buffer) => b.subarray(0, 5).toString("latin1") === "%PDF-" && b.length > 2000;
+/** The supplied logo artwork is embedded as an image (509 × 214 px), not redrawn in type. */
+const hasLogo = (b: Buffer) => {
+  const s = b.toString("latin1");
+  return /\/Subtype \/Image/.test(s) && /\/Width 509\b/.test(s) && /\/Height 214\b/.test(s);
+};
 
 describe("PDF reports", () => {
   let db: Db;
@@ -34,6 +39,8 @@ describe("PDF reports", () => {
     const certificate = await renderCertificate(db, cert.code);
     expect(isPdf(certificate.pdf)).toBe(true);
     expect(certificate.filename).toBe(`name-standard-certificate-${cert.code}.pdf`);
+
+    for (const r of [evaluation, comparison, procurement, certificate]) expect(hasLogo(r.pdf), r.filename).toBe(true);
 
     expect(await db.$count(schema.reportLog)).toBe(before + 4);
   });

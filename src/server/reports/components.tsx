@@ -1,17 +1,19 @@
-import { Path, Svg, Text, View } from "@react-pdf/renderer";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Image, Path, Svg, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
 import { C, METAL, s } from "./theme";
 
-/** The official wordmark: NAME (Montserrat 800) over STANDARD (Montserrat 300), equal width. */
-export function Wordmark({ size = 1, color = C.ink }: { size?: number; color?: string }) {
-  return (
-    <View style={{ alignItems: "flex-start" }}>
-      <Text style={{ fontFamily: "Montserrat", fontWeight: 800, fontSize: 17 * size, letterSpacing: -0.2 * size, lineHeight: 1, color }}>NAME</Text>
-      <Text style={{ fontFamily: "Montserrat", fontWeight: 300, fontSize: 8.6 * size, letterSpacing: 0.55 * size, lineHeight: 1, marginTop: 1.5 * size, color }}>STANDARD</Text>
-    </View>
-  );
+/** The official logo: the supplied artwork, cropped, in print ink on a transparent ground (509 × 214 px). */
+let logo: Buffer | undefined;
+// Passed as bytes: a Windows path ("D:\…") would be read as a URL and the image silently dropped.
+const logoBytes = () => (logo ??= readFileSync(path.join(process.cwd(), "assets", "brand", "name-standard-dark.png")));
+
+export function Wordmark({ size = 1 }: { size?: number }) {
+  const height = 28 * size;
+  return <Image src={{ data: logoBytes(), format: "png" }} style={{ height, width: (height * 509) / 214 }} />;
 }
 
 /** Each grade has its own cartouche shape so grades read in grayscale print. 40×28 viewBox. */

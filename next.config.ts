@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // Native/WASM-heavy server packages are loaded from node_modules at runtime, not bundled.
   serverExternalPackages: ["@electric-sql/pglite", "@react-pdf/renderer"],
   // Read from disk at runtime: SQL migrations (embedded DB) and the fonts embedded in PDF reports.
-  outputFileTracingIncludes: { "/**": ["./drizzle/**", "./assets/fonts/**"] },
+  outputFileTracingIncludes: { "/**": ["./drizzle/**", "./assets/fonts/**", "./assets/brand/**"] },
   turbopack: {
     rules: {
       "*.css": {

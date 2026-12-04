@@ -24,7 +24,11 @@ async function render(db: Db, kind: (typeof reportLog.$inferInsert)["kind"], sub
   return { pdf, filename };
 }
 
-export const publicBaseUrl = () => (process.env.PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** Base of certificate QR links: PUBLIC_BASE_URL, else the Vercel production domain (a system variable), else the dev server. */
+export const publicBaseUrl = () => {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return (process.env.PUBLIC_BASE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
+};
 
 export async function renderEvaluationReport(db: Db, slug: string): Promise<Rendered> {
   const device = await getDevice(db, slug);
