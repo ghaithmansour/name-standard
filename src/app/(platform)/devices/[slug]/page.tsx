@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { CriteriaTrace, DimensionLedger } from "@/components/device/AssayLedger";
 import { bandRange, makerMark } from "@/components/device/bands";
 import { EvidenceActions } from "@/components/device/EvidenceActions";
@@ -52,7 +52,7 @@ function EvidenceDot({ status }: { status: EvidenceRow["status"] }) {
   return <span aria-hidden="true" className="mt-[5px] size-3 rounded-full border-[1.5px] border-dashed border-copper" />;
 }
 
-export default async function DevicePage({ params }: PageProps<"/devices/[slug]">) {
+async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
   const { slug } = await params;
   const db = await pageDb();
   const [device, { framework, bands }] = await Promise.all([loadDevice(slug), gradeBands(db)]);
@@ -188,5 +188,14 @@ export default async function DevicePage({ params }: PageProps<"/devices/[slug]"
         </section>
       </div>
     </div>
+  );
+}
+
+/** Streams the data-dependent content so navigation shows a placeholder immediately. */
+export default function Page(props: PageProps<"/devices/[slug]">) {
+  return (
+    <Suspense fallback={<div className="well flex min-h-[40vh] items-center justify-center" role="status"><span className="text-ink-3">Reading the assay record…</span></div>}>
+      <DeviceContent {...props} />
+    </Suspense>
   );
 }

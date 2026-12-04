@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bandRange } from "@/components/device/bands";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Devices" };
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export default async function DevicesPage({ searchParams }: PageProps<"/devices">) {
+async function DevicesContent({ searchParams }: PageProps<"/devices">) {
   const sp = await searchParams;
   const rawCategory = first(sp.category);
   const rawGrade = first(sp.grade);
@@ -105,5 +106,14 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
         )}
       </section>
     </div>
+  );
+}
+
+/** Streams the data-dependent content so navigation shows a placeholder immediately. */
+export default function Page(props: PageProps<"/devices">) {
+  return (
+    <Suspense fallback={<div className="well flex min-h-[40vh] items-center justify-center" role="status"><span className="text-ink-3">Opening the specimen tray…</span></div>}>
+      <DevicesContent {...props} />
+    </Suspense>
   );
 }
