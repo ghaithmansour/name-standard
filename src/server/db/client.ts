@@ -38,11 +38,21 @@ async function openPglite(dataDir?: string): Promise<Db> {
   return db;
 }
 
+/**
+ * Driver settings for Supabase's transaction pooler (Supavisor, port 6543):
+ * - prepare: false — the pooler hands each transaction to any server connection, so named statements cannot be reused.
+ * - max_pipeline: 1 — the pooler stalls on queries pipelined on one connection; with more concurrent queries than
+ *   connections the driver would pipeline, and the page never finishes. One query in flight per connection; extra queries queue.
+ * - idle_timeout — close idle sockets before the pooler, or a suspended serverless function, silently drops them.
+ */
+export function postgresOptions() {
+  return { prepare: false, max: 5, max_pipeline: 1, idle_timeout: 20, connect_timeout: 10 } as const;
+}
+
 async function connect(): Promise<Db> {
   const mode = dbMode();
   if (mode === "postgres") {
-    // prepare:false — required by Supabase's transaction pooler (PgBouncer).
-    const client = postgres(process.env.DATABASE_URL!, { prepare: false, max: 5 });
+    const client = postgres(process.env.DATABASE_URL!, postgresOptions());
     return drizzlePostgres(client, { schema }) as unknown as Db;
   }
   if (mode === "pglite-memory") return openPglite();

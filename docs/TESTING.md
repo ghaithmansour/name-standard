@@ -45,16 +45,17 @@ Development followed test-first practice: each behaviour's test was written and 
 | `integration/services` | One completed evaluation, one active certificate and one active framework enforced by the database; a certificate column edited outside the platform is reported as tampered; filters; device detail (EliteBook X G1a: 84.2, Gold band, Silver awarded); evidence verification re-grades Silver → Gold; certificate valid, case-insensitive, expired, superseded after evidence rejection, tampered after a payload edit, superseded on re-issue, revoked; Basic not certifiable; dashboard totals |
 | `integration/analysis` | Candidates and OS family; 4-device comparison; unknown device; government Gold-minimum profile; procurement persisted |
 | `integration/api` | Every endpoint's success path; 400 for invalid category, comparisons, quantity 0, malformed JSON; 404 for unknown resources; 401 without passcode; 409 for Basic; re-grading through PATCH; demo reset |
-| `integration/reports` | All four PDFs render (valid header, > 2 KB) and are logged; unknown subjects 404; route returns `application/pdf` as an attachment |
+| `integration/reports` | All four PDFs render (valid header, > 2 KB), embed the logo artwork and are logged; unknown subjects 404; route returns `application/pdf` as an attachment |
+| `unit/db-client` | The Postgres client never pipelines (`max_pipeline: 1`) or prepares statements, and closes idle sockets: Supabase's transaction pooler stalls on pipelined queries |
+| `unit/public-base-url` | Certificate QR links: `PUBLIC_BASE_URL`, else the Vercel production domain, else localhost |
 
 ## Latest results
 
 Run on 4 Dec 2026 (Node 26, Windows 11):
 
 ```
-Test Files  20 passed (20)
-     Tests  141 passed (141)
-  Duration  25.9 s
+Test Files  23 passed (23)
+     Tests  154 passed (154)
 ```
 
 Coverage (`npm run test:coverage`):
@@ -93,7 +94,9 @@ The tests drive the installed Chrome against `next dev` on an in-memory database
 | `demo-flow` | The whole investor demo in one pass: overview → held back → verified → Gold → certificate → public verification → comparison → recommendation → procurement → PDF |
 | `passcode` | With `DEMO_PASSCODE` set: writes prompt for it, a wrong passcode is rejected, the right one succeeds; reading needs none |
 
-Latest run (4 Dec 2026): **32 passed** (default run, 1.2 min) and **2 passed** (passcode run).
+Latest run (4 Dec 2026): **33 passed** (default run, 1.9 min) and **2 passed** (passcode run).
+
+The browser suite runs against `next dev` with in-memory PGlite. Production rendering against Supabase was checked separately with `next build && next start` on the real database: every page completed with its data in 0.4–2.4 s over three rounds. Before the `max_pipeline` fix, Overview and Devices never finished.
 
 ## Not yet covered
 

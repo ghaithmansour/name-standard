@@ -1,5 +1,7 @@
 # Deployment and operation
 
+**Live:** https://name-standard.vercel.app (Vercel functions in Seoul, `icn1`; Supabase Postgres in `ap-northeast-2`). Health: https://name-standard.vercel.app/api/v1/health
+
 ## Environments
 
 | Environment | Database | How |
@@ -13,10 +15,10 @@
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | Production | Postgres connection string. For Supabase, use the **Transaction pooler** string (port 6543); the client sets `prepare: false` for the pooler. |
+| `DATABASE_URL` | Production | Postgres connection string. For Supabase, use the **Transaction pooler** string (port 6543); the client sets `prepare: false` and `max_pipeline: 1` for the pooler (see Troubleshooting). |
 | `PGLITE_DIR` | No | Embedded database folder (default `./.data/pglite`); `memory` gives an in-memory database |
 | `DEMO_PASSCODE` | Recommended for shared links | When set, write actions require this passcode (header `x-demo-passcode`) |
-| `PUBLIC_BASE_URL` | Production | Base URL encoded in certificate QR codes, e.g. `https://name-standard.vercel.app` |
+| `PUBLIC_BASE_URL` | No | Base URL encoded in certificate QR codes, e.g. `https://name-standard.vercel.app`. On Vercel it defaults to the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`); set it only for a custom domain. |
 
 Locally, put these in `.env.local`; it is git-ignored. The CLI scripts read `.env.local`, then `.env`.
 
@@ -36,24 +38,25 @@ Production never migrates automatically. Migrations are applied explicitly, so c
 ## Vercel
 
 1. Push the repository to GitHub, then in Vercel choose **Add New → Project** and import it. The defaults are correct: framework Next.js, build command `next build`.
-2. Under **Settings → Environment Variables**, set `DATABASE_URL` (the pooler string), `PUBLIC_BASE_URL` (the production URL) and, for shared demos, `DEMO_PASSCODE`.
-3. Deploy. Check `https://<your-app>/api/v1/health`: it should report `dbMode: postgres` and framework `NSF 1.0`.
+2. Under **Settings → Environment Variables**, set `DATABASE_URL` (the pooler string) and, for shared demos, `DEMO_PASSCODE`. Set `PUBLIC_BASE_URL` only when serving from a custom domain.
+3. Deploy. Check `https://<your-app>/api/v1/health`: it should report `dbMode: postgres` and framework `NSF 1.0`. Use the production domain (`<project>.vercel.app`): per-deployment URLs are behind Vercel Authentication by default.
 
 Notes:
-- `next.config.ts` keeps PGlite and React-PDF as external server packages, and ships `drizzle/` (migrations) and `assets/fonts/` (PDF fonts) with the server functions.
-- The function region should be near the Supabase region, to keep database round-trips short.
+- `next.config.ts` keeps PGlite and React-PDF as external server packages, and ships `drizzle/` (migrations), `assets/fonts/` (PDF fonts) and `assets/brand/` (the logo) with the server functions.
+- `vercel.json` pins functions to `icn1` (Seoul), next to the Supabase region. If the database moves, change the region with it: a page makes several round-trips, and each one crosses the distance.
 
 ## Running a demo
 
 - **Reset before each demo:** `POST /api/v1/demo/reset` (with the passcode, if set), or locally `npm run db:seed -- --reset`. Every demo then starts from the same state; in particular, the HP EliteBook X G1a is back at Silver with its benchmark pending.
 - **Share safely:** set `DEMO_PASSCODE` so visitors can browse, compare and download reports but cannot change data.
-- **Verify by phone:** certificate PDFs carry a QR code to `PUBLIC_BASE_URL/verify/<code>`. This only works once `PUBLIC_BASE_URL` points at the deployed site.
+- **Verify by phone:** certificate PDFs carry a QR code to `<site>/verify/<code>`, using the Vercel production domain unless `PUBLIC_BASE_URL` says otherwise.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
 | `prepared statement "…" already exists` | Using the pooler with prepared statements. Use the Transaction pooler URL; the client already sets `prepare: false`. |
+| Pages show their frame but the data never arrives; the database lists sessions `active` with wait event `ClientRead` | The transaction pooler stalls on pipelined queries, which the driver sends when a page runs more queries at once than it has connections. The client sets `max_pipeline: 1`; keep it. Stuck sessions clear after the statement timeout (2 minutes). |
 | Health shows `pglite-memory` on Vercel | `DATABASE_URL` is not set for that environment (Production, Preview or Development). |
 | Empty catalogue on Supabase | Migrations ran but the seed did not: `npm run db:seed`. |
 | PDFs fail with a font error | `assets/fonts/` missing from the deployment; check `outputFileTracingIncludes` in `next.config.ts`. |
