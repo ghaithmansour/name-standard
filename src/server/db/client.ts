@@ -26,20 +26,15 @@ export function dbMode(): DbMode {
   return "pglite-file";
 }
 
-type EmptyHook = (db: Db) => Promise<void>;
-let onEmptyDatabase: EmptyHook | null = null;
-
-/** Registered by the seed module so a fresh embedded database fills itself on first use. */
-export function setEmptyDatabaseHook(hook: EmptyHook) {
-  onEmptyDatabase = hook;
-}
-
 async function openPglite(dataDir?: string): Promise<Db> {
   if (dataDir) mkdirSync(dataDir, { recursive: true });
   const client = dataDir ? new PGlite(dataDir) : new PGlite();
   const db = drizzlePglite(client, { schema }) as unknown as Db;
   await migrateDb(db, "pglite");
-  if (onEmptyDatabase && (await db.$count(schema.devices)) === 0) await onEmptyDatabase(db);
+  if ((await db.$count(schema.devices)) === 0) {
+    const { seedDatabase } = await import("./seed");
+    await seedDatabase(db);
+  }
   return db;
 }
 
@@ -67,7 +62,7 @@ export function getDb(): Promise<Db> {
   return globalForDb.__nameStandardDb;
 }
 
-/** Fresh, isolated in-memory database for tests: migrated and (when the hook is registered) seeded. */
+/** Fresh, isolated in-memory database for tests: migrated and seeded. */
 export async function createTestDb(): Promise<Db> {
   return openPglite();
 }

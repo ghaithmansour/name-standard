@@ -22,9 +22,9 @@ export const NSF_1_0: FrameworkDefinition = {
       label: "Hardware performance",
       weight: 30,
       criteria: [
-        { key: "cpu_cores", label: "CPU cores", field: "cpuCores", weight: 25, normalizer: { kind: "linear", min: 4, max: 16 }, unit: "cores" },
-        { key: "cpu_clock", label: "Peak CPU clock", field: "cpuMaxGhz", weight: 15, normalizer: { kind: "linear", min: 3.0, max: 5.5 }, unit: "GHz" },
-        { key: "memory", label: "Memory capacity", field: "ramGb", weight: 25, normalizer: { kind: "log", min: 8, max: 128 }, unit: "GB" },
+        { key: "cpu_cores", label: "CPU cores", field: "cpuCores", weight: 25, normalizer: { kind: "log", min: 4, max: 16 }, unit: "cores" },
+        { key: "cpu_clock", label: "Peak CPU clock", field: "cpuMaxGhz", weight: 15, normalizer: { kind: "linear", min: 2.5, max: 5.0 }, unit: "GHz" },
+        { key: "memory", label: "Memory capacity", field: "ramGb", weight: 25, normalizer: { kind: "log", min: 8, max: 64 }, unit: "GB" },
         {
           key: "memory_type",
           label: "Memory technology",
@@ -32,13 +32,13 @@ export const NSF_1_0: FrameworkDefinition = {
           weight: 10,
           normalizer: { kind: "enum_map", map: { lpddr5x: 100, unified: 100, ddr5: 85, lpddr5: 80, ddr4: 50 } },
         },
-        { key: "storage", label: "Storage capacity", field: "storageGb", weight: 10, normalizer: { kind: "log", min: 256, max: 4096 }, unit: "GB" },
+        { key: "storage", label: "Storage capacity", field: "storageGb", weight: 10, normalizer: { kind: "log", min: 256, max: 2048 }, unit: "GB" },
         {
           key: "graphics",
           label: "Graphics class",
           field: "gpuClass",
           weight: 15,
-          normalizer: { kind: "enum_map", map: { workstation: 100, discrete: 85, integrated_high: 65, integrated: 45 } },
+          normalizer: { kind: "enum_map", map: { workstation: 100, discrete: 85, integrated_high: 75, integrated: 55 } },
         },
       ],
     },
@@ -47,8 +47,8 @@ export const NSF_1_0: FrameworkDefinition = {
       label: "AI capability",
       weight: 30,
       criteria: [
-        { key: "npu", label: "NPU throughput", field: "npuTops", weight: 40, normalizer: { kind: "log", min: 10, max: 80 }, unit: "TOPS" },
-        { key: "platform_tops", label: "Platform AI throughput", field: "platformTops", weight: 20, normalizer: { kind: "log", min: 20, max: 1000 }, unit: "TOPS" },
+        { key: "npu", label: "NPU throughput", field: "npuTops", weight: 40, normalizer: { kind: "log", min: 10, max: 60 }, unit: "TOPS" },
+        { key: "platform_tops", label: "Platform AI throughput", field: "platformTops", weight: 20, normalizer: { kind: "log", min: 20, max: 250 }, unit: "TOPS" },
         {
           key: "ai_platform",
           label: "On-device AI platform",
@@ -108,7 +108,7 @@ export const NSF_1_0: FrameworkDefinition = {
       label: "Business usability",
       weight: 10,
       criteria: [
-        { key: "warranty_std", label: "Standard warranty", field: "warrantyStdYears", weight: 20, normalizer: { kind: "linear", min: 1, max: 3 }, unit: "years" },
+        { key: "warranty_std", label: "Standard warranty", field: "warrantyStdYears", weight: 20, normalizer: { kind: "linear", min: 0, max: 3 }, unit: "years" },
         { key: "warranty_max", label: "Maximum warranty", field: "warrantyMaxYears", weight: 10, normalizer: { kind: "linear", min: 3, max: 5 }, unit: "years" },
         { key: "battery", label: "Battery life (claimed)", field: "batteryLifeHours", weight: 20, normalizer: { kind: "linear", min: 8, max: 24 }, appliesTo: MOBILE, unit: "h" },
         { key: "weight", label: "Weight", field: "weightKg", weight: 20, normalizer: { kind: "inverse_linear", min: 1.0, max: 2.2 }, appliesTo: MOBILE, unit: "kg" },
