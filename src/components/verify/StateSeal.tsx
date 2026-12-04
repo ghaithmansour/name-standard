@@ -10,7 +10,7 @@ import { CARTOUCHE, SYMBOL } from "@/components/hallmark/marks";
 const SYMBOL_INK: Record<GradeKey, string> = { platinum: "#2b3238", gold: "#4a3408", silver: "#30363b", standard: "#f2f4f5", basic: "#ddd6cd" };
 const STAMP: Partial<Record<CertificateState, string>> = { expired: "Expired", superseded: "Superseded", revoked: "Revoked", tampered: "Tampered" };
 
-export function StateSeal({ state, grade, size = 188, compact = false }: { state: CertificateState; grade: GradeKey | null; size?: number; compact?: boolean }) {
+export function StateSeal({ state, grade, size = 188, compact = false, idPrefix = "seal" }: { state: CertificateState; grade: GradeKey | null; size?: number; compact?: boolean; /** Unique per instance: the page renders a phone and a desktop seal. */ idPrefix?: string }) {
   const alert = state === "revoked" || state === "tampered" || state === "not_found";
   const struck = state === "valid";
   const ringFill = struck && grade ? `url(#metal-${grade})` : alert ? "none" : "url(#metal-standard)";
@@ -18,7 +18,7 @@ export function StateSeal({ state, grade, size = 188, compact = false }: { state
   const ringText = state === "not_found" ? "NAME STANDARD · NO RECORD WITH THIS CODE · " : "NAME STANDARD · CERTIFICATE RECORD · SEALED · ";
   const textInk = alert ? "#D69062" : struck && grade ? SYMBOL_INK[grade] : "#e9edf0";
   const stamp = STAMP[state];
-  const id = `seal-${state}`;
+  const id = `${idPrefix}-${state}`;
 
   return (
     <svg width={size} height={size} viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={struck ? "drop-shadow-[0_10px_14px_rgba(0,0,0,0.55)]" : ""}>

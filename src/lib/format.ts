@@ -31,3 +31,6 @@ export function fmtMonth(yyyyMm: string): string {
   const [y, m] = yyyyMm.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 }
+
+/** Lower-case a leading capitalised word for use mid-sentence, keeping acronyms ("NPU ≥ 40 TOPS") intact. */
+export const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);

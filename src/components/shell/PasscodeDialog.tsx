@@ -49,7 +49,7 @@ export function PasscodeDialog() {
           Enter the demo passcode
         </h2>
         <p className="mt-0 mb-4 text-[14px] text-ink-2">This action changes demonstration data, so it is protected. Browsing, comparing and downloading reports do not need the passcode.</p>
-        {request?.wrong && <p className="mt-0 mb-3 text-[14px] text-copper">That passcode was not accepted. Check it and try again.</p>}
+        {request?.wrong && <p className="mt-0 mb-3 text-[14px] text-[#E8A57A]">That passcode was not accepted. Check it and try again.</p>}
         <label className="label" htmlFor="passcode">
           Passcode
         </label>
