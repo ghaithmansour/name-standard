@@ -14,15 +14,15 @@ export const MODULES = [
   { href: "/reports", label: "Reports" },
 ] as const;
 
-/** The eight modules as cabinet drawers; the current one is pulled out. */
-export function CabinetNav() {
-  const path = usePathname();
-  const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const isActive = (path: string | null, href: string) => path !== null && (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+
+/** The eight modules as cabinet drawers; the current one is pulled out. No hooks, so it can render as a fallback. */
+export function CabinetLinks({ path }: { path: string | null }) {
   return (
     <nav aria-label="Platform modules" className="order-3 -mx-[18px] basis-full overflow-x-auto px-[18px] pt-0.5 pb-1.5 [scrollbar-width:none] min-[1100px]:order-none min-[1100px]:mx-0 min-[1100px]:flex min-[1100px]:flex-1 min-[1100px]:basis-auto min-[1100px]:justify-center min-[1100px]:overflow-visible min-[1100px]:p-0">
       <ol className="m-0 flex list-none gap-0.5 p-0 min-[1100px]:gap-1.5">
         {MODULES.map((m) => {
-          const active = isActive(m.href);
+          const active = isActive(path, m.href);
           return (
             <li key={m.href}>
               <Link
@@ -42,4 +42,9 @@ export function CabinetNav() {
       </ol>
     </nav>
   );
+}
+
+/** Reads the current path (request-time data), so the layout renders it inside a Suspense boundary. */
+export function CabinetNav() {
+  return <CabinetLinks path={usePathname()} />;
 }

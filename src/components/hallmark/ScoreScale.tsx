@@ -47,9 +47,9 @@ export function ScoreScale({ score, grades, awarded }: { score: number; grades: 
             <span key={g.key} className={`metal-${g.key} rounded-[4px]`} />
           ))}
         </div>
-        <div className="absolute -top-1.5 bottom-0 w-0 border-l-[1.5px] border-ink" style={{ left: `${needlePosition(score, grades)}%` }} aria-hidden="true">
+        <div className="absolute -top-1.5 h-[24px] w-0 border-l-[1.5px] border-ink" style={{ left: `${needlePosition(score, grades)}%` }} aria-hidden="true">
           <span className="absolute -top-px -left-[6px] border-x-[5px] border-t-[7px] border-x-transparent border-t-ink" />
-          <span className="absolute bottom-[-2px] -left-[30px] w-[60px] text-center text-[12.5px] font-semibold text-ink">{score.toFixed(1)}</span>
+          <span className="absolute top-[25px] -left-[30px] w-[60px] text-center text-[12.5px] leading-none font-semibold text-ink">{score.toFixed(1)}</span>
         </div>
       </div>
     </figure>

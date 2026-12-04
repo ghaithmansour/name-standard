@@ -34,7 +34,7 @@ export function evidenceLevelRank(level: EvidenceLevel): number {
   return LEVEL_RANK[level];
 }
 
-const withUnit = (v: unknown, unit?: string) => (unit ? `${v} ${unit}` : String(v));
+const withUnit = (v: unknown, unit?: string) => (unit ? `${v} ${unit === "years" && v === 1 ? "year" : unit}` : String(v));
 
 export function checkGate(gate: GateDef, ctx: GradeContext): GateResult {
   const base = { label: gate.label, kind: gate.kind };

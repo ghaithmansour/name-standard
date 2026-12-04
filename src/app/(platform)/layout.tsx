@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { Wordmark } from "@/components/hallmark/marks";
-import { CabinetNav } from "@/components/shell/CabinetNav";
+import { CabinetLinks, CabinetNav } from "@/components/shell/CabinetNav";
 import { CompareTray } from "@/components/shell/CompareTray";
 
 export default function PlatformLayout({ children }: LayoutProps<"/">) {
@@ -10,7 +11,9 @@ export default function PlatformLayout({ children }: LayoutProps<"/">) {
       </a>
       <header className="flex flex-wrap items-center gap-3.5 border-b border-pewter px-[18px] pt-4 pb-2.5 min-[1100px]:flex-nowrap min-[1100px]:gap-9 min-[1100px]:px-10 min-[1100px]:pt-[18px] min-[1100px]:pb-3.5">
         <Wordmark />
-        <CabinetNav />
+        <Suspense fallback={<CabinetLinks path={null} />}>
+          <CabinetNav />
+        </Suspense>
         <CompareTray />
       </header>
       <main id="content" className="mx-auto max-w-[1520px] px-3.5 pt-5 pb-10 min-[760px]:px-10">
