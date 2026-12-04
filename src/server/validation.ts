@@ -28,6 +28,7 @@ export const compareBody = z.object({
 export const requirementsSchema = z
   .object({
     os: z.array(z.enum(["windows", "macos"])).min(1).optional(),
+    categories: z.array(categorySchema).min(1).optional(),
     copilotPlus: z.boolean().optional(),
     minRamGb: z.number().int().positive().max(1024).optional(),
     maxWeightKg: z.number().positive().max(20).optional(),

@@ -18,6 +18,8 @@ export interface ProcurementLine {
   name: string;
   grade: GradeKey;
   score: number;
+  /** Certifiable grade (Standard or above); only these can be the recommended best value. */
+  certifiable: boolean;
   unitPriceUsd: number;
   acquisitionUsd: number;
   warrantyUsd: number;
@@ -73,6 +75,7 @@ export function analyzeProcurement(input: ProcurementInput, candidates: Decision
       name: c.name,
       grade: c.evaluation.awardedGrade,
       score: c.evaluation.total,
+      certifiable: c.evaluation.certifiable,
       unitPriceUsd: unit,
       acquisitionUsd,
       warrantyUsd,
@@ -96,7 +99,7 @@ export function analyzeProcurement(input: ProcurementInput, candidates: Decision
     lines,
     excluded,
     assumptions: a,
-    bestValueSlug: lines.find((l) => l.withinBudget)?.slug ?? null,
+    bestValueSlug: lines.find((l) => l.withinBudget && l.certifiable)?.slug ?? null,
     withinBudgetCount: lines.filter((l) => l.withinBudget).length,
   };
 }

@@ -12,6 +12,8 @@ const candidate = (slug: string, priceUsd: number, spec: Partial<SpecSnapshot> =
   return { slug, name: slug, os: "windows", priceUsd, spec: s, evaluation: evaluateDevice({ spec: s, evidence: allVerified }, NSF_1_0) };
 };
 
+const RICH: Partial<SpecSnapshot> = { cpuCores: 12, ramGb: 32, platformTops: 80, aiPlatform: "copilot_plus", securedCore: true, fingerprint: true, irCamera: true, securitySuite: "Suite", zeroTouch: true, mdmSupported: true, biosRemoteMgmt: true };
+
 const input = (o: Partial<ProcurementInput> = {}): ProcurementInput => ({
   quantity: 100, budgetUsd: 150000, horizonYears: 4, requirements: {}, extendedWarranty: true, ...o,
 });
@@ -59,11 +61,21 @@ describe("analyzeProcurement", () => {
   });
 
   test("orders lines by value and picks the best line within budget", () => {
-    const r = analyzeProcurement(input({ budgetUsd: 400000 }), [candidate("dear", 3800), candidate("cheap", 1200), candidate("mid", 2000)]);
+    const r = analyzeProcurement(input({ budgetUsd: 400000 }), [candidate("dear", 3800, RICH), candidate("cheap", 1200, RICH), candidate("mid", 2000, RICH)]);
     expect(r.lines.map((l) => l.slug)).toEqual(["cheap", "mid", "dear"]);
     expect(r.lines[0].valueIndex).toBe(100);
     expect(r.bestValueSlug).toBe("cheap");
     expect(r.withinBudgetCount).toBe(2);
+  });
+
+  test("best value only considers certifiable devices (Standard or above)", () => {
+    const basic = candidate("basic-cheap", 200, { cpuCores: 8, ramGb: 16, platformTops: 60, aiPlatform: "copilot_plus", fingerprint: true });
+    const good = candidate("good", 1800, RICH);
+    expect(basic.evaluation.awardedGrade).toBe("basic");
+    expect(good.evaluation.certifiable).toBe(true);
+    const r = analyzeProcurement(input({ budgetUsd: 400000 }), [basic, good]);
+    expect(r.lines[0].slug).toBe("basic-cheap");
+    expect(r.bestValueSlug).toBe("good");
   });
 
   test("excludes devices that fail requirements", () => {

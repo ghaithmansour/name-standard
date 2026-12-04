@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Native/WASM-heavy server packages are loaded from node_modules at runtime, not bundled.
   serverExternalPackages: ["@electric-sql/pglite", "@react-pdf/renderer"],
-  // SQL migrations are read from disk at runtime (first request migrates an empty database).
-  outputFileTracingIncludes: { "/**": ["./drizzle/**"] },
+  // Read from disk at runtime: SQL migrations (embedded DB) and the fonts embedded in PDF reports.
+  outputFileTracingIncludes: { "/**": ["./drizzle/**", "./assets/fonts/**"] },
   turbopack: {
     rules: {
       "*.css": {

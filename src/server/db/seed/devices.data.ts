@@ -481,7 +481,7 @@ export const SEED_DEVICES: SeedDevice[] = [
       "country": "US",
       "website": "https://www.dell.com"
     },
-    "name": "Dell Dell Pro 14 Premium (PA14250)",
+    "name": "Dell Pro 14 Premium (PA14250)",
     "model": "Dell Pro 14 Premium (PA14250)",
     "category": "ai_laptop",
     "releaseYear": 2025,

@@ -29,7 +29,7 @@ export function scoreDimensions(spec: SpecSnapshot, f: FrameworkDefinition): { d
   const dimensions = f.dimensions.map((dim) => {
     const criteria: CriterionResult[] = dim.criteria.map((c) => {
       const rawValue = spec[c.field];
-      const base = { key: c.key, label: c.label, field: c.field, rawValue, weight: c.weight };
+      const base = { key: c.key, label: c.label, field: c.field, rawValue, weight: c.weight, ...(c.unit ? { unit: c.unit } : {}) };
       if (c.appliesTo && !c.appliesTo.includes(spec.category)) return { ...base, score: 0, status: "not_applicable" };
       const s = normalize(rawValue, c.normalizer);
       if (s === null) {

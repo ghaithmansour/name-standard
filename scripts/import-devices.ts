@@ -86,7 +86,7 @@ function convert(r: Research): SeedDevice {
   return {
     slug: r.slug,
     vendor: VENDORS[r.brand],
-    name: `${r.brand} ${r.model}`,
+    name: r.model.toLowerCase().startsWith(r.brand.toLowerCase()) ? r.model : `${r.brand} ${r.model}`,
     model: r.model,
     category: r.category,
     releaseYear: r.release_year,

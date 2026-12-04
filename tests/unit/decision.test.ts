@@ -75,6 +75,9 @@ describe("meetsRequirements", () => {
       "Weight 1.2 kg exceeds the 1 kg limit",
     ]);
   });
+  test("form factor not allowed", () => {
+    expect(meetsRequirements(candidate("desk", 600, { ...strong, category: "ai_desktop" }), { requirements: { categories: ["ai_laptop", "ai_2in1"] } })).toEqual(["AI desktop is not an allowed form factor"]);
+  });
   test("an eligible device has no reasons", () => expect(meetsRequirements(candidate("ok", 1000), { requirements: {} })).toEqual([]));
 });
 

@@ -1,6 +1,6 @@
-import { DIMENSION_LABEL, formatUsd, GRADE_LABEL } from "./labels";
+import { CATEGORY_LABEL, DIMENSION_LABEL, formatUsd, GRADE_LABEL } from "./labels";
 import { roundHalfUp } from "./round";
-import { DIMENSION_ORDER, GRADE_ORDER, type DimensionKey, type EvaluationResult, type GradeKey, type SpecSnapshot } from "./types";
+import { DIMENSION_ORDER, GRADE_ORDER, type DeviceCategory, type DimensionKey, type EvaluationResult, type GradeKey, type SpecSnapshot } from "./types";
 
 /**
  * Decision engine — SAMPLE rules, clearly labelled. Transparent and deterministic:
@@ -13,6 +13,8 @@ export type Workload = "productivity_ai" | "local_llm" | "data_science" | "creat
 
 export interface Requirements {
   os?: ("windows" | "macos")[];
+  /** Allowed form factors. */
+  categories?: DeviceCategory[];
   copilotPlus?: boolean;
   minRamGb?: number;
   maxWeightKg?: number;
@@ -108,6 +110,7 @@ export function meetsRequirements(
   const s = c.spec;
   const reasons: string[] = [];
   if (r.os && !r.os.includes(c.os)) reasons.push(`${OS_LABEL[c.os]} is not allowed by the requirements`);
+  if (r.categories && !r.categories.includes(s.category)) reasons.push(`${CATEGORY_LABEL[s.category]} is not an allowed form factor`);
   if (r.copilotPlus && s.aiPlatform !== "copilot_plus") reasons.push("Not a Copilot+ PC");
   if (r.minRamGb !== undefined && (s.ramGb === null || s.ramGb < r.minRamGb))
     reasons.push(`Memory ${s.ramGb ?? "unknown"} GB is below the required ${r.minRamGb} GB`);

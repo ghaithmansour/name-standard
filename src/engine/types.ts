@@ -118,6 +118,7 @@ export interface CriterionResult {
   rawValue: unknown;
   score: number;
   weight: number;
+  unit?: string;
   status: "scored" | "missing" | "not_applicable";
 }
 
