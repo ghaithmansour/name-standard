@@ -96,6 +96,14 @@ describe("certificates", () => {
     expect((await verifyCertificateByCode(db, c.code, "2027-01-01")).state).toBe("tampered");
   });
 
+  test("a certificate column edited outside the platform is reported as tampered, and the view shows the sealed values", async () => {
+    const c = await issueCertificate(db, "asus-expertbook-p5-p5405csa", "2026-12-04");
+    await db.update(schema.certificates).set({ grade: "platinum", score: 99.9 }).where(eq(schema.certificates.code, c.code));
+    const v = await verifyCertificateByCode(db, c.code, "2027-01-01");
+    expect(v.state).toBe("tampered");
+    expect(v.certificate).toMatchObject({ grade: c.payload.grade, score: c.payload.score });
+  });
+
   test("re-issuing supersedes the previous certificate; revoking is reported", async () => {
     const first = await issueCertificate(db, "dell-latitude-7455", "2026-12-04");
     const second = await issueCertificate(db, "dell-latitude-7455", "2026-12-05");
@@ -107,6 +115,25 @@ describe("certificates", () => {
 
   test("a Basic device cannot be certified", async () => {
     await expect(issueCertificate(db, "apple-mac-mini-m4")).rejects.toThrow(NotCertifiableError);
+  });
+});
+
+describe("integrity constraints", () => {
+  test("a device can hold only one completed evaluation and one active certificate", async () => {
+    const db = await createTestDb();
+    const [ev] = await db.select().from(schema.evaluations).where(eq(schema.evaluations.status, "completed")).limit(1);
+    const { id: _id, createdAt: _c, ...copy } = ev;
+    await expect(db.insert(schema.evaluations).values(copy)).rejects.toThrow();
+    const cert = await issueCertificate(db, "lenovo-thinkpad-p14s-gen6-amd", "2026-12-04");
+    const [row] = await db.select().from(schema.certificates).where(eq(schema.certificates.code, cert.code));
+    const { id: _cid, createdAt: _cc, ...certCopy } = row;
+    await expect(db.insert(schema.certificates).values({ ...certCopy, code: "NS-2026-1204-DUPE" })).rejects.toThrow();
+  });
+
+  test("only one framework can be active", async () => {
+    const db = await createTestDb();
+    const [fw] = await db.select().from(schema.frameworks).limit(1);
+    await expect(db.insert(schema.frameworks).values({ code: "NSF", version: "9.9", name: fw.name, status: "active", definition: fw.definition, checksum: fw.checksum })).rejects.toThrow();
   });
 });
 

@@ -63,13 +63,14 @@ export interface DeviceDetail extends DeviceSummary {
   certificate: CertificateView | null;
 }
 
+/** Displayed facts come from the sealed payload, never from the editable column copies. */
 export function toCertificateView(c: typeof certificates.$inferSelect): CertificateView {
   return {
-    code: c.code,
-    grade: c.grade,
-    score: c.score,
-    issuedAt: c.issuedAt,
-    expiresAt: c.expiresAt,
+    code: c.payload.code,
+    grade: c.payload.grade,
+    score: c.payload.score,
+    issuedAt: c.payload.issuedAt,
+    expiresAt: c.payload.expiresAt,
     status: c.status,
     fingerprint: c.fingerprint,
     payload: c.payload,

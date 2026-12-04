@@ -130,7 +130,11 @@ export const frameworks = pgTable(
     checksum: text("checksum").notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("frameworks_code_version_key").on(t.code, t.version)],
+  (t) => [
+    uniqueIndex("frameworks_code_version_key").on(t.code, t.version),
+    // Exactly one framework can be active at a time.
+    uniqueIndex("frameworks_one_active").on(t.status).where(sql`status = 'active'`),
+  ],
 );
 
 export const evidence = pgTable(
@@ -174,7 +178,11 @@ export const evaluations = pgTable(
     result: jsonb("result").$type<EvaluationResult>().notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index("evaluations_device_created_idx").on(t.deviceId, t.createdAt.desc())],
+  (t) => [
+    index("evaluations_device_created_idx").on(t.deviceId, t.createdAt.desc()),
+    // A device has at most one current (completed) evaluation, even under concurrent writes.
+    uniqueIndex("evaluations_one_completed_per_device").on(t.deviceId).where(sql`status = 'completed'`),
+  ],
 );
 
 export const dimensionScores = pgTable(
@@ -212,7 +220,12 @@ export const certificates = pgTable(
     payload: jsonb("payload").$type<CertificatePayload>().notNull(),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("certificates_code_key").on(t.code), index("certificates_device_idx").on(t.deviceId)],
+  (t) => [
+    uniqueIndex("certificates_code_key").on(t.code),
+    index("certificates_device_idx").on(t.deviceId),
+    // A device has at most one active certificate, even under concurrent writes.
+    uniqueIndex("certificates_one_active_per_device").on(t.deviceId).where(sql`status = 'active'`),
+  ],
 );
 
 export const certificateEvents = pgTable("certificate_events", {

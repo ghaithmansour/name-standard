@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "certificates_one_active_per_device" ON "certificates" USING btree ("device_id") WHERE status = 'active';--> statement-breakpoint
+CREATE UNIQUE INDEX "evaluations_one_completed_per_device" ON "evaluations" USING btree ("device_id") WHERE status = 'completed';--> statement-breakpoint
+CREATE UNIQUE INDEX "frameworks_one_active" ON "frameworks" USING btree ("status") WHERE status = 'active';

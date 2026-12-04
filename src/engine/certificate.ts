@@ -49,17 +49,26 @@ export function normalizeCode(input: string): string {
   return input.trim().toUpperCase();
 }
 
+/** Indexed copies of sealed fields kept in their own columns; they must agree with the payload. */
+export type CertificateColumns = Pick<CertificatePayload, "code" | "grade" | "score" | "issuedAt" | "expiresAt">;
+
 /**
- * Integrity first (a tampered record is reported as tampered whatever its status),
- * then lifecycle: revoked, superseded, expired, valid. `today` is YYYY-MM-DD.
+ * Integrity first (a tampered record is reported as tampered whatever its status): the payload
+ * must match its fingerprint and any stored column copies must match the payload. Then
+ * lifecycle: revoked, superseded, expired, valid. `today` is YYYY-MM-DD.
  */
 export function verifyCertificate(
-  stored: { payload: CertificatePayload; fingerprint: string; status: "active" | "superseded" | "revoked" } | null,
+  stored: { payload: CertificatePayload; fingerprint: string; status: "active" | "superseded" | "revoked"; columns?: CertificateColumns } | null,
   today: string,
 ): { state: CertificateState; recomputed: string | null } {
   if (!stored) return { state: "not_found", recomputed: null };
   const recomputed = fingerprint(stored.payload);
   if (recomputed !== stored.fingerprint) return { state: "tampered", recomputed };
+  const c = stored.columns;
+  const p = stored.payload;
+  if (c && (c.code !== p.code || c.grade !== p.grade || c.score !== p.score || c.issuedAt !== p.issuedAt || c.expiresAt !== p.expiresAt)) {
+    return { state: "tampered", recomputed };
+  }
   if (stored.status === "revoked") return { state: "revoked", recomputed };
   if (stored.status === "superseded") return { state: "superseded", recomputed };
   if (today > stored.payload.expiresAt) return { state: "expired", recomputed };
