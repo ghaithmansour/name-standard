@@ -10,3 +10,7 @@ coverage/
 test-results/
 playwright-report/
 .vercel
+/out/
+/build
+*.pem
+npm-debug.log*
