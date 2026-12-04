@@ -107,6 +107,12 @@ describe("recommend", () => {
     expect(r.rulesApplied.length).toBeGreaterThanOrEqual(3);
   });
 
+  test("a single data gap is reported in the singular", () => {
+    const complete = { ...strong, selfEncryptingDrive: true, biosRemoteMgmt: true, milStd810h: true, epeat: "gold" as const };
+    const r = recommend(profile(), [candidate("gap", 1500, { ...complete, cpuMaxGhz: null }), candidate("full", 1500, complete)]);
+    expect(r.ranked.find((x) => x.slug === "gap")!.tradeoffs).toContain("1 spec value not stated by the manufacturer");
+  });
+
   test("an empty candidate list returns an empty ranking", () => {
     expect(recommend(profile(), [])).toMatchObject({ ranked: [], excluded: [] });
   });

@@ -177,7 +177,8 @@ export function recommend(p: DecisionProfile, candidates: DecisionCandidate[], c
     const tradeoffs = diffs
       .filter((d) => d.diff <= -5)
       .map((d) => `${DIMENSION_LABEL[d.k]} ${d.score.toFixed(1)}, ${Math.abs(d.diff).toFixed(1)} below the shortlist average`);
-    if (c.evaluation.dataGaps.length) tradeoffs.push(`${c.evaluation.dataGaps.length} spec values not stated by the manufacturer`);
+    const gaps = c.evaluation.dataGaps.length;
+    if (gaps) tradeoffs.push(`${gaps} spec value${gaps === 1 ? "" : "s"} not stated by the manufacturer`);
     return { c, fit: fits[i], value, final, reasons, tradeoffs };
   });
 

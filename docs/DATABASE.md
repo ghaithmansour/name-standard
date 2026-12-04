@@ -1,0 +1,195 @@
+# Database
+
+Postgres, accessed through Drizzle ORM. The schema is defined in `src/server/db/schema.ts`, and SQL migrations are generated into `drizzle/`. The same migrations run on Supabase (production) and on PGlite (local development and tests).
+
+## Entity relationships
+
+```mermaid
+erDiagram
+  vendors ||--o{ devices : makes
+  devices ||--|| device_specs : "has"
+  devices ||--o{ evidence : "is supported by"
+  devices ||--o{ evaluations : "is evaluated in"
+  frameworks ||--o{ evaluations : "rules for"
+  evaluations ||--|{ dimension_scores : "breaks down into"
+  evaluations ||--o{ certificates : "backs"
+  devices ||--o{ certificates : "holds"
+  certificates ||--o{ certificate_events : "history"
+  devices ||--o{ activity_log : "appears in"
+
+  vendors {
+    uuid id PK
+    text slug UK
+    text name
+    text country
+    text website
+  }
+  devices {
+    uuid id PK
+    text slug UK
+    uuid vendor_id FK
+    text name
+    text model
+    device_category category
+    int release_year
+    text os
+    int price_usd
+    text price_date
+    text price_source_url
+  }
+  device_specs {
+    uuid device_id PK,FK
+    text soc
+    int cpu_cores
+    float npu_tops
+    float platform_tops
+    int ram_gb
+    text root_of_trust
+    bool secure_boot
+    text remote_mgmt
+    int warranty_std_years
+    text_array source_urls
+    text confidence
+  }
+  frameworks {
+    uuid id PK
+    text code
+    text version
+    framework_status status
+    jsonb definition
+    text checksum
+  }
+  evidence {
+    uuid id PK
+    uuid device_id FK
+    evidence_type type
+    text title
+    text url
+    evidence_status status
+    verifier verified_by
+    bool demo
+  }
+  evaluations {
+    uuid id PK
+    uuid device_id FK
+    uuid framework_id FK
+    evaluation_status status
+    numeric total_score
+    grade score_band
+    grade awarded_grade
+    jsonb input_snapshot
+    text input_hash
+    jsonb result
+  }
+  dimension_scores {
+    uuid evaluation_id PK,FK
+    text dimension_key PK
+    int weight
+    numeric score
+    numeric contribution
+  }
+  certificates {
+    uuid id PK
+    text code UK
+    uuid evaluation_id FK
+    uuid device_id FK
+    grade grade
+    numeric score
+    date issued_at
+    date expires_at
+    certificate_status status
+    text fingerprint
+    jsonb payload
+  }
+  certificate_events {
+    uuid id PK
+    uuid certificate_id FK
+    text kind
+    timestamptz at
+    text detail
+  }
+  procurement_requests {
+    uuid id PK
+    text title
+    org_type org_type
+    int quantity
+    int budget_usd
+    int horizon_years
+    jsonb input
+    jsonb result
+  }
+  recommendation_runs {
+    uuid id PK
+    jsonb profile
+    jsonb result
+  }
+  report_log {
+    uuid id PK
+    text kind
+    jsonb subject
+    text sha256
+  }
+  activity_log {
+    uuid id PK
+    timestamptz at
+    text kind
+    text text
+    uuid device_id FK
+  }
+```
+
+## Tables
+
+| Table | Purpose | Notes |
+|---|---|---|
+| `vendors` | Manufacturers | `slug` unique |
+| `devices` | Catalogue entry: model, category, OS, indicative price with date and source | `slug` unique; index on `category` |
+| `device_specs` | One row per device. Typed columns for every value the framework scores, plus descriptive fields (SoC, GPU, display, battery test) | `source_urls text[]` is required; `confidence` high, medium or low |
+| `frameworks` | Versioned evaluation frameworks; `definition` holds the full rules as JSON | Unique `(code, version)`; exactly one `active` |
+| `evidence` | Spec sheets, security attestations and NPU benchmarks per device, with status and verifier | `demo = true` marks illustrative records |
+| `evaluations` | Every evaluation run: input snapshot, input hash, full result trace, score band and awarded grade | Status `completed` or `superseded`; index `(device_id, created_at desc)` |
+| `dimension_scores` | Normalised per-dimension results for querying and analytics | PK `(evaluation_id, dimension_key)` |
+| `certificates` | Issued certificates with payload and SHA-256 fingerprint | `code` unique; status `active`, `superseded` or `revoked` |
+| `certificate_events` | Certificate history: issued, superseded, revoked, verified_lookup | Cascades with the certificate |
+| `procurement_requests` | Each procurement analysis: inputs and the full result | Used to regenerate PDFs |
+| `recommendation_runs` | Each decision-engine run: profile and result | Audit of recommendations |
+| `report_log` | Every generated PDF, with the SHA-256 of its bytes | Report integrity trail |
+| `activity_log` | Human-readable audit trail shown on the dashboard | Index on `at desc` |
+
+## Enumerations
+
+| Enum | Values |
+|---|---|
+| `device_category` | ai_laptop, ai_workstation, ai_desktop, ai_2in1 |
+| `grade` | platinum, gold, silver, standard, basic |
+| `evidence_type` | spec_sheet, security_attestation, npu_benchmark |
+| `evidence_status` | submitted, pending, verified, rejected |
+| `verifier` | manufacturer, lab, name_standard |
+| `evaluation_status` | completed, superseded |
+| `certificate_status` | active, superseded, revoked (expiry is computed from `expires_at`) |
+| `org_type` | government, enterprise, education, healthcare |
+| `framework_status` | draft, active, retired |
+
+## Integrity rules
+
+- Deleting a device cascades to its specs, evidence, evaluations, dimension scores, certificates and activity. Vendors and frameworks are referenced without cascade.
+- Each device has at most one `completed` evaluation. `runEvaluation` supersedes the previous one in the same transaction.
+- When a re-evaluation changes the awarded grade, any `active` certificate for the device becomes `superseded`, with a `certificate_events` record.
+- Issuing a certificate supersedes the device's previous active certificate in the same transaction.
+- Monetary values are whole US dollars (`integer`). Scores are `numeric(5,1)`; contributions are `numeric(6,2)`.
+
+## Migrations
+
+```bash
+npm run db:generate   # after editing schema.ts: writes drizzle/NNNN_*.sql
+npm run db:migrate    # applies pending migrations to DATABASE_URL (or the embedded DB)
+```
+
+Embedded databases migrate themselves on first connection. Supabase is migrated explicitly, so concurrent serverless cold starts never race on DDL.
+
+## Seed data
+
+- `data/devices-research.json`: 18 researched devices with sources and confidence notes. `scripts/import-devices.ts` maps free-text research fields to the scored enumerations and writes `src/server/db/seed/devices.data.ts`.
+- 17 devices are seeded. The NVIDIA DGX Spark is excluded because it has no NPU: GPU-class AI systems are out of scope for NSF v1.0 and planned for a v1.1 criteria set.
+- `src/server/db/seed/evidence.data.ts` sets evidence states so the catalogue shows every part of the grading mechanism. See `docs/METHODOLOGY.md` for the resulting grades.
+- `npm run db:seed` seeds an empty database; `npm run db:seed -- --reset` or `POST /api/v1/demo/reset` truncates everything and reloads.
