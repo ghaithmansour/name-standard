@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lowerFirst } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
 import { AddToCompare } from "@/components/shell/CompareTray";
 import { CATEGORY_LABEL, formatUsd, GRADE_LABEL } from "@/engine/labels";
@@ -6,7 +7,6 @@ import { fmtScore } from "@/lib/format";
 import type { DeviceSummary } from "@/server/services/devices";
 
 /** Lower-case a sentence-case label for use mid-sentence, leaving acronyms (NPU, TPM) alone. */
-const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
 /** Slight, deterministic tilt so the paper tags lie in the tray like real ones. */
 const TILT = ["-1.4deg", "0.9deg", "-0.5deg", "1.3deg", "-0.9deg"];

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { GRADE_LABEL } from "@/engine/labels";
 import { GRADE_ORDER } from "@/engine/types";
-import { fmtScore } from "@/lib/format";
+import { fmtScore, lowerFirst } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
 import { SampleNote, SectionTitle, Well } from "@/components/hallmark/ui";
+import { ResetDemo } from "@/components/shell/ResetDemo";
 import { pageDb } from "@/server/page-data";
 import { getDashboard } from "@/server/services/dashboard";
 import { getDevice, listDevices } from "@/server/services/devices";
@@ -108,7 +109,7 @@ export default async function OverviewPage() {
                     </Link>
                     <p className="m-0 text-[14px] text-ink-2">
                       Score {fmtScore(e.total)} is in the {GRADE_LABEL[e.scoreBand]} range; awarded {GRADE_LABEL[e.awardedGrade]}. Held back by{" "}
-                      <span className="text-copper">{top.gates.map((g) => g.label.toLowerCase()).join(", ")}</span>.
+                      <span className="text-copper">{top.gates.map((g) => lowerFirst(g.label)).join(", ")}</span>.
                     </p>
                   </li>
                 );
@@ -132,6 +133,9 @@ export default async function OverviewPage() {
               </li>
             ))}
           </ol>
+          <div className="mt-5 border-t border-pewter pt-4">
+            <ResetDemo />
+          </div>
         </Well>
 
         <Well aria-labelledby="act-title">

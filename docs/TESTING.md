@@ -52,8 +52,8 @@ Development followed test-first practice: each behaviour's test was written and 
 Run on 4 Dec 2026 (Node 26, Windows 11):
 
 ```
-Test Files  17 passed (17)
-     Tests  132 passed (132)
+Test Files  20 passed (20)
+     Tests  141 passed (141)
   Duration  25.9 s
 ```
 
@@ -93,7 +93,7 @@ The tests drive the installed Chrome against `next dev` on an in-memory database
 | `demo-flow` | The whole investor demo in one pass: overview → held back → verified → Gold → certificate → public verification → comparison → recommendation → procurement → PDF |
 | `passcode` | With `DEMO_PASSCODE` set: writes prompt for it, a wrong passcode is rejected, the right one succeeds; reading needs none |
 
-Latest run (4 Dec 2026): **29 passed** (default run, 1.2 min) and **2 passed** (passcode run).
+Latest run (4 Dec 2026): **32 passed** (default run, 1.2 min) and **2 passed** (passcode run).
 
 ## Not yet covered
 

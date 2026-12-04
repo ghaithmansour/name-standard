@@ -51,10 +51,10 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
     <article className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <header className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-5 text-center min-[760px]:grid-cols-[auto_minmax(0,1fr)] min-[760px]:items-center min-[760px]:justify-items-start min-[760px]:gap-9 min-[760px]:text-left">
         <div className="max-[759px]:hidden">
-          <StateSeal state={state} grade={cert?.grade ?? null} size={188} />
+          <StateSeal idPrefix="seal-wide" state={state} grade={cert?.grade ?? null} size={188} />
         </div>
         <div className="min-[760px]:hidden">
-          <StateSeal state={state} grade={cert?.grade ?? null} size={150} />
+          <StateSeal idPrefix="seal-phone" state={state} grade={cert?.grade ?? null} size={150} />
         </div>
         <div className="min-w-0">
           <p className="m-0 mb-1.5 text-[13.5px] text-ink-3">

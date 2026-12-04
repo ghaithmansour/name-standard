@@ -68,7 +68,7 @@ const describedBy = (id: string, hint?: ReactNode, error?: string) => [hint ? `$
 export function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-1.5 mb-0 flex gap-1.5 text-[13px] leading-snug text-copper">
+    <p id={id} className="mt-1.5 mb-0 flex gap-1.5 text-[13px] leading-snug text-[#E8A57A]">
       <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" className="mt-[3px] shrink-0">
         <path d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
