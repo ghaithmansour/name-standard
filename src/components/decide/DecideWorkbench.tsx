@@ -7,11 +7,11 @@ import { CATEGORY_LABEL } from "@/engine/labels";
 import type { DeviceCategory, GradeKey } from "@/engine/types";
 import { SampleNote } from "@/components/hallmark/ui";
 import { notify } from "@/components/shell/Notices";
-import { CheckChips, ErrorSummary, mapDetails, MIN_GRADE_OPTIONS, parseNumber, RadioChips, TextField, Toggle, type FieldErrors, type FieldMeta } from "@/components/procure/fields";
+import { CheckChips, ErrorSummary, mapDetails, MIN_GRADE_OPTIONS, parseNumber, RadioChips, TextField, Toggle, type FieldErrors, type FieldMeta } from "@/components/hallmark/fields";
 import { ApiClientError, apiFetch } from "@/lib/client/api";
 import type { RecommendationResponse } from "@/server/services/analysis";
 import { DecideResults } from "./DecideResults";
-import { WeightBar } from "./WeightBar";
+import { WeightBar } from "@/components/hallmark/WeightBar";
 
 type Os = "windows" | "macos";
 

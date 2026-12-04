@@ -3,7 +3,7 @@ import { formatUsd, GRADE_LABEL } from "@/engine/labels";
 import { GRADE_ORDER } from "@/engine/types";
 import { GradeMark } from "@/components/hallmark/marks";
 
-/** Form primitives shared by the Decide and Procure forms: tray fields, chip choices and inline errors. */
+/** Form primitives shared by the Decide, Procure, Certify and Verify forms: tray fields, chip choices and inline errors. */
 
 export type FieldErrors = Record<string, string>;
 

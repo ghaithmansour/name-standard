@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { GRADE_LABEL } from "@/engine/labels";
 import { GRADE_ORDER } from "@/engine/types";
-import { fmtScore, lowerFirst } from "@/lib/format";
+import { fmtDateTime, fmtScore, lowerFirst } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
-import { SampleNote, SectionTitle, Well } from "@/components/hallmark/ui";
+import { PageHeader, SampleNote, SectionTitle, Well } from "@/components/hallmark/ui";
 import { ResetDemo } from "@/components/shell/ResetDemo";
 import { pageDb } from "@/server/page-data";
 import { getDashboard } from "@/server/services/dashboard";
-import { getDevice, listDevices } from "@/server/services/devices";
+import { listDevices } from "@/server/services/devices";
 
 const DEMO_PATH = [
   { href: "/devices/hp-elitebook-x-g1a-14", text: "Open the HP EliteBook X G1a evaluation: 84.2 is in the Gold range, but Silver is awarded." },
@@ -19,13 +19,10 @@ const DEMO_PATH = [
   { href: "/procure", text: "Size a purchase against a budget and download the report." },
 ];
 
-const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-
 export default async function OverviewPage() {
   const db = await pageDb();
   const [d, devices] = await Promise.all([getDashboard(db), listDevices(db)]);
-  const heldSummaries = devices.filter((x) => x.scoreBand && x.awardedGrade && x.scoreBand !== x.awardedGrade);
-  const held = (await Promise.all(heldSummaries.map((x) => getDevice(db, x.slug)))).filter((x) => x !== null);
+  const held = devices.filter((x) => x.heldBack !== null);
   const maxCount = Math.max(1, ...Object.values(d.gradeDistribution));
 
   const readings = [
@@ -37,23 +34,25 @@ export default async function OverviewPage() {
 
   return (
     <div className="grid gap-[22px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-[70ch]">
-          <h1 className="text-[38px] leading-[1.08]">AI device intelligence</h1>
-          <p className="mt-2 mb-0 text-[15.5px] text-ink-2">
+      <PageHeader
+        title="AI device intelligence"
+        lead={
+          <>
             Every device is measured against the {d.framework.name} v{d.framework.version}. A grade is awarded only when the score reaches its range and the evidence and requirements behind it hold.
-          </p>
-        </div>
-        <Link href="/evaluate" className="flex items-center gap-3 rounded-md px-4 py-3 no-underline shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)] hover:shadow-[inset_0_0_0_1px_rgba(236,232,222,0.6)]">
-          <span className="font-engrave text-[20px]">
-            {d.framework.code} v{d.framework.version}
-          </span>
-          <span className="text-[12.5px] text-ink-3">
-            checksum <span className="mono">{d.framework.checksum.slice(0, 12)}…</span>
-          </span>
-          {d.framework.sample && <SampleNote />}
-        </Link>
-      </div>
+          </>
+        }
+        actions={
+          <Link href="/evaluate" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-4 py-3 no-underline shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)] hover:shadow-[inset_0_0_0_1px_rgba(236,232,222,0.6)]">
+            <span className="font-engrave text-[20px] whitespace-nowrap">
+              {d.framework.code} v{d.framework.version}
+            </span>
+            <span className="text-[12.5px] whitespace-nowrap text-ink-3">
+              checksum <span className="mono">{d.framework.checksum.slice(0, 12)}…</span>
+            </span>
+            {d.framework.sample && <SampleNote />}
+          </Link>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-[22px] min-[1100px]:grid-cols-4">
         {readings.map((r) => (
@@ -96,20 +95,19 @@ export default async function OverviewPage() {
           ) : (
             <ul className="m-0 grid list-none gap-4 p-0">
               {held.map((x) => {
-                const e = x.evaluation!;
-                const top = e.heldBackBy[0];
+                const top = x.heldBack!;
                 return (
                   <li key={x.slug} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                     <div className="row-span-2 flex items-center gap-1.5">
-                      <GradeMark grade={e.awardedGrade} size="md" />
+                      <GradeMark grade={x.awardedGrade!} size="md" />
                       <GradeMark grade={top.grade} size="sm" state="ghost" />
                     </div>
                     <Link href={`/devices/${x.slug}`} className="font-engrave text-[19px] no-underline hover:underline">
                       {x.name}
                     </Link>
                     <p className="m-0 text-[14px] text-ink-2">
-                      Score {fmtScore(e.total)} is in the {GRADE_LABEL[e.scoreBand]} range; awarded {GRADE_LABEL[e.awardedGrade]}. Held back by{" "}
-                      <span className="text-copper">{top.gates.map((g) => lowerFirst(g.label)).join(", ")}</span>.
+                      Score {fmtScore(x.score)} is in the {GRADE_LABEL[x.scoreBand!]} range; awarded {GRADE_LABEL[x.awardedGrade!]}. Held back by{" "}
+                      <span className="text-copper">{top.gates.map(lowerFirst).join(", ")}</span>.
                     </p>
                   </li>
                 );
@@ -154,7 +152,7 @@ export default async function OverviewPage() {
             <tbody>
               {d.recentActivity.slice(0, 8).map((a, i) => (
                 <tr key={i}>
-                  <td className="text-[13px] whitespace-nowrap text-ink-3">{time(a.at)}</td>
+                  <td className="text-[13px] whitespace-nowrap text-ink-3">{fmtDateTime(a.at)}</td>
                   <td className="text-[14px]">{a.text}</td>
                 </tr>
               ))}

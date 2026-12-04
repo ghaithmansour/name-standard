@@ -1,7 +1,8 @@
 import { CATEGORY_LABEL, GRADE_LABEL } from "@/engine/labels";
 import type { DimensionDef, FrameworkDefinition } from "@/engine/types";
 import { GradeMark } from "@/components/hallmark/marks";
-import { criterionPoints, describeNormalizer, gateDetail, gradeRange, MISSING_POLICY_TEXT } from "./describe";
+import { bandRange } from "@/lib/format";
+import { criterionPoints, describeNormalizer, gateDetail, MISSING_POLICY_TEXT } from "./describe";
 
 const listJoin = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
@@ -50,45 +51,6 @@ export function Pipeline({ f }: { f: FrameworkDefinition }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-const PLATE = "[background:var(--brush),linear-gradient(180deg,#eef0f1,#c3c9ce_55%,#a3abb2)]";
-
-/** Dimension weights as one groove holding five brushed plates, each as wide as its weight. */
-export function WeightBar({ dimensions }: { dimensions: DimensionDef[] }) {
-  const cols = { gridTemplateColumns: dimensions.map((d) => `${d.weight}fr`).join(" ") };
-  return (
-    <div>
-      <div
-        aria-hidden="true"
-        className="grid h-[34px] gap-[3px] rounded-[7px] bg-black/35 p-[3px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.07)]"
-        style={cols}
-      >
-        {dimensions.map((d) => (
-          <a
-            key={d.key}
-            href={`#dim-${d.key}`}
-            tabIndex={-1}
-            className={`flex items-center justify-center rounded-[4px] font-engrave text-[15px] text-[#262c30] no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.2)] [text-shadow:0_1px_0_rgba(255,255,255,0.6)] hover:brightness-105 ${PLATE}`}
-          >
-            {d.weight}
-          </a>
-        ))}
-      </div>
-      <ol aria-label="Dimension weights" className="m-0 mt-3 grid list-none gap-x-[3px] gap-y-1.5 p-0 max-[759px]:!grid-cols-1" style={cols}>
-        {dimensions.map((d) => (
-          <li key={d.key} className="min-w-0 px-1 max-[759px]:flex max-[759px]:items-baseline max-[759px]:justify-between max-[759px]:border-b max-[759px]:border-pewter max-[759px]:px-0 max-[759px]:pb-1.5">
-            <a href={`#dim-${d.key}`} className="text-[14px] text-ink no-underline hover:underline">
-              {d.label}
-            </a>
-            <span className="block font-engrave text-[22px] leading-tight text-ink max-[759px]:inline max-[759px]:text-[19px]">
-              {d.weight}%<span className="sr-only"> of the total</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }
 
@@ -152,7 +114,7 @@ export function CriteriaTable({ d }: { d: DimensionDef }) {
 export function GradeList({ f }: { f: FrameworkDefinition }) {
   return (
     <ol aria-label="Grades, highest first" className="m-0 grid list-none gap-0 p-0">
-      {f.grades.map((g, i) => (
+      {f.grades.map((g) => (
         <li key={g.key} data-testid={`grade-row-${g.key}`} className="grid grid-cols-[60px_1fr] gap-x-4 border-t border-pewter py-4 first:border-t-0 first:pt-1">
           <div className="pt-1">
             <GradeMark grade={g.key} size="md" />
@@ -160,7 +122,7 @@ export function GradeList({ f }: { f: FrameworkDefinition }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h3 className="m-0 text-[20px]">{GRADE_LABEL[g.key]}</h3>
-              <span className="font-engrave text-[16px] text-ink-2">{gradeRange(f, i)}</span>
+              <span className="font-engrave text-[16px] text-ink-2">{bandRange(f.grades, g.key)}</span>
               <span className="ml-auto text-[12.5px] text-ink-3">{g.certifiable ? "Can be certified" : "Assessment only"}</span>
             </div>
             {g.gates.length === 0 ? (

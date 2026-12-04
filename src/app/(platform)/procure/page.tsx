@@ -16,7 +16,7 @@ type Query = PageProps<"/procure">["searchParams"];
 
 export default function ProcurePage({ searchParams }: PageProps<"/procure">) {
   return (
-    <>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px]">
       <PageHeader
         title="Procure"
         lead="Size a purchase against a budget. Every device that meets the requirements is costed over the horizon, and the best value is named with the figures behind it."
@@ -24,7 +24,7 @@ export default function ProcurePage({ searchParams }: PageProps<"/procure">) {
       <Suspense fallback={<WorkbenchPlaceholder />}>
         <ProcureContent searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   );
 }
 

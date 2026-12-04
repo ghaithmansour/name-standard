@@ -58,14 +58,6 @@ export function gateDetail(g: GateDef): string | null {
   }
 }
 
-/** Score range of each grade, as printed in the grade table ("80–89.9", "90–100", "below 60"). */
-export function gradeRange(f: FrameworkDefinition, index: number): string {
-  const g = f.grades[index];
-  if (g.minScore === 0) return `below ${f.grades[index - 1]?.minScore ?? 0}`;
-  const upper = index === 0 ? "100" : trim(f.grades[index - 1].minScore - 0.1);
-  return `${g.minScore}–${upper}`;
-}
-
 /** Maximum points a criterion can add to the total (dimension weight × its share of the dimension). */
 export function criterionPoints(dimensionWeight: number, criterionWeight: number, dimensionCriteriaWeight: number): string {
   return trim((dimensionWeight * criterionWeight) / dimensionCriteriaWeight);

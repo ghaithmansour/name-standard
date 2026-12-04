@@ -18,14 +18,16 @@ export function SectionTitle({ children, note, as: Tag = "h2" }: { children: Rea
   );
 }
 
-export function PageHeader({ title, lead, actions }: { title: string; lead?: ReactNode; actions?: ReactNode }) {
+/** The one page heading: title, a lead paragraph, optional extras under the lead, and actions to the right. */
+export function PageHeader({ title, lead, actions, children }: { title: string; lead?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-[72ch]">
         <h1 className="text-[34px] leading-[1.1]">{title}</h1>
         {lead && <p className="mt-1.5 mb-0 text-[15px] text-ink-2">{lead}</p>}
+        {children}
       </div>
-      {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </div>
   );
 }
@@ -38,9 +40,9 @@ export function ButtonLink({ href, children, variant = "line", className = "", .
   );
 }
 
-export function EmptyState({ title, body, action }: { title: string; body: ReactNode; action?: ReactNode }) {
+export function EmptyState({ title, body, action, className = "" }: { title: string; body: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className="well flex flex-col items-start gap-2 py-8">
+    <div className={`well flex flex-col items-start gap-2 py-8 ${className}`}>
       <h2 className="text-[21px]">{title}</h2>
       <p className="m-0 max-w-[60ch] text-ink-2">{body}</p>
       {action && <div className="mt-2">{action}</div>}
@@ -50,5 +52,5 @@ export function EmptyState({ title, body, action }: { title: string; body: React
 
 /** Small label for values that come from sample rules. */
 export function SampleNote({ children = "Sample criteria" }: { children?: ReactNode }) {
-  return <span className="rounded-[3px] px-1.5 py-0.5 text-[12px] text-ink-3 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">{children}</span>;
+  return <span className="rounded-[3px] px-1.5 py-0.5 text-[12px] whitespace-nowrap text-ink-3 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">{children}</span>;
 }

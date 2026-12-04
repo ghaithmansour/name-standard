@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import { GradeMark, PassMark } from "@/components/hallmark/marks";
 import { SampleNote } from "@/components/hallmark/ui";
 import { EVIDENCE_TYPE_LABEL, GRADE_LABEL } from "@/engine/labels";
-import type { EvaluationResult, EvidenceLevel, FrameworkDefinition, GateResult } from "@/engine/types";
+import { evidenceLevelRank } from "@/engine/grading";
+import type { EvaluationResult, FrameworkDefinition, GateResult } from "@/engine/types";
 import type { EvidenceRow } from "@/server/services/devices";
-import { bandRange } from "./bands";
-
-const RANK: Record<EvidenceLevel, number> = { none: 0, submitted: 1, manufacturer: 2, lab: 3 };
+import { bandRange } from "@/lib/format";
 
 /** Join phrases as "a", "a and b", "a, b and c". */
 function joinAnd(parts: ReactNode[]): ReactNode {
@@ -17,9 +16,6 @@ function joinAnd(parts: ReactNode[]): ReactNode {
     </span>
   ));
 }
-
-/** Engine wording for gate readings, with the singular fixed ("1 years" → "1 year"). */
-const reading = (actual: string) => actual.replace(/^1 years$/, "1 year");
 
 /** What has to change for the next grade, phrased as actions, from the failing gates and the framework's gate rules. */
 function nextSteps(e: EvaluationResult, framework: FrameworkDefinition, evidence: EvidenceRow[]): ReactNode[] {
@@ -35,8 +31,8 @@ function nextSteps(e: EvaluationResult, framework: FrameworkDefinition, evidence
     const def = defs.find((d) => d.label === gate.label && d.kind === gate.kind);
     if (def?.kind === "evidence") {
       for (const type of def.types) {
-        const best = Math.max(0, ...evidence.filter((x) => x.type === type).map((x) => RANK[x.level]));
-        if (best >= RANK[def.minLevel]) continue;
+        const best = Math.max(0, ...evidence.filter((x) => x.type === type).map((x) => evidenceLevelRank(x.level)));
+        if (best >= evidenceLevelRank(def.minLevel)) continue;
         const name = (
           <>
             the <b className="font-semibold text-ink">{EVIDENCE_TYPE_LABEL[type]}</b>
@@ -48,7 +44,7 @@ function nextSteps(e: EvaluationResult, framework: FrameworkDefinition, evidence
     } else {
       other.push(
         <>
-          meet “{gate.label}” (now {reading(gate.actual)})
+          meet “{gate.label}” (now {gate.actual})
         </>,
       );
     }
@@ -65,7 +61,7 @@ function GateRow({ label, actual, passed }: { label: string; actual: string; pas
     <li data-passed={passed} className={`grid grid-cols-[16px_minmax(0,1fr)_auto] gap-2.5 py-[3px] ${passed ? "text-ink-2" : "text-copper"}`}>
       <PassMark passed={passed} />
       <span>{label}</span>
-      <span className={`text-right tabular-nums ${passed ? "text-ink" : "font-semibold"}`}>{reading(actual)}</span>
+      <span className={`text-right tabular-nums ${passed ? "text-ink" : "font-semibold"}`}>{actual}</span>
     </li>
   );
 }

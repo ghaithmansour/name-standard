@@ -1,17 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GRADE_LABEL } from "@/engine/labels";
-import { fmtScore } from "@/lib/format";
+import type { DimensionKey } from "@/engine/types";
+import { fmtDateTime, fmtScore } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
-import { SampleNote, SectionTitle, Well } from "@/components/hallmark/ui";
-import { CriteriaTable, GradeList, Pipeline, WeightBar } from "@/components/evaluate/Framework";
+import { PageHeader, SampleNote, SectionTitle, Well } from "@/components/hallmark/ui";
+import { WeightBar } from "@/components/hallmark/WeightBar";
+import { CriteriaTable, GradeList, Pipeline } from "@/components/evaluate/Framework";
 import { recentEvaluations } from "@/components/evaluate/queries";
 import { RunEvaluation } from "@/components/evaluate/RunEvaluation";
 import { pageDb } from "@/server/page-data";
 import { listDevices } from "@/server/services/devices";
 import { getActiveFramework } from "@/server/services/frameworks";
 
-const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const metadata: Metadata = { title: "Evaluate" };
 
 function Fallback({ label, className = "" }: { label: string; className?: string }) {
   return (
@@ -40,28 +43,27 @@ async function FrameworkPlaque() {
 export default function EvaluatePage() {
   return (
     <div className="grid gap-[22px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-[72ch]">
-          <h1 className="text-[34px] leading-[1.1]">Evaluation engine</h1>
-          <p className="mt-1.5 mb-0 text-[15px] text-ink-2">
-            How a device’s specifications become a score, a grade and a certificate. Every rule on this page is read from the published framework, so it always matches what the engine applies.
-          </p>
-          <p className="mt-2 mb-0 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px]">
-            <a href="#weights" className="text-ink-2 hover:text-ink">
-              Dimension weights
-            </a>
-            <a href="#criteria" className="text-ink-2 hover:text-ink">
-              Criteria
-            </a>
-            <a href="#grades" className="text-ink-2 hover:text-ink">
-              Grades and requirements
-            </a>
-          </p>
-        </div>
-        <Suspense fallback={<div className="h-[52px] w-[360px] max-w-full" />}>
-          <FrameworkPlaque />
-        </Suspense>
-      </div>
+      <PageHeader
+        title="Evaluation engine"
+        lead="How a device’s specifications become a score, a grade and a certificate. Every rule on this page is read from the published framework, so it always matches what the engine applies."
+        actions={
+          <Suspense fallback={<div className="h-[52px] w-[360px] max-w-full" />}>
+            <FrameworkPlaque />
+          </Suspense>
+        }
+      >
+        <p className="mt-2 mb-0 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px]">
+          <a href="#weights" className="text-ink-2 hover:text-ink">
+            Dimension weights
+          </a>
+          <a href="#criteria" className="text-ink-2 hover:text-ink">
+            Criteria
+          </a>
+          <a href="#grades" className="text-ink-2 hover:text-ink">
+            Grades and requirements
+          </a>
+        </p>
+      </PageHeader>
       <Suspense fallback={<Fallback label="Reading the framework…" className="min-h-[40vh]" />}>
         <EvaluateContent />
       </Suspense>
@@ -116,7 +118,7 @@ async function EvaluateContent() {
                         {r.name}
                       </Link>
                       <span className="block text-[12.5px] text-ink-3">
-                        {time(r.createdAt)}
+                        {fmtDateTime(r.createdAt)}
                         {r.status === "superseded" ? " · replaced by a later run" : ""}
                         {r.scoreBand !== r.awardedGrade ? <span className="text-copper"> · {GRADE_LABEL[r.scoreBand]} range, held back</span> : null}
                       </span>
@@ -137,7 +139,7 @@ async function EvaluateContent() {
         <SectionTitle note="share of the total score">
           <span id="weights-title">Dimension weights</span>
         </SectionTitle>
-        <WeightBar dimensions={f.dimensions} />
+        <WeightBar weights={Object.fromEntries(f.dimensions.map((d) => [d.key, d.weight])) as Record<DimensionKey, number>} linkToDimensions />
       </Well>
 
       <div className="grid items-start gap-[22px] min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(380px,460px)]">

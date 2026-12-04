@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import type { Comparison, CompareRow } from "@/engine/compare";
+import { COMPARE_LIMIT, type Comparison, type CompareRow } from "@/engine/compare";
 import { DIMENSION_LABEL, formatUsd, GRADE_LABEL } from "@/engine/labels";
 import { DIMENSION_ORDER, type GradeKey } from "@/engine/types";
 import { useCompareTray } from "@/lib/client/compare-tray";
 import { fmtDelta, fmtScore, fmtValue } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
+import { SampleNote } from "@/components/hallmark/ui";
 
 export interface CompareColumn {
   slug: string;
@@ -83,7 +84,7 @@ function Value({ row, i, best }: { row: CompareRow; i: number; best: boolean }) 
   );
 }
 
-export function CompareView({ comparison, columns, addable }: { comparison: Comparison; columns: CompareColumn[]; addable: { slug: string; name: string }[] }) {
+export function CompareView({ comparison, columns, addable, sample }: { comparison: Comparison; columns: CompareColumn[]; addable: { slug: string; name: string }[]; sample: boolean }) {
   const router = useRouter();
   const id = useId();
   const { slugs: tray, dispatch } = useCompareTray();
@@ -117,10 +118,10 @@ export function CompareView({ comparison, columns, addable }: { comparison: Comp
             ))}
           </select>
         </div>
-        {n < 4 && addable.length > 0 && (
+        {n < COMPARE_LIMIT && addable.length > 0 && (
           <div className="w-full min-[560px]:w-[250px]">
             <label htmlFor={`${id}-add`} className="label">
-              Add a device <span className="text-ink-3">({n} of 4)</span>
+              Add a device <span className="text-ink-3">({n} of {COMPARE_LIMIT})</span>
             </label>
             <select id={`${id}-add`} className="field" value="" onChange={(e) => e.target.value && go(compareHref([...slugs, e.target.value], base))}>
               <option value="">Choose a device…</option>
@@ -150,6 +151,7 @@ export function CompareView({ comparison, columns, addable }: { comparison: Comp
           <Pip /> marks the best value in each row
         </span>
         <span>Differences are measured against the baseline, {columns[comparison.baselineIndex].name}.</span>
+        {sample && <SampleNote />}
         {n > 1 && <span className="min-[900px]:hidden">Scroll the table sideways to see every device.</span>}
         {hiddenCount > 0 && <span className="text-ink-2">{hiddenCount === 1 ? "1 row where every device matches is hidden." : `${hiddenCount} rows where every device matches are hidden.`}</span>}
       </p>

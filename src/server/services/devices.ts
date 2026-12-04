@@ -18,6 +18,14 @@ export interface DeviceSummary {
   scoreBand: GradeKey | null;
   awardedGrade: GradeKey | null;
   certificateCode: string | null;
+  /** The highest grade the score reached but the gates withheld, with the failing gate labels; null when graded at the score band. */
+  heldBack: { grade: GradeKey; gates: string[] } | null;
+}
+
+export interface DeviceFilter {
+  category?: DeviceCategory;
+  grade?: GradeKey;
+  q?: string;
 }
 
 export interface EvidenceRow {
@@ -119,6 +127,7 @@ async function activeCertificates(db: Db, deviceIds: string[]) {
 }
 
 function summarize(r: Awaited<ReturnType<typeof baseRows>>[number], certCode: string | null): DeviceSummary {
+  const held = r.evaluation?.result.heldBackBy[0];
   return {
     slug: r.device.slug,
     name: r.device.name,
@@ -132,17 +141,26 @@ function summarize(r: Awaited<ReturnType<typeof baseRows>>[number], certCode: st
     scoreBand: r.evaluation?.scoreBand ?? null,
     awardedGrade: r.evaluation?.awardedGrade ?? null,
     certificateCode: certCode,
+    heldBack: held ? { grade: held.grade, gates: held.gates.map((g) => g.label) } : null,
   };
 }
 
-export async function listDevices(db: Db, f: { category?: DeviceCategory; grade?: GradeKey; q?: string } = {}): Promise<DeviceSummary[]> {
-  const rows = await baseRows(db, f.category ? eq(devices.category, f.category) : undefined);
-  const certs = await activeCertificates(db, rows.map((r) => r.device.id));
+/** The list filters, applied to summaries already loaded (so a page can count and filter from one query). */
+export function filterDevices(list: DeviceSummary[], f: DeviceFilter = {}): DeviceSummary[] {
   const q = f.q?.trim().toLowerCase();
-  return rows
-    .map((r) => summarize(r, certs.get(r.device.id)?.code ?? null))
+  return list
+    .filter((d) => (f.category ? d.category === f.category : true))
     .filter((d) => (f.grade ? d.awardedGrade === f.grade : true))
     .filter((d) => (q ? `${d.name} ${d.vendor} ${d.soc}`.toLowerCase().includes(q) : true));
+}
+
+export async function listDevices(db: Db, f: DeviceFilter = {}): Promise<DeviceSummary[]> {
+  const rows = await baseRows(db, f.category ? eq(devices.category, f.category) : undefined);
+  const certs = await activeCertificates(db, rows.map((r) => r.device.id));
+  return filterDevices(
+    rows.map((r) => summarize(r, certs.get(r.device.id)?.code ?? null)),
+    f,
+  );
 }
 
 export async function getDevice(db: Db, slug: string): Promise<DeviceDetail | null> {

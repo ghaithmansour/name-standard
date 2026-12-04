@@ -9,9 +9,10 @@ import { fmtScore } from "@/lib/format";
 import { GradeMark, PassMark } from "@/components/hallmark/marks";
 import { SampleNote } from "@/components/hallmark/ui";
 import { notify } from "@/components/shell/Notices";
-import { TRAY_LIMIT, useCompareTray } from "@/lib/client/compare-tray";
+import { COMPARE_LIMIT } from "@/engine/compare";
+import { useCompareTray } from "@/lib/client/compare-tray";
 import type { RecommendationResponse } from "@/server/services/analysis";
-import { WeightBar } from "./WeightBar";
+import { WeightBar } from "@/components/hallmark/WeightBar";
 
 /** Query string that pre-fills /procure with the requirements used for this ranking. */
 export function procureHref(p: DecisionProfile): string {
@@ -62,7 +63,7 @@ export function DecideResults({
 
   function compareTop() {
     const missing = top.filter((s) => !slugs.includes(s));
-    if (slugs.length + missing.length <= TRAY_LIMIT) {
+    if (slugs.length + missing.length <= COMPARE_LIMIT) {
       for (const s of missing) dispatch({ type: "add", slug: s });
       if (missing.length) notify(`Added ${missing.length} device${missing.length === 1 ? "" : "s"} to the comparison tray.`);
     } else {

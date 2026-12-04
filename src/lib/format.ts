@@ -27,6 +27,29 @@ export function fmtDate(iso: string): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** Date and time of a recorded event, in UTC so every reader and the server agree: "4 Dec, 09:05". */
+export function fmtDateTime(iso: string, opts: { year?: boolean; seconds?: boolean } = {}): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    ...(opts.year && { year: "numeric" }),
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(opts.seconds && { second: "2-digit" }),
+    timeZone: "UTC",
+  });
+}
+
+/** Score range of a grade as printed on scales and tables: "80–89.9", "90–100", "below 60". */
+export function bandRange(bands: readonly { key: GradeKey; minScore: number }[], key: GradeKey): string {
+  const asc = [...bands].sort((a, b) => a.minScore - b.minScore);
+  const i = asc.findIndex((b) => b.key === key);
+  if (i < 0) return "";
+  if (asc[i].minScore === 0) return asc[1] ? `below ${asc[1].minScore}` : "";
+  const upper = i + 1 < asc.length ? String(Math.round((asc[i + 1].minScore - 0.1) * 10) / 10) : "100";
+  return `${asc[i].minScore}–${upper}`;
+}
+
 export function fmtMonth(yyyyMm: string): string {
   const [y, m] = yyyyMm.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });

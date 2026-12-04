@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
-import { TRAY_LIMIT, useCompareTray } from "@/lib/client/compare-tray";
+import { COMPARE_LIMIT } from "@/engine/compare";
+import { useCompareTray } from "@/lib/client/compare-tray";
 import { fmtDate, fmtScore } from "@/lib/format";
 import { notify } from "@/components/shell/Notices";
 
@@ -154,16 +155,16 @@ export function ComparisonGenerator({ devices }: { devices: DeviceOption[] }) {
   // Until the visitor changes the selection, it follows the compare tray.
   const [chosen, setChosen] = useState<string[] | null>(null);
   const byslug = new Map(devices.map((d) => [d.slug, d]));
-  const selected = (chosen ?? tray).filter((s) => byslug.has(s)).slice(0, TRAY_LIMIT);
+  const selected = (chosen ?? tray).filter((s) => byslug.has(s)).slice(0, COMPARE_LIMIT);
   const fromTray = chosen === null && selected.length > 0;
-  const full = selected.length >= TRAY_LIMIT;
+  const full = selected.length >= COMPARE_LIMIT;
   const href = selected.length >= 2 ? `/api/v1/reports/comparison?slugs=${selected.map(encodeURIComponent).join(",")}` : null;
 
   return (
     <Generator id={id} title="Comparison report" contents="Two to four devices on aligned rows, with best values marked and differences from the first device, the baseline.">
       <div>
         <p className="label" id={`${id}-chosen`}>
-          Devices <span className="text-ink-3">({selected.length} of {TRAY_LIMIT}{fromTray ? ", from your compare tray" : ""})</span>
+          Devices <span className="text-ink-3">({selected.length} of {COMPARE_LIMIT}{fromTray ? ", from your compare tray" : ""})</span>
         </p>
         {selected.length > 0 ? (
           <ul aria-labelledby={`${id}-chosen`} className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -211,7 +212,7 @@ export function ComparisonGenerator({ devices }: { devices: DeviceOption[] }) {
         </select>
         {full && (
           <p id={`${id}-full`} className="m-0 mt-1 text-[12.5px] text-ink-3">
-            A comparison holds {TRAY_LIMIT} devices. Remove one to choose another.
+            A comparison holds {COMPARE_LIMIT} devices. Remove one to choose another.
           </p>
         )}
       </div>

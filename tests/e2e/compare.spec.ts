@@ -19,6 +19,9 @@ test("compares four devices with the best total score marked", async ({ page }) 
   // Deltas are shown against the baseline (the first device by default).
   await expect(total.locator('[data-device="lenovo-thinkpad-p14s-gen6-amd"]')).toContainText("+3.3");
 
+  // Grades come from sample criteria, and the page says so.
+  await expect(page.getByText("Sample criteria", { exact: true })).toBeVisible();
+
   // Changing the baseline recomputes the deltas.
   await page.getByLabel("Baseline").selectOption("dell-latitude-7455");
   await expect(page).toHaveURL(/base=dell-latitude-7455/);

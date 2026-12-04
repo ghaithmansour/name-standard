@@ -1,4 +1,5 @@
 import type { DeviceCategory, EvidenceLevel, EvidenceLevels, SpecSnapshot } from "@/engine/types";
+import { evidenceLevelRank } from "@/engine/grading";
 import { EVIDENCE_TYPES } from "@/engine/types";
 import type { deviceSpecs, evidence } from "../db/schema";
 
@@ -39,8 +40,6 @@ export function toSpecSnapshot(row: SpecRow, category: DeviceCategory): SpecSnap
   };
 }
 
-const RANK: Record<EvidenceLevel, number> = { none: 0, submitted: 1, manufacturer: 2, lab: 3 };
-
 export function evidenceRowLevel(row: Pick<EvidenceRow, "status" | "verifiedBy">): EvidenceLevel {
   if (row.status === "verified") return row.verifiedBy === "manufacturer" ? "manufacturer" : "lab";
   if (row.status === "submitted" || row.status === "pending") return "submitted";
@@ -52,7 +51,7 @@ export function toEvidenceLevels(rows: Pick<EvidenceRow, "type" | "status" | "ve
   const levels = Object.fromEntries(EVIDENCE_TYPES.map((t) => [t, "none"])) as EvidenceLevels;
   for (const r of rows) {
     const l = evidenceRowLevel(r);
-    if (RANK[l] > RANK[levels[r.type]]) levels[r.type] = l;
+    if (evidenceLevelRank(l) > evidenceLevelRank(levels[r.type])) levels[r.type] = l;
   }
   return levels;
 }

@@ -10,7 +10,7 @@ import type { DeviceCategory } from "@/engine/types";
 import { SampleNote } from "@/components/hallmark/ui";
 import { notify } from "@/components/shell/Notices";
 import { ApiClientError, apiFetch } from "@/lib/client/api";
-import { CheckChips, ErrorSummary, mapDetails, MIN_GRADE_OPTIONS, parseNumber, RadioChips, TextField, Toggle, type FieldErrors, type FieldMeta } from "./fields";
+import { CheckChips, ErrorSummary, mapDetails, MIN_GRADE_OPTIONS, parseNumber, RadioChips, TextField, Toggle, type FieldErrors, type FieldMeta } from "@/components/hallmark/fields";
 import { OS_KEYS, type Os, type ProcureFormValues } from "./initial";
 import { ProcureResults, type ProcureRequest } from "./ProcureResults";
 

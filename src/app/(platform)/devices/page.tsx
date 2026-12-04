@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bandRange } from "@/components/device/bands";
 import { DeviceCard } from "@/components/devices/DeviceCard";
 import { FilterBar } from "@/components/devices/FilterBar";
 import { GradeMark } from "@/components/hallmark/marks";
-import { SampleNote } from "@/components/hallmark/ui";
+import { EmptyState, PageHeader, SampleNote } from "@/components/hallmark/ui";
 import { CATEGORY_LABEL, GRADE_LABEL } from "@/engine/labels";
 import { GRADE_ORDER, type DeviceCategory, type GradeKey } from "@/engine/types";
+import { bandRange } from "@/lib/format";
 import { gradeBands, pageDb } from "@/server/page-data";
-import { getDevice, listDevices, type DeviceSummary } from "@/server/services/devices";
+import { filterDevices, listDevices, type DeviceSummary } from "@/server/services/devices";
 
 export const metadata: Metadata = { title: "Devices" };
 
@@ -25,12 +25,8 @@ async function DevicesContent({ searchParams }: PageProps<"/devices">) {
   const q = first(sp.q).trim().slice(0, 100);
 
   const db = await pageDb();
-  const [{ framework, bands }, devices, all] = await Promise.all([gradeBands(db), listDevices(db, { category, grade, q: q || undefined }), listDevices(db)]);
-
-  // Held-back devices also show which requirement holds them back.
-  const held = devices.filter((d) => d.scoreBand && d.awardedGrade && d.scoreBand !== d.awardedGrade);
-  const heldDetails = await Promise.all(held.map((d) => getDevice(db, d.slug)));
-  const heldBy = new Map(heldDetails.filter((x) => x?.evaluation).map((x) => [x!.slug, x!.evaluation!.heldBackBy[0]?.gates.map((g) => g.label) ?? []]));
+  const [{ framework, bands }, all] = await Promise.all([gradeBands(db), listDevices(db)]);
+  const devices = filterDevices(all, { category, grade, q: q || undefined });
 
   const groups: { key: GradeKey | "none"; devices: DeviceSummary[] }[] = [
     ...GRADE_ORDER.map((g) => ({ key: g as GradeKey | "none", devices: devices.filter((d) => d.awardedGrade === g) })),
@@ -45,16 +41,16 @@ async function DevicesContent({ searchParams }: PageProps<"/devices">) {
 
   return (
     <div className="grid gap-[22px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-[70ch]">
-          <h1 className="text-[38px] leading-[1.08]">Devices</h1>
-          <p className="mt-2 mb-0 text-[15.5px] text-ink-2">
+      <PageHeader
+        title="Devices"
+        lead={
+          <>
             The specimen tray: {plural(all.length, "AI device")} measured against the {framework.definition.name} v{framework.version}, laid out by the grade each was awarded. Open a device to see how its score
             and grade were reached.
-          </p>
-        </div>
-        {framework.definition.sample && <SampleNote />}
-      </div>
+          </>
+        }
+        actions={framework.definition.sample && <SampleNote />}
+      />
 
       <FilterBar q={q} category={category} grade={grade} />
 
@@ -65,15 +61,20 @@ async function DevicesContent({ searchParams }: PageProps<"/devices">) {
 
       <section aria-label="Device catalogue" className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,318px),1fr))]">
         {groups.length === 0 ? (
-          <div className="well col-span-full flex flex-col items-start gap-2 py-8">
-            <h2 className="text-[21px]">No devices match</h2>
-            <p className="m-0 max-w-[60ch] text-ink-2">
-              Nothing in the catalogue matches {filters.join(", ")}. Try a maker or processor name such as “Ryzen” or “Snapdragon”, or clear the filters to see every device.
-            </p>
-            <Link href="/devices" className="btn btn-line mt-2">
-              Clear filters
-            </Link>
-          </div>
+          <EmptyState
+            className="col-span-full"
+            title="No devices match"
+            body={
+              <>
+                Nothing in the catalogue matches {filters.join(", ")}. Try a maker or processor name such as “Ryzen” or “Snapdragon”, or clear the filters to see every device.
+              </>
+            }
+            action={
+              <Link href="/devices" className="btn btn-line">
+                Clear filters
+              </Link>
+            }
+          />
         ) : (
           // Each grade opens with a plaque in the same tray grid, so short groups don't leave empty rows.
           groups.map((g) => (
@@ -97,7 +98,7 @@ async function DevicesContent({ searchParams }: PageProps<"/devices">) {
               <ul className="contents">
                 {g.devices.map((d) => (
                   <li key={d.slug} className="list-none">
-                    <DeviceCard device={d} index={index++} heldBackBy={heldBy.get(d.slug)} />
+                    <DeviceCard device={d} index={index++} heldBackBy={d.heldBack?.gates} />
                   </li>
                 ))}
               </ul>

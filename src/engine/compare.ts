@@ -87,8 +87,11 @@ function bestIndices(def: RowDef, values: Value[]): number[] {
   return known.filter((x) => x.r === target).map((x) => x.i);
 }
 
+/** Most devices one comparison (and the compare tray) can hold. */
+export const COMPARE_LIMIT = 4;
+
 export function compareDevices(devices: CompareDevice[], baselineSlug?: string): Comparison {
-  if (devices.length < 2 || devices.length > 4) throw new CompareError("Compare between 2 and 4 devices.");
+  if (devices.length < 2 || devices.length > COMPARE_LIMIT) throw new CompareError(`Compare between 2 and ${COMPARE_LIMIT} devices.`);
   const slugs = devices.map((d) => d.slug);
   if (new Set(slugs).size !== slugs.length) throw new CompareError("Each device can only be compared once.");
   const baselineIndex = baselineSlug === undefined ? 0 : slugs.indexOf(baselineSlug);

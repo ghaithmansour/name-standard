@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { fmtDateTime } from "@/lib/format";
 import { PageHeader, SectionTitle, Well } from "@/components/hallmark/ui";
 import { CertificateGenerator, ComparisonGenerator, EvaluationGenerator, ProcurementGenerator, type DeviceOption } from "@/components/reports/Generators";
 import { activeCertificateOptions, reportLogEntries, type ReportKind } from "@/components/reports/queries";
@@ -13,7 +15,7 @@ const KIND_LABEL: Record<ReportKind, string> = {
   certificate: "Certificate",
 };
 
-const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+export const metadata: Metadata = { title: "Reports" };
 
 export default function ReportsPage() {
   return (
@@ -76,7 +78,7 @@ async function ReportsContent() {
                       <span className="block text-[12.5px] text-ink-3">{KIND_LABEL[r.kind]}</span>
                       <span className="text-[14px] text-ink">{r.subject}</span>
                     </td>
-                    <td className="align-top text-[13px] whitespace-nowrap text-ink-2">{time(r.createdAt)}</td>
+                    <td className="align-top text-[13px] whitespace-nowrap text-ink-2">{fmtDateTime(r.createdAt, { seconds: true })}</td>
                     <td className="pr-0! align-top">
                       <span className="mono text-ink-2" title={r.sha256}>
                         {r.sha256.slice(0, 12)}…

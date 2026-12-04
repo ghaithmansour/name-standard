@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { notify } from "@/components/shell/Notices";
-import { ErrorText } from "@/components/procure/fields";
+import { ErrorText } from "@/components/hallmark/fields";
 import { ApiClientError, apiFetch } from "@/lib/client/api";
 
 /** Revoke button with a confirmation dialog that asks for the reason (shown in the public history). */

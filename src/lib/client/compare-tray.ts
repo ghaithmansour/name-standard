@@ -1,20 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { COMPARE_LIMIT } from "@/engine/compare";
 
-export const TRAY_LIMIT = 4;
 const STORAGE_KEY = "ns.compareTray";
 const EVENT = "ns:compare-tray";
 
 export type TrayAction = { type: "add"; slug: string } | { type: "remove"; slug: string } | { type: "clear" };
 
-/** Pure tray rules: at most 4 distinct devices. Invalid stored values are dropped. */
+/** Pure tray rules: at most COMPARE_LIMIT distinct devices. Invalid stored values are dropped. */
 export function trayReducer(state: string[], action: TrayAction): { state: string[]; error?: string } {
   const clean = [...new Set(state.filter((s): s is string => typeof s === "string" && s.length > 0))];
   switch (action.type) {
     case "add":
       if (clean.includes(action.slug)) return { state: clean, error: "This device is already in the comparison." };
-      if (clean.length >= TRAY_LIMIT) return { state: clean, error: `The comparison holds ${TRAY_LIMIT} devices. Remove one first.` };
+      if (clean.length >= COMPARE_LIMIT) return { state: clean, error: `The comparison holds ${COMPARE_LIMIT} devices. Remove one first.` };
       return { state: [...clean, action.slug] };
     case "remove":
       return { state: clean.filter((s) => s !== action.slug) };

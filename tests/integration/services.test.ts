@@ -5,7 +5,7 @@ import * as schema from "@/server/db/schema";
 import { NotCertifiableError, ValidationError } from "@/server/errors";
 import { issueCertificate, revokeCertificate, verifyCertificateByCode } from "@/server/services/certificates";
 import { getDashboard } from "@/server/services/dashboard";
-import { getDevice, listDevices } from "@/server/services/devices";
+import { filterDevices, getDevice, listDevices } from "@/server/services/devices";
 import { updateEvidence } from "@/server/services/evidence";
 
 const STORY = "hp-elitebook-x-g1a-14";
@@ -27,6 +27,25 @@ describe("devices", () => {
     expect((await listDevices(db, { category: "ai_desktop" })).every((d) => d.category === "ai_desktop")).toBe(true);
     expect((await listDevices(db, { grade: "platinum" })).map((d) => d.slug)).toEqual(["hp-zbook-ultra-g1a-14"]);
     expect((await listDevices(db, { q: "thinkpad" })).every((d) => d.name.toLowerCase().includes("thinkpad"))).toBe(true);
+  });
+
+  test("a summary names the grade a device is held back from and the gates holding it", async () => {
+    const all = await listDevices(db);
+    const story = all.find((d) => d.slug === STORY)!;
+    expect(story.heldBack).toEqual({ grade: "gold", gates: ["Evidence verified by manufacturer or lab"] });
+    const atBand = all.filter((d) => d.scoreBand === d.awardedGrade);
+    expect(atBand.length).toBeGreaterThan(0);
+    expect(atBand.every((d) => d.heldBack === null)).toBe(true);
+    // The summary agrees with the full evaluation, so pages need no per-device lookup.
+    const detail = (await getDevice(db, STORY))!;
+    expect(story.heldBack!.gates).toEqual(detail.evaluation!.heldBackBy[0].gates.map((g) => g.label));
+  });
+
+  test("filterDevices applies the list filters to an already loaded list", async () => {
+    const all = await listDevices(db);
+    for (const f of [{ category: "ai_desktop" as const }, { grade: "gold" as const }, { q: "THINKPAD" }, { category: "ai_laptop" as const, grade: "silver" as const, q: "hp" }, {}]) {
+      expect(filterDevices(all, f)).toEqual(await listDevices(db, f));
+    }
   });
 
   test("device detail carries spec, evidence and evaluation; unknown slug is null", async () => {

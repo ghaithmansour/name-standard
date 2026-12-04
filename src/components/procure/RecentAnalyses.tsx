@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatUsd } from "@/engine/labels";
+import { fmtDateTime } from "@/lib/format";
 
 export interface RecentAnalysis {
   id: string;
@@ -9,8 +10,6 @@ export interface RecentAnalysis {
   budgetUsd: number;
   createdAt: string;
 }
-
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 /** Saved analyses, newest first. Each can be reopened or downloaded as a PDF. */
 export function RecentAnalyses({ items, currentId }: { items: RecentAnalysis[]; currentId?: string }) {
@@ -29,7 +28,7 @@ export function RecentAnalyses({ items, currentId }: { items: RecentAnalysis[]; 
                 <span className="text-[14.5px] text-ink">{r.title}</span>
                 {r.id === currentId && <span className="ml-2 text-[12px] text-ink-3">open now</span>}
                 <span className="block text-[12.5px] text-ink-3">
-                  {r.organization} · {r.quantity.toLocaleString("en-US")} units · {formatUsd(r.budgetUsd)} · {when(r.createdAt)} UTC
+                  {r.organization} · {r.quantity.toLocaleString("en-US")} units · {formatUsd(r.budgetUsd)} · {fmtDateTime(r.createdAt)} UTC
                 </span>
               </div>
               <div className="flex gap-2">

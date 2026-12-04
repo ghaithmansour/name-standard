@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { ErrorText } from "@/components/procure/fields";
+import { ErrorText } from "@/components/hallmark/fields";
 
 /**
  * Code entry that opens the public verification page. A plain GET form to /verify, so it works

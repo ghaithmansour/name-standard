@@ -64,8 +64,10 @@ GET /api/v1/devices?grade=gold
 { "data": [ {
   "slug": "lenovo-thinkpad-p14s-gen6-amd", "name": "Lenovo ThinkPad P14s Gen 6 AMD", "vendor": "Lenovo",
   "category": "ai_workstation", "priceUsd": 1579, "soc": "AMD Ryzen AI 9 HX PRO 370", "npuTops": 50, "ramGb": 64,
-  "score": 87.5, "scoreBand": "gold", "awardedGrade": "gold", "certificateCode": null } ] }
+  "score": 87.5, "scoreBand": "gold", "awardedGrade": "gold", "certificateCode": null, "heldBack": null } ] }
 ```
+
+`heldBack` is set when the score reached a grade whose gates did not all pass: the highest such grade and the labels of its failing gates, e.g. `{ "grade": "gold", "gates": ["Evidence verified by manufacturer or lab"] }`.
 
 ### GET /devices/{slug}
 

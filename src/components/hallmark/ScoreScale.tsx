@@ -1,4 +1,5 @@
 import { GRADE_LABEL } from "@/engine/labels";
+import { bandRange } from "@/lib/format";
 import type { GradeKey } from "@/engine/types";
 import { GradeMark } from "./marks";
 
@@ -26,8 +27,7 @@ export function ScoreScale({ score, grades, awarded }: { score: number; grades: 
   return (
     <figure className="m-0 mt-6 mb-2" aria-label={`Score ${score.toFixed(1)} on the grade scale; awarded ${GRADE_LABEL[awarded]}`}>
       <div className="mb-2 grid" style={cols}>
-        {asc.map((g, i) => {
-          const upper = i + 1 < asc.length ? (asc[i + 1].minScore - 0.1).toFixed(1) : "100";
+        {asc.map((g) => {
           const isAwarded = g.key === awarded;
           return (
             <div key={g.key} className="flex flex-col items-center gap-0.5 text-center text-[12px] text-ink-3">
@@ -36,7 +36,7 @@ export function ScoreScale({ score, grades, awarded }: { score: number; grades: 
                 {GRADE_LABEL[g.key]}
                 {isAwarded && <span className="sr-only"> (awarded)</span>}
               </b>
-              <span>{g.minScore === 0 ? `below ${asc[1]?.minScore ?? ""}` : `${g.minScore}–${upper}`}</span>
+              <span>{bandRange(asc, g.key)}</span>
             </div>
           );
         })}

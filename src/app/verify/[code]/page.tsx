@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { fingerprint, normalizeCode, SPECIMEN_NOTICE } from "@/engine/certificate";
 import { GRADE_LABEL } from "@/engine/labels";
-import { fmtDate, fmtScore } from "@/lib/format";
+import { fmtDate, fmtDateTime, fmtScore } from "@/lib/format";
 import { GradeMark } from "@/components/hallmark/marks";
 import { Checking } from "@/components/verify/Checking";
 import { StateSeal } from "@/components/verify/StateSeal";
@@ -16,7 +16,6 @@ export const metadata: Metadata = { title: "Certificate" };
 
 const EVENT_LABEL = { issued: "Issued", superseded: "Superseded", revoked: "Revoked" } as const;
 const CODE_PATTERN = /NS-\d{4}-\d{4}-[0-9A-F]{4}/;
-const stamp = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 function decode(raw: string) {
   try {
@@ -182,7 +181,7 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
                       <span className={`relative mt-[5px] size-[11px] rounded-full ${dot}`} aria-hidden="true" />
                       <div className="min-w-0">
                         <p className={`m-0 text-[14.5px] ${e.kind === "revoked" ? "text-copper" : "text-ink"}`}>
-                          {EVENT_LABEL[e.kind]} <span className="text-[12.5px] text-ink-3">{stamp(e.at)} UTC</span>
+                          {EVENT_LABEL[e.kind]} <span className="text-[12.5px] text-ink-3">{fmtDateTime(e.at, { year: true })} UTC</span>
                         </p>
                         {e.detail && (
                           <p className="m-0 text-[13.5px] text-ink-2">
@@ -206,7 +205,7 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
               </ol>
               {lookups.length > 0 && (
                 <p className="mt-4 mb-0 border-t border-pewter pt-3 text-[13px] text-ink-3">
-                  Checked {lookups.length === 1 ? "once" : `${lookups.length} times`} through this page, most recently {stamp(lookups[0].at)} UTC.
+                  Checked {lookups.length === 1 ? "once" : `${lookups.length} times`} through this page, most recently {fmtDateTime(lookups[0].at, { year: true })} UTC.
                 </p>
               )}
             </section>

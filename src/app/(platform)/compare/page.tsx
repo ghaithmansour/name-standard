@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { CompareError, type Comparison } from "@/engine/compare";
+import { COMPARE_LIMIT, CompareError, type Comparison } from "@/engine/compare";
 import { PageHeader } from "@/components/hallmark/ui";
 import { CompareEmpty } from "@/components/compare/CompareEmpty";
 import { CompareView } from "@/components/compare/CompareView";
@@ -7,8 +8,7 @@ import { TrayGate } from "@/components/compare/TrayGate";
 import { pageDb } from "@/server/page-data";
 import { compareBySlugs } from "@/server/services/analysis";
 import { listDevices } from "@/server/services/devices";
-
-const LIMIT = 4;
+import { getActiveFramework } from "@/server/services/frameworks";
 
 function Notice({ children }: { children: ReactNode }) {
   return (
@@ -17,6 +17,8 @@ function Notice({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+export const metadata: Metadata = { title: "Compare" };
 
 const quoted = (xs: string[]) => xs.map((x) => `“${x}”`).join(", ");
 
@@ -43,7 +45,7 @@ export default function ComparePage(props: PageProps<"/compare">) {
 async function CompareContent({ searchParams }: { searchParams: PageProps<"/compare">["searchParams"] }) {
   const sp = await searchParams;
   const db = await pageDb();
-  const devices = await listDevices(db);
+  const [devices, framework] = await Promise.all([listDevices(db), getActiveFramework(db)]);
 
   const raw = Array.isArray(sp.d) ? sp.d.join(",") : sp.d;
   if (raw === undefined) {
@@ -55,8 +57,8 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
   const unknown = requested.filter((s) => !bySlug.has(s));
   const unevaluated = requested.filter((s) => bySlug.get(s)?.score === null);
   const usable = requested.filter((s) => bySlug.get(s)?.score != null);
-  const slugs = usable.slice(0, LIMIT);
-  const dropped = usable.slice(LIMIT);
+  const slugs = usable.slice(0, COMPARE_LIMIT);
+  const dropped = usable.slice(COMPARE_LIMIT);
 
   const notices: ReactNode[] = [];
   if (unknown.length)
@@ -64,7 +66,7 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
       `No device matches ${quoted(unknown)}, so ${unknown.length === 1 ? "it was" : "they were"} left out. Check the link, or add devices from the catalogue.`,
     );
   if (unevaluated.length) notices.push(`${unevaluated.map((s) => bySlug.get(s)!.name).join(", ")} ${unevaluated.length === 1 ? "has" : "have"} not been evaluated yet, so cannot be compared.`);
-  if (dropped.length) notices.push(`A comparison holds ${LIMIT} devices; ${dropped.map((s) => bySlug.get(s)!.name).join(", ")} ${dropped.length === 1 ? "was" : "were"} left out.`);
+  if (dropped.length) notices.push(`A comparison holds ${COMPARE_LIMIT} devices; ${dropped.map((s) => bySlug.get(s)!.name).join(", ")} ${dropped.length === 1 ? "was" : "were"} left out.`);
 
   let comparison: Comparison | null = null;
   if (slugs.length >= 2) {
@@ -90,6 +92,7 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
             return { slug: s, name: d.name, vendor: d.vendor, priceUsd: d.priceUsd, grade: d.awardedGrade!, scoreBand: d.scoreBand! };
           })}
           addable={devices.filter((d) => d.score !== null && !slugs.includes(d.slug)).map((d) => ({ slug: d.slug, name: d.name }))}
+          sample={framework.definition.sample}
         />
       ) : (
         <CompareEmpty only={slugs.length === 1 ? bySlug.get(slugs[0])!.name : null} />
