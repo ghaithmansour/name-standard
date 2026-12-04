@@ -20,7 +20,7 @@ export default defineConfig({
     command: `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/api/v1/health`,
     timeout: 180_000,
-    reuseExistingServer: false,
+    reuseExistingServer: true,
     env: { PGLITE_DIR: "memory", PUBLIC_BASE_URL: `http://localhost:${PORT}`, DATABASE_URL: "", DEMO_PASSCODE: process.env.E2E_DEMO_PASSCODE ?? "" },
   },
 });
