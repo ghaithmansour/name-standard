@@ -1,4 +1,4 @@
-import type { DeviceCategory, EvidenceLevel, EvidenceType, GradeKey, RemoteMgmtTier, RootOfTrust } from "./types";
+import type { DeviceCategory, DimensionKey, EvidenceLevel, EvidenceType, GradeKey, RemoteMgmtTier, RootOfTrust } from "./types";
 
 /** Human-readable labels for enumerated values, shared by UI, API consumers and PDFs. */
 export const GRADE_LABEL: Record<GradeKey, string> = {
@@ -52,4 +52,17 @@ export function valueLabel(value: unknown): string {
   if (value === false) return "no";
   const s = String(value);
   return (ROOT_OF_TRUST_LABEL as Record<string, string>)[s] ?? (REMOTE_MGMT_LABEL as Record<string, string>)[s] ?? s;
+}
+
+export const DIMENSION_LABEL: Record<DimensionKey, string> = {
+  hardware: "Hardware performance",
+  ai: "AI capability",
+  security: "Security",
+  manageability: "Manageability",
+  usability: "Business usability",
+};
+
+/** Whole-dollar USD with thousands separators: 2249 → "US$2,249". */
+export function formatUsd(n: number): string {
+  return `${n < 0 ? "−" : ""}US$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
 }
