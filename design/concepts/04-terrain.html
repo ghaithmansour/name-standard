@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation sheet — HP EliteBook Ultra G1q — Name Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;800&family=Sofia+Sans:ital,wght@0,300..800;1,400..700&family=Sofia+Sans+Condensed:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F9F9F5;
+  --ink:#25282C;
+  --ink-2:#5C605E;
+  --rule:#C8C6BF;
+  --sienna:#A65A2E;
+  --ridge:#6E3F22;
+  --glacier:#3D86B8;
+  --rock:#8A867E;
+  --red:#D52B1E;
+  --cond:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --sans:"Sofia Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:#DFE2DC}
+body{margin:0;color:var(--ink);font:400 13.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+
+/* Sheet with double neatline */
+.sheet{margin:11px;background:var(--paper);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;min-height:calc(100vh - 22px)}
+
+/* Header */
+.sheet-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:36px;padding:10px 28px 10px;border-bottom:1px solid var(--ink)}
+.wordmark{display:block;color:var(--ink);text-decoration:none;line-height:0}
+.wordmark text{fill:currentColor;font-family:Montserrat,sans-serif}
+.sheet-title h1{margin:0;font:700 22px/1.05 var(--cond);letter-spacing:.01em}
+.sheet-title p{margin:3px 0 0;color:var(--ink-2);font-size:12.5px}
+.sheet-index{display:flex;align-items:center;gap:12px}
+.sheet-index .idx-label{font:italic 500 12px/1.2 var(--cond);color:var(--ink-2);writing-mode:vertical-rl;transform:rotate(180deg)}
+.sheet-index ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,104px);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.sheet-index li{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.sheet-index a{display:flex;align-items:baseline;gap:6px;height:25px;padding:0 8px;color:var(--ink);text-decoration:none;font:500 13px/25px var(--cond)}
+.sheet-index a .n{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sheet-index a:hover{background:#EEF1E8}
+.sheet-index a[aria-current="page"]{background:var(--ink);color:var(--paper);font-weight:700}
+.sheet-index a[aria-current="page"] .n{color:#C9CCC6}
+
+a:focus-visible,button:focus-visible{outline:2px solid var(--glacier);outline-offset:2px}
+
+/* Body grid */
+.sheet-body{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:30px;padding:14px 28px 12px}
+.col-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.col-side{display:flex;flex-direction:column;gap:11px;min-width:0}
+
+/* Title block */
+.titleblock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:stretch}
+.device h2{margin:0;font:700 36px/1 var(--cond);letter-spacing:-.005em}
+.device .proc{margin:5px 0 8px;font-size:14px;font-weight:600}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 14px;margin:0}
+.specs div{min-width:0}
+.specs dt{font-size:12px;color:var(--ink-2);line-height:1.2}
+.specs dd{margin:0;font-weight:600;font-size:13px;line-height:1.3}
+.readings{display:flex;gap:12px}
+.reading{display:flex;flex-direction:column;justify-content:center;padding:8px 14px 9px;min-width:140px}
+.reading .r-label{font-size:12px;color:var(--ink-2)}
+.reading .r-value{display:flex;align-items:baseline;gap:6px;font:700 50px/1 var(--cond);font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.reading .r-value small{font:500 15px/1 var(--cond);color:var(--ink-2)}
+.reading .r-note{font-size:12px;line-height:1.3;max-width:160px}
+.reading.score{border-left:1px solid var(--rule)}
+.reading.score .spot{width:18px;height:18px;align-self:center;margin-top:8px}
+.reading.grade{position:relative;border:2px solid var(--ink);padding:16px 18px 15px 20px;min-width:200px;isolation:isolate}
+.reading.grade::before{content:"";position:absolute;inset:8px;background:var(--paper);border:1px solid var(--ink);z-index:-1}
+.reading.grade .grade-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.reading.grade .r-value{font-size:42px;gap:10px;margin:0 0 3px}
+.reading.grade .r-value svg{width:30px;height:30px;align-self:center}
+
+/* Profile */
+figure{margin:0}
+.fig-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:7px;margin-bottom:2px}
+.fig-head h3,.panel h3{margin:0;font:700 16px/1.2 var(--cond)}
+.fig-head p{margin:0;font-size:12px;color:var(--ink-2)}
+.profile-scroll{overflow-x:auto}
+.profile-inner{min-width:640px}
+.profile-svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--cond)}
+.t-axis{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.t-band{font-size:12.5px;font-style:italic;font-weight:600;fill:var(--ink)}
+.t-peak{font-size:12.5px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round}
+.t-mean{font-size:12.5px;font-weight:600;fill:var(--ink)}
+.dims{display:grid;grid-template-columns:4.5455% 25.227% 25.227% 16.818% 8.409% 8.409% 11.364%;border-top:1px solid var(--ink)}
+.dim{padding:4px 4px 0 7px;border-left:1px dotted var(--rock);min-width:0}
+.dim:first-child{border-left:0}
+.dim .d-name{display:block;font:600 12.5px/1.15 var(--cond)}
+.dim .d-score{display:block;font:700 16px/1.15 var(--cond);font-variant-numeric:tabular-nums;margin-top:1px}
+.dim .d-calc{display:block;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.25}
+.dim .d-calc span{white-space:nowrap}
+.dim.total{border-left:1px solid var(--ink)}
+.dim.total .d-score{font-size:18px}
+
+/* Lower row: survey sheet + legend */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px}
+.survey-svg{display:block;width:100%;height:auto}
+.t-pt{font-size:12px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.t-pt.me{font-weight:800;font-size:12.5px}
+.t-zone{font-size:12.5px;font-style:italic;fill:var(--ink-2)}
+.t-contour{font-size:10.5px;fill:var(--sienna);font-weight:700;font-variant-numeric:tabular-nums}
+.legend h3{margin:0 0 6px}
+.legend ul{list-style:none;margin:0;padding:0}
+.legend li{display:grid;grid-template-columns:30px 18px 1fr;align-items:center;gap:7px;padding:2px 0;font-size:12.5px;line-height:1.25}
+.legend li .sw{width:30px;height:16px;border:1px solid var(--ink);display:block}
+.legend li .sy{width:16px;height:16px;display:block}
+.legend li b{font-weight:700}
+.legend li span.r{color:var(--ink-2)}
+.legend .marks{margin-top:7px;padding-top:6px;border-top:1px dotted var(--rock)}
+.legend .marks li{grid-template-columns:30px 1fr}
+
+/* Side panels */
+.panel{border-top:1px solid var(--ink);padding-top:7px}
+.panel .lead{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.route-svg{display:block;width:100%;height:auto;margin-top:2px}
+.t-lbl{font-size:12.5px;fill:var(--ink)}
+.t-lbl.small{font-size:12px;fill:var(--ink-2)}
+.t-lbl.strong{font-weight:700}
+.t-lbl.red{fill:var(--red)}
+.t-lbl.muted{fill:var(--ink-2)}
+
+.checklist,.evidence{list-style:none;margin:5px 0 0;padding:0}
+.checklist li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:baseline;padding:2px 0;border-bottom:1px dotted var(--rule);font-size:13px}
+.checklist .mark{font-weight:800;text-align:center}
+.checklist .val{font:600 13px/1.3 var(--cond);font-variant-numeric:tabular-nums}
+.checklist li.fail .mark,.checklist li.fail .val{color:var(--red)}
+.checklist li.fail .req{font-weight:600}
+.unlock{margin:6px 0 0;font-size:12.5px}
+.evidence li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:2px 0;border-bottom:1px dotted var(--rule);font-size:13px}
+.evidence .st{font:600 12.5px/1.3 var(--cond);color:var(--ink-2)}
+.evidence .dot{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.evidence li.pending .dot{background:transparent;border:1.5px dashed var(--ink)}
+.evidence li.pending .st{color:var(--ink)}
+
+.cert-fields{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 14px;margin:5px 0 9px}
+.cert-fields dt{font-size:12px;color:var(--ink-2)}
+.cert-fields dd{margin:0;font:600 13px/1.3 var(--cond);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 13px/1 var(--sans);padding:9px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+.btn:hover{background:#EEF1E8}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#3A3E43}
+.tray{display:flex;align-items:center;gap:8px;margin:9px 0 0;font-size:12.5px;color:var(--ink-2)}
+.slots{display:inline-flex;gap:3px}
+.slots i{width:13px;height:13px;border:1px solid var(--ink);display:block}
+.slots i.on{background:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Signature moment: contours draw in, then the route climbs */
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.05s cubic-bezier(.45,0,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+.route-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.55,0,.35,1) 1.15s forwards}
+.appear{opacity:0;animation:appear .45s ease forwards}
+.a0{animation-delay:.5s}.a1{animation-delay:2.7s}.a2{animation-delay:2.85s}.a3{animation-delay:3.05s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes appear{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .draw,.route-draw{animation:none;stroke-dashoffset:0}
+  .appear{animation:none;opacity:1}
+}
+
+/* Mobile */
+@media (max-width:1180px){
+  .sheet-body{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .sheet{margin:6px;outline-offset:3px}
+  .sheet-head{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 16px}
+  .sheet-index{gap:0}
+  .sheet-index .idx-label{display:none}
+  .sheet-index ol{grid-template-columns:repeat(4,1fr);width:100%}
+  .sheet-index a{padding:0 6px;font-size:12.5px;gap:4px;min-width:0;overflow:hidden}
+  .evidence li{grid-template-columns:14px 1fr;}
+  .evidence .st{grid-column:2}
+  .sheet-body{padding:14px 16px;gap:22px}
+  .titleblock{grid-template-columns:minmax(0,1fr)}
+  .device h2{font-size:32px}
+  .specs{grid-template-columns:1fr 1fr}
+  .cert-fields{grid-template-columns:1fr 1fr}
+  .readings{flex-direction:column}
+  .reading.score{border-left:0;border-top:1px solid var(--rule);padding-left:0}
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .survey-scroll{overflow-x:auto}
+  .survey-svg{min-width:460px}
+  .route-svg .t-lbl{font-size:16px}
+  .route-svg .t-lbl.small{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared cartographic patterns and symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Platinum: glacier (blue contour dashes) -->
+    <pattern id="pat-plat" width="14" height="8" patternUnits="userSpaceOnUse">
+      <rect width="14" height="8" fill="#E8F2F9"/>
+      <path d="M1 2h6M8 6h5" stroke="#5E9CC8" stroke-width=".9" stroke-linecap="round"/>
+    </pattern>
+    <!-- Gold: scree (stipple) -->
+    <pattern id="pat-gold" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#ECE9E2"/>
+      <circle cx="2" cy="2" r=".85" fill="#837F77"/>
+      <circle cx="6" cy="6" r=".65" fill="#837F77"/>
+    </pattern>
+    <!-- Silver: alpine meadow (diagonal hatch) -->
+    <pattern id="pat-silver" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#E3ECD5"/>
+      <path d="M-1 1l2-2M0 6l6-6M5 7l2-2" stroke="#93AE7C" stroke-width=".85"/>
+    </pattern>
+    <!-- Standard: forest (tree rings) -->
+    <pattern id="pat-std" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#D3E2BF"/>
+      <circle cx="3" cy="3" r="1.7" fill="none" stroke="#749A5B" stroke-width=".8"/>
+      <circle cx="8" cy="8" r="1.7" fill="none" stroke="#749A5B" stroke-width=".8"/>
+    </pattern>
+    <!-- Basic: lowland (plain) -->
+    <pattern id="pat-basic" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#EBF0E2"/>
+    </pattern>
+
+    <symbol id="sym-summit" viewBox="-8 -8 16 16"><path d="M0-2.5 6 6H-6z" fill="currentColor"/><path d="M0-8v5.5M-2.4-5.8h4.8" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
+    <symbol id="sym-pass" viewBox="-8 -8 16 16"><path d="M-6-6.5Q-1 0-6 6.5M6-6.5Q1 0 6 6.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="sym-hut" viewBox="-8 -8 16 16"><path d="M-6 6.5V-.5L0-6.5 6-.5v7z" fill="currentColor"/></symbol>
+    <symbol id="sym-bivouac" viewBox="-8 -8 16 16"><path d="M-6.5 6 0-5.5 6.5 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="sym-trailhead" viewBox="-8 -8 16 16"><circle r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="1.6" fill="currentColor"/></symbol>
+    <symbol id="sym-spot" viewBox="-8 -8 16 16"><path d="M0-6 6.5 5.5h-13z" fill="currentColor"/></symbol>
+    <symbol id="sym-trig" viewBox="-8 -8 16 16"><path d="M0-6 6 4.5H-6z" fill="var(--paper)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="0" cy="0.6" r="1.3" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+  <header class="sheet-head">
+    <a class="wordmark" href="#" aria-label="Name Standard, home">
+      <svg viewBox="0 0 108 45" width="108" height="45" aria-hidden="true">
+        <text x="0" y="22" font-size="30.5" font-weight="800" textLength="108" lengthAdjust="spacing">NAME</text>
+        <text x="0" y="43" font-size="19.5" font-weight="300" textLength="108" lengthAdjust="spacing">STANDARD</text>
+      </svg>
+    </a>
+    <div class="sheet-title">
+      <h1>Evaluation sheet</h1>
+      <p>Name Standard Framework v1.0 (sample criteria)</p>
+    </div>
+    <nav class="sheet-index" aria-label="Modules">
+      <span class="idx-label" aria-hidden="true">Sheet index</span>
+      <ol>
+        <li><a href="#"><span class="n">1</span>Overview</a></li>
+        <li><a href="#"><span class="n">2</span>Devices</a></li>
+        <li><a href="#" aria-current="page"><span class="n">3</span>Evaluate</a></li>
+        <li><a href="#"><span class="n">4</span>Compare</a></li>
+        <li><a href="#"><span class="n">5</span>Decide</a></li>
+        <li><a href="#"><span class="n">6</span>Certify</a></li>
+        <li><a href="#"><span class="n">7</span>Procure</a></li>
+        <li><a href="#"><span class="n">8</span>Reports</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main class="sheet-body">
+    <section class="col-main" aria-label="Evaluation result">
+      <div class="titleblock">
+        <div class="device">
+          <h2>HP EliteBook Ultra G1q</h2>
+          <p class="proc">Qualcomm Snapdragon X Elite X1E-78-100 with a 45 TOPS NPU</p>
+          <dl class="specs">
+            <div><dt>Memory</dt><dd>32 GB LPDDR5x</dd></div>
+            <div><dt>Storage</dt><dd>1 TB SSD</dd></div>
+            <div><dt>Display</dt><dd>14" 2.2K</dd></div>
+            <div><dt>Weight</dt><dd class="num">1.34 kg</dd></div>
+            <div><dt>System</dt><dd>Windows 11 Pro</dd></div>
+            <div><dt>Copilot+ PC</dt><dd>Yes</dd></div>
+            <div><dt>NPU</dt><dd class="num">45 TOPS</dd></div>
+            <div><dt>Indicative price</dt><dd class="num">US$1,999</dd></div>
+          </dl>
+        </div>
+        <div class="readings">
+          <div class="reading score">
+            <span class="r-label">Score</span>
+            <span class="r-value"><svg class="spot" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-spot" width="16" height="16"/></svg>84.2<small>/ 100</small></span>
+            <span class="r-note">Lies in the Gold zone, <span style="white-space:nowrap">80 to 89.9</span></span>
+          </div>
+          <div class="reading grade">
+            <svg class="grade-bg" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#pat-silver)"/></svg>
+            <span class="r-label">Awarded grade</span>
+            <span class="r-value"><span><svg viewBox="0 0 16 16" aria-hidden="true" style="width:26px;height:26px;vertical-align:-2px;margin-right:8px"><use href="#sym-hut" width="16" height="16"/></svg>Silver</span></span>
+            <span class="r-note">Held below Gold until evidence is verified</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="profile">
+        <div class="fig-head">
+          <h3>Elevation profile</h3>
+          <p>Each massif is one dimension: width is its weight, height is its score</p>
+        </div>
+        <div class="profile-scroll">
+          <div class="profile-inner">
+            <svg class="profile-svg" viewBox="0 0 880 278" role="img" aria-labelledby="pf-t pf-d">
+              <title id="pf-t">Elevation profile of the five dimension scores</title>
+              <desc id="pf-d">Hardware performance 81.0, AI capability 88.5, Security 86.0, Manageability 78.0, Business usability 83.5. The weighted mean elevation, which is the score, is 84.2.</desc>
+              <defs><clipPath id="terrain-clip"><path id="terrain-clip-path" d=""/></clipPath></defs>
+
+              <!-- hypsometric tint, clipped to terrain -->
+              <g clip-path="url(#terrain-clip)">
+                <rect x="40" y="12" width="740" height="52" fill="url(#pat-plat)"/>
+                <rect x="40" y="64" width="740" height="52" fill="url(#pat-gold)"/>
+                <rect x="40" y="116" width="740" height="52" fill="url(#pat-silver)"/>
+                <rect x="40" y="168" width="740" height="52" fill="url(#pat-std)"/>
+                <rect x="40" y="220" width="740" height="52" fill="url(#pat-basic)"/>
+              </g>
+
+              <!-- massif seams -->
+              <g stroke="var(--paper)" stroke-width="1.6">
+                <path d="M262 272V132"/><path d="M484 272V114"/><path d="M632 272V140"/><path d="M706 272V135"/>
+              </g>
+
+              <!-- grade contours -->
+              <g fill="none" stroke="var(--sienna)" stroke-width=".9">
+                <path class="draw d1" pathLength="1" d="M40 64H792"/>
+                <path class="draw d2" pathLength="1" d="M40 116H792"/>
+                <path class="draw d3" pathLength="1" d="M40 168H792"/>
+                <path class="draw d4" pathLength="1" d="M40 220H792"/>
+              </g>
+              <path d="M40 272H780" stroke="var(--ink)" stroke-width="1"/>
+
+              <!-- ridge line -->
+              <path id="ridge" class="draw" pathLength="1" d="" fill="none" stroke="var(--ridge)" stroke-width="1.7" stroke-linejoin="round"/>
+
+              <!-- weighted mean elevation -->
+              <g class="appear a0">
+                <path d="M40 94.16H780" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="6 4"/>
+                <text class="t-mean halo" x="172" y="88">Score 84.2, weighted mean</text>
+              </g>
+
+              <!-- spot heights -->
+              <g color="var(--ink)">
+                <use href="#sym-spot" x="145" y="99" width="12" height="12"/><text class="t-peak halo" x="160" y="109">81.0</text>
+                <use href="#sym-spot" x="367" y="60" width="12" height="12"/><text class="t-peak halo" x="373" y="56" text-anchor="middle">88.5</text>
+                <use href="#sym-spot" x="552" y="73" width="12" height="12"/><text class="t-peak halo" x="558" y="69" text-anchor="middle">86.0</text>
+                <use href="#sym-spot" x="663" y="115" width="12" height="12"/><text class="t-peak halo" x="669" y="111" text-anchor="middle">78.0</text>
+                <use href="#sym-spot" x="737" y="86" width="12" height="12"/><text class="t-peak halo" x="743" y="78" text-anchor="middle">83.5</text>
+              </g>
+
+              <!-- elevation axis -->
+              <g class="t-axis" text-anchor="end">
+                <text x="32" y="16">100</text><text x="32" y="68">90</text><text x="32" y="120">80</text>
+                <text x="32" y="172">70</text><text x="32" y="224">60</text><text x="32" y="276">50</text>
+              </g>
+
+              <!-- zone names (right margin) -->
+              <g color="var(--ink)">
+                <use href="#sym-summit" x="794" y="31" width="13" height="13"/><text class="t-band" x="812" y="42">Platinum</text>
+                <use href="#sym-pass" x="794" y="83" width="13" height="13"/><text class="t-band" x="812" y="94">Gold</text>
+                <use href="#sym-hut" x="794" y="135" width="13" height="13"/><text class="t-band" x="812" y="146">Silver</text>
+                <use href="#sym-bivouac" x="794" y="187" width="13" height="13"/><text class="t-band" x="812" y="198">Standard</text>
+                <use href="#sym-trailhead" x="794" y="239" width="13" height="13"/><text class="t-band" x="812" y="250">Basic</text>
+              </g>
+            </svg>
+            <div class="dims" aria-label="Dimension scores">
+              <div class="dim" aria-hidden="true"></div>
+              <div class="dim"><span class="d-name">Hardware performance</span><span class="d-score">81.0</span><span class="d-calc"><span>×30%</span> <span>= 24.30</span></span></div>
+              <div class="dim"><span class="d-name">AI capability</span><span class="d-score">88.5</span><span class="d-calc"><span>×30%</span> <span>= 26.55</span></span></div>
+              <div class="dim"><span class="d-name">Security</span><span class="d-score">86.0</span><span class="d-calc"><span>×20%</span> <span>= 17.20</span></span></div>
+              <div class="dim"><span class="d-name">Manage&shy;ability</span><span class="d-score">78.0</span><span class="d-calc"><span>×10%</span> <span>= 7.80</span></span></div>
+              <div class="dim"><span class="d-name">Business usability</span><span class="d-score">83.5</span><span class="d-calc"><span>×10%</span> <span>= 8.35</span></span></div>
+              <div class="dim total"><span class="d-name">Weighted total</span><span class="d-score">84.20</span><span class="d-calc">Score 84.2</span></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <div class="lower">
+        <figure class="survey">
+          <div class="fig-head">
+            <h3>Where it stands</h3>
+            <p>Survey points by price and score</p>
+          </div>
+          <div class="survey-scroll">
+          <svg class="survey-svg" viewBox="0 0 520 192" role="img" aria-labelledby="sv-t sv-d">
+            <title id="sv-t">Survey map of comparable devices</title>
+            <desc id="sv-d">HP EliteBook Ultra G1q at US$1,999 and 84.2, among ThinkPad X1 Carbon Gen 13 at 88.9, Surface Laptop 7 at 83.1, Latitude 7455 at 82.6, ExpertBook P5 at 81.7, MacBook Air 13 M4 at 79.4 and Precision 5690 at 76.8.</desc>
+            <!-- zones -->
+            <rect x="44" y="14" width="456" height="17.3" fill="url(#pat-plat)" opacity=".85"/>
+            <rect x="44" y="31.3" width="456" height="86.7" fill="url(#pat-gold)" opacity=".8"/>
+            <rect x="44" y="118" width="456" height="52" fill="url(#pat-silver)" opacity=".8"/>
+            <!-- minor contours -->
+            <g class="appear a0" fill="none" stroke="var(--sienna)" stroke-width=".55" opacity=".7">
+              <path d="M44 152.7H500M44 135.3H500M44 100.7H500M44 83.3H500M44 66H500M44 48.7H500"/>
+            </g>
+            <!-- index contours: grade boundaries -->
+            <g fill="none" stroke="var(--sienna)" stroke-width="1.25">
+              <path class="draw d2" pathLength="1" d="M44 118H500"/>
+              <path class="draw d3" pathLength="1" d="M44 31.3H500"/>
+            </g>
+            <text class="t-contour halo" x="470" y="121.5">80</text>
+            <text class="t-contour halo" x="470" y="34.8">90</text>
+            <text class="t-zone halo" x="372" y="25">Platinum</text>
+            <text class="t-zone halo" x="420" y="60">Gold zone</text>
+            <text class="t-zone halo" x="330" y="146">Silver zone</text>
+            <rect x="44" y="14" width="456" height="156" fill="none" stroke="var(--ink)" stroke-width=".9"/>
+
+            <!-- axes -->
+            <g class="t-axis" text-anchor="middle">
+              <text x="44" y="185">$1,000</text><text x="177.4" y="185">$1,500</text><text x="272" y="185">$2,000</text><text x="405.4" y="185">$3,000</text><text x="500" y="185">$4,000</text>
+            </g>
+            <g class="t-axis" text-anchor="end">
+              <text x="39" y="156">76</text><text x="39" y="121.5">80</text><text x="39" y="86.8">84</text><text x="39" y="52.2">88</text><text x="39" y="17.5">92</text>
+            </g>
+
+            <!-- survey points -->
+            <g color="var(--ink)">
+              <use href="#sym-trig" x="304.6" y="34.9" width="12" height="12"/>
+              <text class="t-pt halo" x="317" y="38">ThinkPad X1 Carbon Gen 13  88.9</text>
+              <use href="#sym-trig" x="192.4" y="85.1" width="12" height="12"/>
+              <text class="t-pt halo" x="198.4" y="80" text-anchor="middle">Surface Laptop 7  83.1</text>
+              <use href="#sym-trig" x="221.9" y="89.5" width="12" height="12"/>
+              <text class="t-pt halo" x="228" y="111" text-anchor="middle">Latitude 7455  82.6</text>
+              <use href="#sym-trig" x="124" y="97.3" width="12" height="12"/>
+              <text class="t-pt halo" x="125" y="112" text-anchor="end">ExpertBook P5  81.7</text>
+              <use href="#sym-trig" x="97.7" y="117.2" width="12" height="12"/>
+              <text class="t-pt halo" x="110" y="136" >MacBook Air 13 M4  79.4</text>
+              <use href="#sym-trig" x="485.6" y="139.7" width="12" height="12"/>
+              <text class="t-pt halo" x="480" y="160" text-anchor="end">Precision 5690  76.8</text>
+            </g>
+            <!-- this device -->
+            <g class="appear a3">
+              <circle cx="271.8" cy="81.6" r="10" fill="none" stroke="var(--red)" stroke-width="1.6"/>
+            </g>
+            <g color="var(--red)"><use href="#sym-spot" x="265.8" y="75.6" width="12" height="12"/></g>
+            <text class="t-pt me halo" x="286" y="85.5">EliteBook Ultra G1q  84.2</text>
+          </svg>
+          </div>
+        </figure>
+
+        <aside class="legend" aria-labelledby="lg-h">
+          <div class="fig-head"><h3 id="lg-h">Legend</h3><p>Grade zones</p></div>
+          <ul>
+            <li><svg class="sw" aria-hidden="true"><rect width="100%" height="100%" fill="url(#pat-plat)"/></svg><svg class="sy" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-summit" width="16" height="16"/></svg><span><b>Platinum summit</b> <span class="r num">90 to 100</span></span></li>
+            <li><svg class="sw" aria-hidden="true"><rect width="100%" height="100%" fill="url(#pat-gold)"/></svg><svg class="sy" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-pass" width="16" height="16"/></svg><span><b>Gold pass</b> <span class="r num">80 to 89.9</span></span></li>
+            <li><svg class="sw" aria-hidden="true"><rect width="100%" height="100%" fill="url(#pat-silver)"/></svg><svg class="sy" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-hut" width="16" height="16"/></svg><span><b>Silver hut</b> <span class="r num">70 to 79.9</span></span></li>
+            <li><svg class="sw" aria-hidden="true"><rect width="100%" height="100%" fill="url(#pat-std)"/></svg><svg class="sy" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-bivouac" width="16" height="16"/></svg><span><b>Standard bivouac</b> <span class="r num">60 to 69.9</span></span></li>
+            <li><svg class="sw" aria-hidden="true"><rect width="100%" height="100%" fill="url(#pat-basic)"/></svg><svg class="sy" viewBox="0 0 16 16" aria-hidden="true"><use href="#sym-trailhead" width="16" height="16"/></svg><span><b>Basic trailhead</b> <span class="r">below 60, no certificate</span></span></li>
+          </ul>
+          <ul class="marks">
+            <li><svg width="30" height="14" aria-hidden="true"><path d="M2 7H28" stroke="var(--red)" stroke-width="2.2"/></svg><span>Certification route</span></li>
+            <li><svg width="30" height="14" aria-hidden="true"><rect x="3" y="4" width="24" height="6" fill="var(--red)"/><rect x="9" y="4" width="4" height="6" fill="var(--paper)"/><rect x="17" y="4" width="4" height="6" fill="var(--paper)"/></svg><span>Closed pass: a requirement is not met</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="col-side" aria-label="Certification">
+      <article class="panel route" aria-labelledby="rt-h">
+        <h3 id="rt-h">Route to certification</h3>
+        <p class="lead">This device climbed to 84.2, inside the Gold zone. The Gold pass stays closed until all evidence is verified, so it is certified at the Silver hut.</p>
+        <svg class="route-svg" viewBox="0 0 470 236" role="img" aria-labelledby="rt-t rt-d">
+          <title id="rt-t">Certification route</title>
+          <desc id="rt-d">The route passes the Standard bivouac and the Silver hut and stops at the Gold pass, which is closed. The score of 84.2 lies above the pass. Platinum is not reached.</desc>
+          <rect x="0" y="16" width="14" height="42" fill="url(#pat-plat)"/>
+          <rect x="0" y="58" width="14" height="42" fill="url(#pat-gold)"/>
+          <rect x="0" y="100" width="14" height="42" fill="url(#pat-silver)"/>
+          <rect x="0" y="142" width="14" height="42" fill="url(#pat-std)"/>
+          <rect x="0" y="184" width="14" height="42" fill="url(#pat-basic)"/>
+          <rect x="0" y="16" width="14" height="210" fill="none" stroke="var(--ink)" stroke-width=".8"/>
+
+          <g class="appear a0" fill="none" stroke="var(--sienna)" stroke-width=".55" stroke-dasharray="3 3" opacity=".8">
+            <path d="M18 37H160M18 79H160M18 121H160M18 163H160M18 205H160"/>
+          </g>
+          <g fill="none" stroke="var(--sienna)" stroke-width=".9">
+            <path class="draw d1" pathLength="1" d="M18 58H168"/>
+            <path class="draw d2" pathLength="1" d="M18 100H168"/>
+            <path class="draw d3" pathLength="1" d="M18 142H168"/>
+            <path class="draw d4" pathLength="1" d="M18 184H168"/>
+          </g>
+
+          <!-- not reached: dotted to summit -->
+          <path class="appear a1" d="M88 82.4 60 70 88 58" fill="none" stroke="var(--rock)" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>
+          <!-- score reached beyond closed pass -->
+          <path class="appear a1" d="M88 100 118 91 88 82.4" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>
+          <!-- certified route -->
+          <path class="route-draw" pathLength="1" d="M88 226 138 212 38 198 88 184 138 170 38 156 88 142 138 128 38 114 88 100" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+          <g color="var(--ink)">
+            <use href="#sym-trailhead" x="80" y="218" width="16" height="16"/>
+            <use href="#sym-bivouac" x="79" y="175" width="18" height="18"/>
+            <use href="#sym-hut" x="79" y="133" width="18" height="18"/>
+            <use href="#sym-spot" x="82" y="76" width="12" height="12"/>
+          </g>
+          <g color="var(--rock)"><use href="#sym-summit" x="79" y="48" width="18" height="18"/></g>
+
+          <!-- barrier at the Gold pass -->
+          <g class="appear a2">
+            <rect x="70" y="96.5" width="36" height="7" fill="var(--red)"/>
+            <rect x="77" y="96.5" width="5" height="7" fill="var(--paper)"/>
+            <rect x="89" y="96.5" width="5" height="7" fill="var(--paper)"/>
+            <rect x="68" y="94" width="2.4" height="12" fill="var(--ink)"/>
+            <rect x="105.6" y="94" width="2.4" height="12" fill="var(--ink)"/>
+          </g>
+          <!-- device position: flag at the Silver hut -->
+          <g class="appear a3">
+            <path d="M88 135V114" stroke="var(--ink)" stroke-width="1.3"/>
+            <path d="M88 114 104 118.5 88 123z" fill="var(--red)"/>
+          </g>
+
+          <!-- leaders + labels -->
+          <g stroke="var(--rock)" stroke-width=".7">
+            <path d="M146 100H170M146 142H170"/>
+          </g>
+          <text class="t-lbl muted" x="176" y="62">Platinum summit, not reached</text>
+          <text class="t-lbl" x="176" y="86.5"><tspan font-weight="700">84.2</tspan> score reached</text>
+          <text class="t-lbl strong red" x="176" y="104">Gold pass closed</text>
+          <text class="t-lbl small" x="176" y="118">Evidence verified 2 of 3</text>
+          <text class="t-lbl strong" x="176" y="146">Silver hut, certified here</text>
+          <text class="t-lbl small" x="176" y="160">Awarded grade</text>
+          <text class="t-lbl" x="176" y="188">Standard bivouac, passed</text>
+          <text class="t-lbl muted" x="176" y="230">Trailhead</text>
+        </svg>
+      </article>
+
+      <article class="panel checks" aria-labelledby="ck-h">
+        <h3 id="ck-h">What the Gold pass checks</h3>
+        <ul class="checklist">
+          <li class="ok"><span class="mark" aria-hidden="true">✓</span><span class="req">Score at least 80<span class="sr"> — met</span></span><span class="val">84.2</span></li>
+          <li class="ok"><span class="mark" aria-hidden="true">✓</span><span class="req">AI chip at least 40 TOPS<span class="sr"> — met</span></span><span class="val">45 TOPS</span></li>
+          <li class="ok"><span class="mark" aria-hidden="true">✓</span><span class="req">Security at least 75<span class="sr"> — met</span></span><span class="val">86.0</span></li>
+          <li class="ok"><span class="mark" aria-hidden="true">✓</span><span class="req">TPM 2.0 and secure boot<span class="sr"> — met</span></span><span class="val">Microsoft Pluton</span></li>
+          <li class="fail"><span class="mark" aria-hidden="true">✕</span><span class="req">Evidence verified by manufacturer or lab<span class="sr"> — not met</span></span><span class="val">2 of 3 verified</span></li>
+        </ul>
+        <p class="unlock"><b>To open the pass:</b> verify the Independent NPU benchmark report.</p>
+      </article>
+
+      <article class="panel" aria-labelledby="ev-h">
+        <h3 id="ev-h">Evidence on file</h3>
+        <ul class="evidence">
+          <li><span class="dot" aria-hidden="true"></span><span>Manufacturer spec sheet</span><span class="st">Verified by manufacturer</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span>Security attestation (Pluton/TPM)</span><span class="st">Verified by lab</span></li>
+          <li class="pending"><span class="dot" aria-hidden="true"></span><span>Independent NPU benchmark report</span><span class="st">Pending</span></li>
+        </ul>
+      </article>
+
+      <article class="panel cert" aria-labelledby="ct-h">
+        <h3 id="ct-h">Silver certificate</h3>
+        <dl class="cert-fields">
+          <div><dt>Certificate ID</dt><dd>NS-2026-0412-7F3A</dd></div>
+          <div><dt>Fingerprint</dt><dd>sha256 7f3a9c…e1c91e</dd></div>
+          <div><dt>Issue date</dt><dd>4 Dec 2026</dd></div>
+          <div><dt>Valid for</dt><dd>24 months</dd></div>
+        </dl>
+        <div class="actions">
+          <button class="btn primary" type="button">Issue certificate</button>
+          <button class="btn" type="button">Download evaluation PDF</button>
+          <button class="btn" type="button">Add to comparison</button>
+        </div>
+        <p class="tray">Comparison tray <span class="slots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span> 1 of 4 used</p>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script>
+// Ridge of the elevation profile. Massif widths follow weights (30/30/20/10/10),
+// peak heights follow dimension scores; y(e) = 272 - (e - 50) * 5.2.
+(function(){
+  var pts=[[40,168],[75,130],[115,114],[151,110.8],[188,114],[232,127],[262,131.6],
+           [300,98],[342,77],[373,71.8],[405,77],[450,100],[484,113.4],
+           [512,93],[558,84.8],[598,92],[632,139.4],
+           [650,130],[669,126.4],[688,128],[706,134.2],
+           [722,106],[743,97.8],[761,104],[780,147.2]];
+  function smooth(p){
+    var d='M'+p[0][0]+' '+p[0][1];
+    for(var i=0;i<p.length-1;i++){
+      var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+      var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6];
+      var c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+      d+=' C'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+p2[0]+' '+p2[1];
+    }
+    return d;
+  }
+  var ridge=smooth(pts);
+  document.getElementById('ridge').setAttribute('d',ridge);
+  document.getElementById('terrain-clip-path').setAttribute('d',ridge+' L780 272 L40 272 Z');
+})();
+</script>
+</body>
+</html>

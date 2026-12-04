@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-04T07:26:26.012Z",
+        "reason": "Design decision: Montserrat 800/300 recreates the client's official NAME STANDARD logo wordmark (logo image supplied by user); used for the brand mark, not as a default UI face"
+      }
+    ]
+  }
+}

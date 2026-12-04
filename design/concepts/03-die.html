@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HP EliteBook Ultra G1q evaluation | Name Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&family=Montserrat:wght@300;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --package:#302E3A;
+  --die:#4A4759;
+  --block:#545166;
+  --block-hi:#5D5A70;
+  --block-edge:#6F6B85;
+  --core:#3E3C4D;
+  --core-edge:#A29EB8;
+  --ink:#F2EFF8;
+  --ink-2:#D6D2E4;
+  --ink-3:#C3BED4;
+  --metal:#67637C;
+  --metal-hi:#D9D4EA;
+  --wire:#C9A24A;
+  --teal:#3FD0C9; --magenta:#D94FA8; --amber:#F2B33D;
+  --display:"Chakra Petch", "Segoe UI", sans-serif;
+  --text:"Atkinson Hyperlegible", "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--package);color:var(--ink);font:14px/1.45 var(--text);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- package + die ---------- */
+.package{position:relative;min-height:100vh;padding:22px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.035) 1px, transparent 1.5px) 0 0/6px 6px,
+    var(--package)}
+#wiring{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}
+.die{position:relative;min-height:calc(100vh - 44px);padding:32px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 8px),
+    var(--die);
+  box-shadow:inset 0 0 0 1px #5E5A70, inset 0 0 0 5px var(--die), inset 0 0 0 6px #625E76;
+}
+
+/* ---------- floorplan ---------- */
+.floor{display:grid;gap:12px;min-height:calc(100vh - 44px - 64px);
+  grid-template-columns:176px 1.05fr 1.35fr 1fr 1.05fr 206px;
+  grid-template-rows:92px 1fr 1fr;
+  grid-template-areas:
+    "mark ovw  dev  cmp  dec  cer"
+    "eval eval eval eval eval pro"
+    "eval eval eval eval eval rep";}
+.floor nav,.floor nav ul{display:contents}
+.floor ul{list-style:none;margin:0;padding:0}
+.b-ovw{grid-area:ovw}.b-dev{grid-area:dev}.b-cmp{grid-area:cmp}.b-dec{grid-area:dec}
+.b-cer{grid-area:cer}.b-pro{grid-area:pro}.b-rep{grid-area:rep}
+
+.mark{grid-area:mark;display:flex;flex-direction:column;justify-content:center;gap:9px;text-decoration:none;padding-left:2px}
+.wordmark{display:inline-flex;flex-direction:column;align-items:flex-start;font-family:Montserrat, sans-serif;color:var(--ink);line-height:1}
+.wm-name{font-weight:800;font-size:34px;letter-spacing:.005em;line-height:.86}
+.wm-std{font-weight:300;font-size:17px;letter-spacing:.02em;line-height:1;margin-top:4px;white-space:nowrap}
+.mark-sub{font:500 12px/1.3 var(--display);color:var(--ink-3)}
+
+.block{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:100%;
+  padding:9px 11px 10px;text-decoration:none;color:var(--ink);
+  background-color:var(--block);border:1px solid var(--block-edge);
+  transition:opacity .5s ease, background-color .2s ease, border-color .2s ease}
+.block:hover{background-color:var(--block-hi);border-color:#8B87A2}
+.b-plate{display:flex;flex-direction:column;gap:2px;align-self:flex-start;max-width:100%;
+  background:var(--block);padding:1px 5px 3px;margin:-1px -5px 0}
+.block:hover .b-plate{background:var(--block-hi)}
+.b-name{font:600 15px/1.2 var(--display)}
+.b-desc{font-size:12px;line-height:1.3;color:var(--ink-2)}
+/* standard-cell textures, one per block type */
+.tx-logic{background-image:
+  repeating-linear-gradient(0deg, rgba(20,18,30,.20) 0 1px, transparent 1px 9px),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 3px, transparent 3px 7px, rgba(255,255,255,.03) 7px 9px, transparent 9px 15px)}
+.tx-sram{background-image:
+  repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 4px),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 4px)}
+.tx-io{background-image:
+  repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 10px, transparent 10px 14px),
+  repeating-linear-gradient(0deg, rgba(20,18,30,.18) 0 2px, transparent 2px 22px)}
+.tx-analog{background-image:
+  repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 8px),
+  repeating-linear-gradient(-45deg, rgba(20,18,30,.14) 0 1px, transparent 1px 8px)}
+.tray{display:flex;align-items:center;gap:5px;font:500 12px var(--display);color:var(--ink-2)}
+.tray i{display:block;width:11px;height:11px;border:1px solid var(--ink-3)}
+.tray i.full{background:var(--ink);border-color:var(--ink)}
+.tray span{margin-left:4px}
+
+/* evaluate tag (nav item overlaid on the powered block) */
+.b-eval{grid-area:eval;align-self:start;justify-self:start;z-index:3;margin:16px 0 0 20px}
+.eval-tag{display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  padding:3px 10px 4px 9px;background:var(--core);border:1px solid var(--core-edge)}
+.eval-tag .b-name{font-size:15px}
+.pwr{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--display);color:var(--ink-3)}
+.pwr::before{content:"";width:7px;height:7px;border:1px solid var(--ink-3)}
+.on .pwr{color:var(--ink-2)}
+.on .pwr::before{background:var(--ink);border-color:var(--ink)}
+
+/* ---------- powered block ---------- */
+.evaluate{grid-area:eval;position:relative;background:var(--core);border:1px solid #5B5870;
+  padding:54px 22px 18px;display:flex;flex-direction:column;gap:16px;
+  transition:border-color .5s ease, box-shadow .6s ease}
+.on .evaluate{border-color:var(--core-edge);box-shadow:0 0 0 1px rgba(162,158,184,.25), 0 0 28px rgba(205,196,240,.10)}
+.fw{position:absolute;top:19px;right:22px;margin:0;font-size:12.5px;color:var(--ink-3)}
+
+.ev-head{display:grid;grid-template-columns:minmax(0,1fr) 206px 372px;align-items:start}
+.ident h1{margin:0;font:600 30px/1.05 var(--display);letter-spacing:-.005em}
+.soc{margin:5px 0 12px;font-size:14.5px;color:var(--ink-2)}
+.pinout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:1px solid var(--metal)}
+.pinout div{position:relative;padding:5px 8px 6px 14px;border-bottom:1px solid var(--metal)}
+.pinout div::before{content:"";position:absolute;left:3px;top:10px;width:5px;height:5px;background:var(--metal-hi);opacity:.55}
+.pinout dt{font-size:12px;color:var(--ink-3)}
+.pinout dd{margin:0;font:500 14px/1.2 var(--display);white-space:nowrap}
+
+.readout{padding-left:22px;border-left:1px solid var(--metal);min-height:146px}
+.ro-label{margin:0;font-size:12.5px;color:var(--ink-3)}
+.ro-score{margin:2px 0 4px;font-family:var(--display);font-weight:600;line-height:1;display:flex;align-items:baseline;gap:4px}
+.ro-score #score{font-size:62px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ro-score .of{font-size:19px;font-weight:500;color:var(--ink-3)}
+.ro-note{margin:0;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.bin-ro{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start;margin-left:22px}
+.binmark{width:96px;height:96px;display:block;transition:opacity .3s ease}
+.ro-bin{margin:2px 0 6px;font:600 31px/1.05 var(--display)}
+
+/* ---------- body columns ---------- */
+.ev-body{display:grid;grid-template-columns:1.22fr 1fr .98fr;gap:28px;min-height:0}
+.col h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 14px/1.2 var(--display);color:var(--ink)}
+.col h2::after{content:"";flex:1;border-top:1px solid var(--metal)}
+.col h2 + *{margin-top:0}
+.col > h2:not(:first-child){margin-top:14px}
+
+.array{position:relative;height:184px}
+.array canvas{display:block}
+.rtag{position:absolute;padding:0 4px 1px;background:var(--core);font:500 12px/1.3 var(--display);color:var(--ink-2);white-space:nowrap}
+.rtag b{font-weight:600;color:var(--ink)}
+
+table.dims{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.dims th{font:400 12px var(--text);color:var(--ink-3);text-align:right;padding:0 0 4px;border-bottom:1px solid var(--metal)}
+.dims th:first-child{text-align:left}
+.dims th + th,.dims td + td{padding-left:10px}
+.dims td{padding:4px 0;text-align:right;font:500 13.5px var(--display);border-bottom:1px solid rgba(103,99,124,.45);transition:background-color .2s ease}
+.dims td:first-child{text-align:left;font:400 13.5px var(--text)}
+.dims td:first-child span{display:inline-flex;align-items:center;gap:8px}
+.dims .key{display:block;flex:none}
+.dims tr.live td{background:rgba(242,239,248,.06)}
+.dims tfoot td{border-bottom:0;padding-top:6px;font-weight:600}
+.dims tfoot td:first-child{font-weight:700}
+.dims tfoot td:last-child{font-size:16px}
+
+.tests,.evidence,.binmap{list-style:none;margin:0;padding:0}
+.test{display:grid;grid-template-columns:18px minmax(0,1fr) auto 34px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(103,99,124,.45);transition:opacity .25s ease}
+.test .st{width:17px;height:17px;display:grid;place-items:center;background:var(--metal);color:var(--ink);font:700 12px/1 var(--display);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%,0 4px)}
+.test .req{font-size:13.5px}
+.test .got{font:500 13px var(--display);color:var(--ink-2);text-align:right;white-space:nowrap}
+.test .vd{font:600 12.5px var(--display);text-align:right}
+.test.fail{background:repeating-linear-gradient(-45deg, rgba(242,239,248,.07) 0 4px, transparent 4px 9px)}
+.test.fail .st{background:var(--ink);color:var(--core)}
+.reach{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--ink-3);font-size:13.5px;line-height:1.4}
+.reach strong{font-weight:700}
+
+.ev{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(103,99,124,.45);font-size:13.5px}
+.ev i{width:10px;height:10px;display:block;background:var(--ink-2)}
+.ev.pending i{background:none;border:1px dashed var(--ink-2)}
+.ev .who{font-size:12.5px;color:var(--ink-3);text-align:right}
+.ev.pending .who{color:var(--ink);font-weight:700}
+
+.bin{display:grid;grid-template-columns:18px 38px 64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0 3px 6px;border-left:2px solid transparent;color:var(--ink-2);font-size:13px;min-height:27px}
+.bin svg{display:block;color:var(--ink-2)}
+.bin .bn{font:500 12.5px var(--display);color:var(--ink-3)}
+.bin .gn{font:600 13.5px var(--display);color:var(--ink)}
+.bin.awarded{border-left-color:var(--ink);background:rgba(242,239,248,.06)}
+.marker{font:600 12px/1 var(--display);padding:3px 6px;white-space:nowrap;transition:opacity .35s ease, transform .35s ease}
+.marker.tested{border:1px dashed var(--ink-2);color:var(--ink-2)}
+.marker.binned{background:var(--ink);color:var(--core)}
+.marker.none{color:var(--ink-3);font-weight:500;padding:0}
+
+.cert{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:13px}
+.cert dt{color:var(--ink-3)}
+.cert dd{margin:0;font:500 13px var(--display);text-align:right}
+
+.actions{display:grid;gap:7px;margin-top:12px}
+.btn{--c:8px;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:38px;padding:0 14px;
+  border:0;background:var(--ink-2);color:var(--core);font:600 13.5px var(--display);cursor:pointer;height:36px;
+  clip-path:polygon(var(--c) 0,100% 0,100% 100%,0 100%,0 var(--c))}
+.btn > span{position:relative;z-index:1}
+.btn.primary{background:var(--ink);height:39px;font-size:14.5px}
+.btn.primary:hover{background:#fff}
+.btn.ghost::before{content:"";position:absolute;inset:1px;background:var(--core);
+  clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,100% 100%,0 100%,0 calc(var(--c) - .4px))}
+.btn.ghost{color:var(--ink)}
+.btn.ghost:hover::before{background:#4A4860}
+.btn:focus-visible{outline:none;box-shadow:none}
+.btn:focus-visible::after{content:"";position:absolute;inset:3px;border:1px dashed var(--ink);z-index:2}
+.btn.primary:focus-visible::after{border-color:var(--core)}
+.cmp-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+
+.die-foot{position:absolute;right:52px;bottom:5px;margin:0;padding:0 6px;background:var(--die);font:500 12px var(--display);color:var(--ink-3);display:flex;gap:14px;align-items:center;z-index:5}
+.replay{background:none;border:0;padding:0;font:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+/* ---------- power-on states ---------- */
+.boot:not(.on) .block{opacity:.45}
+.boot:not(.on) .ev-head,.boot:not(.on) .ev-body{opacity:.3}
+.ev-head,.ev-body{transition:opacity .5s ease}
+.boot .test:not(.done){opacity:.3}
+.boot .test:not(.done) .vd,.boot .test:not(.done) .st{visibility:hidden}
+.boot:not(.latched) .binmark{opacity:.35}
+.boot:not(.latched) .marker{opacity:0;transform:translateX(-6px)}
+.boot:not(.latched) .cert,.boot:not(.latched) .actions{opacity:.4}
+.cert,.actions{transition:opacity .4s ease}
+.latched .binmark{animation:latch .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes latch{0%{transform:scale(1.14);filter:brightness(1.9)}55%{filter:brightness(1.25)}100%{transform:scale(1);filter:none}}
+
+#wiring .wire{stroke:#6E6450;transition:stroke .5s ease}
+.wires-on #wiring .wire{stroke:var(--wire)}
+#wiring .lead{fill:#857F95}
+#wiring .pad{fill:#8E89A2}
+#wiring .pad.pp{transition:fill .4s ease}
+.on #wiring .pad.pp{fill:#D7D2E7}
+#wiring .tr{stroke:#625E77}
+#wiring .via{fill:#7C7892}
+#wiring .pw{stroke:var(--metal-hi);stroke-dashoffset:var(--len);transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1)}
+.traces-on #wiring .pw{stroke-dashoffset:0}
+#wiring .fid{stroke:#8E89A2}
+
+/* ---------- narrower desktops ---------- */
+@media (max-width:1279px){
+  .ev-head{grid-template-columns:minmax(0,1fr) 206px}
+  .bin-ro{grid-column:1/-1;margin:18px 0 0;padding:16px 0 0;border-left:0;border-top:1px solid var(--metal);min-height:0}
+  .ev-body{grid-template-columns:1fr 1fr}
+  .col-a{grid-column:1/-1}
+  .floor{grid-template-rows:92px auto auto}
+}
+/* ---------- mobile ---------- */
+@media (max-width:899px){
+  .package{padding:12px}
+  .die{padding:22px 18px 26px;min-height:calc(100vh - 24px)}
+  .floor{display:block;min-height:0}
+  .mark{padding:0 0 14px}
+  .floor nav{display:block}
+  .floor nav ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .floor nav li{min-height:64px;grid-area:auto;margin:0}
+  .b-desc{display:none}
+  .b-eval{margin:0;align-self:stretch;justify-self:stretch}
+  .eval-tag{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;height:100%;padding:9px 11px 10px}
+  .evaluate{margin-top:14px;padding:16px 16px 18px;gap:16px}
+  .fw{position:static;margin-bottom:0}
+  .ev-head{grid-template-columns:1fr}
+  .pinout{grid-template-columns:1fr 1fr}
+  .readout{border-left:0;padding-left:0;border-top:1px solid var(--metal);padding-top:14px;margin-top:16px;min-height:0}
+  .bin-ro{margin:16px 0 0;grid-template-columns:84px 1fr;gap:14px}
+  .binmark{width:84px;height:84px}
+  .ev-body{grid-template-columns:1fr;gap:6px}
+  .col{margin-top:12px}
+  .rtag{font-size:10px}
+  .die-foot{right:20px;bottom:3px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="package" id="package">
+  <svg id="wiring" aria-hidden="true"></svg>
+  <div class="die" id="die">
+    <div class="floor">
+      <a class="mark" href="#" aria-label="Name Standard, home">
+        <span class="wordmark" id="wordmark" aria-hidden="true"><span class="wm-name">NAME</span><span class="wm-std">STANDARD</span></span>
+        <span class="mark-sub">Device intelligence platform</span>
+      </a>
+
+      <nav aria-label="Modules">
+        <ul>
+          <li class="b-ovw"><a class="block tx-logic" href="#"><span class="b-plate"><span class="b-name">Overview</span><span class="b-desc">Platform activity and open evaluations</span></span></a></li>
+          <li class="b-dev"><a class="block tx-sram" href="#"><span class="b-plate"><span class="b-name">Devices</span><span class="b-desc">AI PC and AI device records</span></span></a></li>
+          <li class="b-eval"><a class="eval-tag" href="#" aria-current="page"><span class="b-name">Evaluate</span><span class="pwr" id="pwr">Powered</span></a></li>
+          <li class="b-cmp"><a class="block tx-analog" href="#"><span class="b-plate"><span class="b-name">Compare</span></span><span class="tray" aria-label="1 of 4 comparison slots used"><i class="full"></i><i></i><i></i><i></i><span>1 of 4</span></span></a></li>
+          <li class="b-dec"><a class="block tx-logic" href="#"><span class="b-plate"><span class="b-name">Decide</span><span class="b-desc">Recommendations for government and enterprise</span></span></a></li>
+          <li class="b-cer"><a class="block tx-io" href="#"><span class="b-plate"><span class="b-name">Certify</span><span class="b-desc">Evidence and verification status</span></span></a></li>
+          <li class="b-pro"><a class="block tx-sram" href="#"><span class="b-plate"><span class="b-name">Procure</span><span class="b-desc">Requirements and budget analysis</span></span></a></li>
+          <li class="b-rep"><a class="block tx-io" href="#"><span class="b-plate"><span class="b-name">Reports</span><span class="b-desc">Evaluation and comparison PDFs</span></span></a></li>
+        </ul>
+      </nav>
+
+      <main class="evaluate" id="evaluate" aria-labelledby="dev-name">
+        <p class="fw">Evaluated against Name Standard Framework v1.0 (sample criteria)</p>
+
+        <header class="ev-head">
+          <div class="ident">
+            <h1 id="dev-name">HP EliteBook Ultra G1q</h1>
+            <p class="soc">Qualcomm Snapdragon X Elite X1E-78-100</p>
+            <dl class="pinout">
+              <div><dt>NPU</dt><dd>45 TOPS</dd></div>
+              <div><dt>Memory</dt><dd>32 GB LPDDR5x</dd></div>
+              <div><dt>Storage</dt><dd>1 TB SSD</dd></div>
+              <div><dt>Display</dt><dd>14" 2.2K</dd></div>
+              <div><dt>Weight</dt><dd>1.34 kg</dd></div>
+              <div><dt>Operating system</dt><dd>Windows 11 Pro</dd></div>
+              <div><dt>Class</dt><dd>Copilot+ PC</dd></div>
+              <div><dt>Indicative price</dt><dd>US$1,999</dd></div>
+            </dl>
+          </div>
+
+          <div class="readout score-ro">
+            <p class="ro-label">Tested score</p>
+            <p class="ro-score"><span id="score">84.2</span><span class="of">/100</span></p>
+            <p class="ro-note">In the Gold range (80–89.9)</p>
+          </div>
+
+          <div class="readout bin-ro">
+            <svg class="binmark" id="binmark" viewBox="0 0 96 96" aria-hidden="true"></svg>
+            <div>
+              <p class="ro-label">Awarded grade</p>
+              <p class="ro-bin" id="binText">Binned Silver.</p>
+              <p class="ro-note">Tested in the Gold range, held back by evidence verification.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="ev-body">
+          <section class="col col-a" aria-labelledby="h-dim">
+            <h2 id="h-dim">Score by dimension</h2>
+            <div class="array" id="array" role="img" aria-label="Cell array: each region is a dimension sized by its weight, lit in proportion to its score.">
+              <canvas></canvas>
+              <span class="rtag" data-tag="hw">Hardware performance <b>81.0</b></span>
+              <span class="rtag" data-tag="ai">AI capability <b>88.5</b></span>
+              <span class="rtag" data-tag="sec">Security <b>86.0</b></span>
+              <span class="rtag" data-tag="mgmt">Mgmt <b>78.0</b></span>
+              <span class="rtag" data-tag="use">Usability <b>83.5</b></span>
+            </div>
+            <table class="dims">
+              <thead><tr><th scope="col">Dimension</th><th scope="col">Weight</th><th scope="col">Score</th><th scope="col">Contribution</th></tr></thead>
+              <tbody>
+                <tr data-row="hw"><td><span>Hardware performance</span></td><td>30%</td><td>81.0</td><td>24.30</td></tr>
+                <tr data-row="ai"><td><span>AI capability</span></td><td>30%</td><td>88.5</td><td>26.55</td></tr>
+                <tr data-row="sec"><td><span>Security</span></td><td>20%</td><td>86.0</td><td>17.20</td></tr>
+                <tr data-row="mgmt"><td><span>Manageability</span></td><td>10%</td><td>78.0</td><td>7.80</td></tr>
+                <tr data-row="use"><td><span>Business usability</span></td><td>10%</td><td>83.5</td><td>8.35</td></tr>
+              </tbody>
+              <tfoot><tr><td>Total score</td><td>100%</td><td></td><td>84.2</td></tr></tfoot>
+            </table>
+          </section>
+
+          <section class="col col-b" aria-labelledby="h-tests">
+            <h2 id="h-tests">Gold bin tests</h2>
+            <ul class="tests">
+              <li class="test pass"><span class="st" aria-hidden="true">✓</span><span class="req">Score ≥ 80</span><span class="got">84.2</span><span class="vd">Pass</span></li>
+              <li class="test pass"><span class="st" aria-hidden="true">✓</span><span class="req">AI chip ≥ 40 TOPS</span><span class="got">45 TOPS</span><span class="vd">Pass</span></li>
+              <li class="test pass"><span class="st" aria-hidden="true">✓</span><span class="req">Security ≥ 75</span><span class="got">86.0</span><span class="vd">Pass</span></li>
+              <li class="test pass"><span class="st" aria-hidden="true">✓</span><span class="req">TPM 2.0 + Secure boot</span><span class="got">Microsoft Pluton</span><span class="vd">Pass</span></li>
+              <li class="test fail"><span class="st" aria-hidden="true">✗</span><span class="req">Evidence verified by manufacturer or lab</span><span class="got">2 of 3 verified</span><span class="vd">Fail</span></li>
+            </ul>
+            <p class="reach">To reach Gold, verify the <strong>Independent NPU benchmark report</strong>.</p>
+
+            <h2 id="h-ev">Evidence</h2>
+            <ul class="evidence" aria-labelledby="h-ev">
+              <li class="ev"><i aria-hidden="true"></i><span>Manufacturer spec sheet</span><span class="who">Verified by manufacturer</span></li>
+              <li class="ev"><i aria-hidden="true"></i><span>Security attestation (Pluton/TPM)</span><span class="who">Verified by lab</span></li>
+              <li class="ev pending"><i aria-hidden="true"></i><span>Independent NPU benchmark report</span><span class="who">Pending</span></li>
+            </ul>
+          </section>
+
+          <section class="col col-c" aria-labelledby="h-bins">
+            <h2 id="h-bins">Bin map</h2>
+            <ol class="binmap">
+              <li class="bin" data-g="platinum"><span class="g"></span><span class="bn">Bin 1</span><span class="gn">Platinum</span><span>90–100</span><span></span></li>
+              <li class="bin" data-g="gold"><span class="g"></span><span class="bn">Bin 2</span><span class="gn">Gold</span><span>80–89.9</span><span class="marker tested">Tested 84.2</span></li>
+              <li class="bin awarded" data-g="silver"><span class="g"></span><span class="bn">Bin 3</span><span class="gn">Silver</span><span>70–79.9</span><span class="marker binned">Binned</span></li>
+              <li class="bin" data-g="standard"><span class="g"></span><span class="bn">Bin 4</span><span class="gn">Standard</span><span>60–69.9</span><span></span></li>
+              <li class="bin" data-g="basic"><span class="g"></span><span class="bn">Bin 5</span><span class="gn">Basic</span><span>Below 60</span><span class="marker none">No certificate</span></li>
+            </ol>
+
+            <h2 id="h-cert">Silver certificate</h2>
+            <dl class="cert">
+              <dt>Certificate ID</dt><dd>NS-2026-0412-7F3A</dd>
+              <dt>Fingerprint</dt><dd>sha256 7f3a9c…e1c91e</dd>
+              <dt>Issued</dt><dd>4 Dec 2026</dd>
+              <dt>Valid for</dt><dd>24 months</dd>
+            </dl>
+            <div class="actions">
+              <button class="btn primary" type="button"><span>Issue certificate</span></button>
+              <button class="btn ghost" type="button"><span>Download evaluation PDF</span></button>
+              <div class="cmp-row">
+                <button class="btn ghost" type="button"><span>Add to comparison</span></button>
+                <span class="tray" aria-label="1 of 4 comparison slots used"><i class="full"></i><i></i><i></i><i></i><span>1 of 4</span></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <p class="die-foot"><span>Name Standard die rev 1.0</span><button class="replay" type="button" id="replay">Power cycle</button></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const NS = 'http://www.w3.org/2000/svg';
+  const pkg = $('#package'), die = $('#die'), svg = $('#wiring');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const DIMS = [
+    { key:'hw',   s:81.0, c:24.30 },
+    { key:'ai',   s:88.5, c:26.55 },
+    { key:'sec',  s:86.0, c:17.20 },
+    { key:'mgmt', s:78.0, c:7.80 },
+    { key:'use',  s:83.5, c:8.35 },
+  ];
+  const LAYOUT = { hw:[0,0,.5,.6], ai:[.5,0,.5,.6], sec:[0,.6,.5,.4], mgmt:[.5,.6,.25,.4], use:[.75,.6,.25,.4] };
+
+  /* ---------- grade glyphs (distinct in grayscale) ---------- */
+  let uid = 0;
+  function glyph(g, s, irid) {
+    const id = 'gl' + (++uid), c = s * .24, sw = Math.max(1.2, s * .035);
+    const shape = `M${c} 0H${s}V${s}H0V${c}Z`;
+    const ink = irid ? `url(#${id}i)` : 'currentColor';
+    let inner = '';
+    if (g === 'platinum') {
+      inner = `<path d="${shape}" fill="${ink}"/><rect x="${s*.3}" y="${s*.3}" width="${s*.4}" height="${s*.4}" fill="none" stroke="var(--core)" stroke-width="${sw*1.4}"/>`;
+    } else if (g === 'gold') {
+      const st = s / 5; for (let i = 1; i < 5; i++) inner += `<line x1="${i*st}" y1="0" x2="${i*st}" y2="${s}"/><line x1="0" y1="${i*st}" x2="${s}" y2="${i*st}"/>`;
+      inner = `<g stroke="${ink}" stroke-width="${sw}" clip-path="url(#${id})">${inner}</g>`;
+    } else if (g === 'silver') {
+      const st = s / (s > 40 ? 9 : 5);
+      for (let k = -s; k < s * 2; k += st) inner += `<line x1="${k}" y1="${s}" x2="${k + s}" y2="0"/>`;
+      inner = `<g stroke="${ink}" stroke-width="${irid ? sw*1.25 : sw}" clip-path="url(#${id})">${inner}</g>`;
+    } else if (g === 'standard') {
+      for (let i = 1; i <= 3; i++) for (let j = 1; j <= 3; j++) inner += `<circle cx="${i*s/4}" cy="${j*s/4}" r="${s*.075}"/>`;
+      inner = `<g fill="${ink}">${inner}</g>`;
+    }
+    const dash = g === 'basic' ? ` stroke-dasharray="${s*.09} ${s*.07}"` : '';
+    const grad = irid ? `<linearGradient id="${id}i" gradientUnits="userSpaceOnUse" x1="0" y1="${s}" x2="${s}" y2="0">
+        <stop offset="0" stop-color="#3FD0C9"/><stop offset=".38" stop-color="#D94FA8"/><stop offset=".7" stop-color="#F2B33D"/><stop offset="1" stop-color="#3FD0C9"/></linearGradient>` : '';
+    return `<defs><clipPath id="${id}"><path d="${shape}"/></clipPath>${grad}</defs>${inner}
+      <path d="${shape}" fill="none" stroke="${ink}" stroke-width="${irid ? sw*1.6 : sw}"${dash} transform="translate(${sw/2} ${sw/2}) scale(${(s-sw)/s})"/>`;
+  }
+  $$('.bin').forEach(li => { li.querySelector('.g').innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18">${glyph(li.dataset.g, 18)}</svg>`; });
+  $('#binmark').innerHTML = glyph('silver', 96, true);
+
+  /* key icons in the dimension table: where each region sits in the array */
+  $$('.dims tbody tr').forEach(tr => {
+    const k = tr.dataset.row, W = 18, H = 12;
+    const rects = Object.entries(LAYOUT).map(([kk,[x,y,w,h]]) =>
+      `<rect x="${x*W+.5}" y="${y*H+.5}" width="${w*W-1}" height="${h*H-1}" fill="${kk===k?'#F2EFF8':'none'}" stroke="#9A95AE" stroke-width=".8"/>`).join('');
+    tr.querySelector('td span').insertAdjacentHTML('afterbegin', `<svg class="key" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${rects}</svg>`);
+  });
+
+  /* ---------- wordmark: STANDARD set to the width of NAME ---------- */
+  function fitWordmark() {
+    const n = $('.wm-name'), s = $('.wm-std');
+    s.style.fontSize = '17px';
+    const ratio = n.getBoundingClientRect().width / s.getBoundingClientRect().width;
+    s.style.fontSize = (17 * ratio).toFixed(2) + 'px';
+  }
+
+  /* ---------- wiring: pads, bond wires, leads, traces ---------- */
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+  const rel = node => { const r = node.getBoundingClientRect(), p = pkg.getBoundingClientRect(); return { x:r.left-p.left, y:r.top-p.top, w:r.width, h:r.height, r:r.right-p.left, b:r.bottom-p.top }; };
+
+  function buildWiring() {
+    const W = pkg.offsetWidth, H = pkg.offsetHeight, mobile = innerWidth < 900;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    const gWire = el('g', { fill:'none', 'stroke-width':1 }, svg), gLead = el('g', {}, svg),
+          gTr = el('g', { fill:'none', 'stroke-width':1 }, svg), gPw = el('g', { fill:'none', 'stroke-width':1.3 }, svg),
+          gPad = el('g', {}, svg);
+    const d = rel(die), pad = mobile ? 12 : 22;
+    const pitch = mobile ? 16 : 22, ps = mobile ? 6 : 9, inset = mobile ? 5 : 9, margin = mobile ? 26 : 46;
+    const ev = rel($('#evaluate'));
+    const pads = [];
+    for (let x = d.x + margin; x <= d.r - margin; x += pitch) { pads.push({ s:'t', x, y:d.y + inset + ps/2 }); pads.push({ s:'b', x, y:d.b - inset - ps/2 }); }
+    for (let y = d.y + margin; y <= d.b - margin; y += pitch) { pads.push({ s:'l', x:d.x + inset + ps/2, y }); pads.push({ s:'r', x:d.r - inset - ps/2, y }); }
+    const foot = rel($('.die-foot'));
+    for (let i = pads.length - 1; i >= 0; i--) { const p = pads[i]; if (p.s === 'b' && p.x > foot.x - 8 && p.x < foot.r + 8) pads.splice(i, 1); }
+    const cx = d.x + d.w/2, cy = d.y + d.h/2, fan = .035;
+
+    pads.forEach(p => {
+      let sx = p.x, sy = p.y, ax, ay, lr;
+      if (p.s === 't') { sy = p.y - ps/2; ax = p.x + (p.x-cx)*fan; ay = pad*.45; lr = [ax-2, 1, 4, ay-1]; }
+      if (p.s === 'b') { sy = p.y + ps/2; ax = p.x + (p.x-cx)*fan; ay = H - pad*.45; lr = [ax-2, ay, 4, H-ay-1]; }
+      if (p.s === 'l') { sx = p.x - ps/2; ay = p.y + (p.y-cy)*fan; ax = pad*.45; lr = [1, ay-2, ax-1, 4]; }
+      if (p.s === 'r') { sx = p.x + ps/2; ay = p.y + (p.y-cy)*fan; ax = W - pad*.45; lr = [ax, ay-2, W-ax-1, 4]; }
+      const mx = (sx+ax)/2 + (p.s==='t'||p.s==='b' ? 1.5 : 0), my = (sy+ay)/2 + (p.s==='l'||p.s==='r' ? 1.5 : 0);
+      el('path', { class:'wire', d:`M${sx} ${sy}Q${mx} ${my} ${ax} ${ay}` }, gWire);
+      el('rect', { class:'lead', x:lr[0], y:lr[1], width:Math.max(1,lr[2]), height:Math.max(1,lr[3]) }, gLead);
+      p.node = el('rect', { class:'pad', x:p.x-ps/2, y:p.y-ps/2, width:ps, height:ps }, gPad);
+    });
+
+    const pw = [];
+    const ecx = ev.x + ev.w/2, ecy = ev.y + ev.h/2;
+    // powered fan-in: left pad ring into the Evaluate block
+    pads.filter(p => p.s==='l' && p.y > ev.y + 14 && p.y < ev.b - 14).forEach((p, i) => {
+      const ty = ecy + (p.y - ecy) * .8, jx = p.x + ps/2 + 3 + (i % 3) * 3;
+      pw.push(`M${p.x+ps/2} ${p.y}H${jx}V${ty}H${ev.x}`); p.node.classList.add('pp');
+    });
+    // powered fan-in: bottom pad ring
+    pads.filter(p => p.s==='b' && p.x > ev.x + 14 && p.x < ev.r - 14).forEach((p, i) => {
+      const tx = ecx + (p.x - ecx) * .9, jy = p.y - ps/2 - 3 - (i % 3) * 3;
+      pw.push(`M${p.x} ${p.y-ps/2}V${jy}H${tx}V${ev.b}`); p.node.classList.add('pp');
+    });
+
+    if (!mobile) {
+      const blocks = $$('.floor .block').map(b => ({ el:b, ...rel(b) }));
+      const row1 = blocks.filter(b => b.y < ev.y - 4), right = blocks.filter(b => b.x > ev.r);
+      // dim stubs from pad ring into the other blocks
+      pads.forEach(p => {
+        if (p.s==='t') { const b = row1.find(b => p.x > b.x + 8 && p.x < b.r - 8); if (b) el('path', { class:'tr', d:`M${p.x} ${p.y+ps/2}V${b.y}` }, gTr); }
+        if (p.s==='r') { const b = right.find(b => p.y > b.y + 8 && p.y < b.b - 8); if (b) el('path', { class:'tr', d:`M${p.x-ps/2} ${p.y}H${b.r}` }, gTr); }
+        if (p.s==='b') { const b = right.find(b => p.x > b.x + 8 && p.x < b.r - 8 && b.b > ev.b - 4); if (b) el('path', { class:'tr', d:`M${p.x} ${p.y-ps/2}V${b.b}` }, gTr); }
+      });
+      // routing channels in the gutters
+      const chY = Math.round(ev.y - 6) + .5, chX = Math.round(ev.r + 6) + .5;
+      el('path', { class:'tr', d:`M${d.x+inset+ps+6} ${chY}H${d.r-inset-ps-6}` }, gTr);
+      el('path', { class:'tr', d:`M${chX} ${chY}V${d.b-inset-ps-6}` }, gTr);
+      row1.forEach(b => { const x = Math.round(b.x + b.w*.5); el('path', { class:'tr', d:`M${x} ${b.b}V${chY}` }, gTr); el('rect', { class:'via', x:x-2, y:chY-2, width:4, height:4 }, gTr); });
+      right.forEach(b => { const y = Math.round(b.y + b.h*.5); el('path', { class:'tr', d:`M${b.x} ${y}H${chX}` }, gTr); el('rect', { class:'via', x:chX-2, y:y-2, width:4, height:4 }, gTr); });
+      // powered data path: Devices -> Evaluate -> Certify
+      const dev = blocks.find(b => b.el.closest('.b-dev')), cer = blocks.find(b => b.el.closest('.b-cer'));
+      [-8, -3, 2, 7].forEach(o => pw.push(`M${dev.x + dev.w*.5 + o} ${dev.b}V${ev.y}`));
+      [0, 5, 10].forEach(o => pw.push(`M${ev.r} ${ev.y + 70 + o}H${chX + 3 - o*.3}V${cer.b + 8 + o*.6}H${cer.x + cer.w*.5 + o}V${cer.b}`));
+      // die fiducials
+      [[d.x+20, d.y+20],[d.r-20, d.y+20],[d.x+20, d.b-20],[d.r-20, d.b-20]].forEach(([x,y]) =>
+        el('path', { class:'fid', d:`M${x-5} ${y}H${x+5}M${x} ${y-5}V${y+5}`, fill:'none' }, gTr));
+    }
+
+    pw.forEach((dd, i) => {
+      const p = el('path', { class:'pw', d:dd }, gPw);
+      const len = Math.ceil(p.getTotalLength()) + 2;
+      p.style.strokeDasharray = len; p.style.setProperty('--len', len);
+      p.style.transitionDelay = (i * 9) + 'ms';
+    });
+  }
+
+  /* ---------- cell array ---------- */
+  const arr = $('#array'), cv = arr.querySelector('canvas'), ctx = cv.getContext('2d');
+  const CELL = 6, PITCH = 8;
+  let regions = [], W = 0, H = 0;
+  const lit = { hw:0, ai:0, sec:0, mgmt:0, use:0 };
+  const IR = [[63,208,201],[217,79,168],[242,179,61]];
+  function irid(x, y) {
+    let t = ((x*.55 + y*.95) / 240 + .09*Math.sin(x/37) + .07*Math.sin(y/19)) % 1; if (t < 0) t += 1;
+    const s = t * 3, i = Math.floor(s) % 3, f = s - Math.floor(s), g = f*f*(3-2*f);
+    const a = IR[i], b = IR[(i+1) % 3];
+    return `rgb(${Math.round(a[0]+(b[0]-a[0])*g)},${Math.round(a[1]+(b[1]-a[1])*g)},${Math.round(a[2]+(b[2]-a[2])*g)})`;
+  }
+  function layoutArray() {
+    W = arr.clientWidth; H = arr.clientHeight;
+    const dpr = window.devicePixelRatio || 1, G = 3;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    regions = DIMS.map(d => {
+      const [fx,fy,fw,fh] = LAYOUT[d.key];
+      const x0 = Math.round(fx*W + (fx>0?G:0)), y0 = Math.round(fy*H + (fy>0?G:0));
+      const x1 = Math.round((fx+fw)*W - (fx+fw<1?G:0)), y1 = Math.round((fy+fh)*H - (fy+fh<1?G:0));
+      const cols = Math.floor((x1-x0-6 + (PITCH-CELL)) / PITCH), rows = Math.floor((y1-y0-6 + (PITCH-CELL)) / PITCH);
+      const ox = x0 + Math.floor(((x1-x0) - (cols*PITCH - (PITCH-CELL))) / 2), oy = y0 + Math.floor(((y1-y0) - (rows*PITCH - (PITCH-CELL))) / 2);
+      const cells = [];
+      for (let r = rows-1; r >= 0; r--) for (let c = 0; c < cols; c++) cells.push([ox + c*PITCH, oy + r*PITCH]);
+      const tag = arr.querySelector(`[data-tag="${d.key}"]`);
+      tag.style.left = (x0 + 3) + 'px'; tag.style.top = (y0 + 3) + 'px';
+      return { d, x0, y0, x1, y1, cells, target: Math.round(cells.length * d.s / 100) };
+    });
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    regions.forEach(R => {
+      ctx.strokeStyle = '#625F76'; ctx.lineWidth = 1;
+      ctx.strokeRect(R.x0 + .5, R.y0 + .5, R.x1 - R.x0 - 1, R.y1 - R.y0 - 1);
+      const n = lit[R.d.key];
+      R.cells.forEach(([x, y], i) => { ctx.fillStyle = i < n ? irid(x, y) : '#4A4860'; ctx.fillRect(x, y, CELL, CELL); });
+    });
+  }
+
+  /* ---------- power-on sequence ---------- */
+  const scoreEl = $('#score'), binText = $('#binText'), pwr = $('#pwr');
+  let run = 0;
+  function finalState() {
+    DIMS.forEach(d => { const R = regions.find(r => r.d === d); lit[d.key] = R ? R.target : 0; });
+    draw();
+    scoreEl.textContent = '84.2'; binText.textContent = 'Binned Silver.'; pwr.textContent = 'Powered';
+    $$('.test').forEach(t => t.classList.add('done'));
+    $$('.dims tr.live').forEach(t => t.classList.remove('live'));
+    pkg.classList.add('wires-on', 'traces-on', 'on', 'latched');
+  }
+  async function powerOn() {
+    const me = ++run, alive = () => me === run;
+    pkg.className = 'package boot';
+    DIMS.forEach(d => lit[d.key] = 0); draw();
+    scoreEl.textContent = '0.0'; binText.textContent = 'Binning…'; pwr.textContent = 'Unpowered';
+    $$('.test').forEach(t => t.classList.remove('done'));
+    if (reduce) { finalState(); return; }
+    await sleep(150); if (!alive()) return;
+    pkg.classList.add('wires-on');
+    await sleep(350); if (!alive()) return;
+    pkg.classList.add('traces-on');
+    await sleep(620); if (!alive()) return;
+    pkg.classList.add('on'); pwr.textContent = 'Powered';
+    await sleep(250);
+    let total = 0;
+    for (const R of regions) {
+      if (!alive()) return;
+      const row = $(`.dims tr[data-row="${R.d.key}"]`); row.classList.add('live');
+      const steps = 16;
+      for (let s = 1; s <= steps; s++) {
+        if (!alive()) return;
+        lit[R.d.key] = Math.round(R.target * s / steps); draw();
+        scoreEl.textContent = (total + R.d.c * s / steps).toFixed(1);
+        await sleep(16);
+      }
+      total += R.d.c; row.classList.remove('live');
+    }
+    scoreEl.textContent = '84.2';
+    for (const t of $$('.test')) { await sleep(90); if (!alive()) return; t.classList.add('done'); }
+    await sleep(200); if (!alive()) return;
+    binText.textContent = 'Binned Silver.';
+    pkg.classList.add('latched');
+  }
+
+  let rt;
+  function relayout() { fitWordmark(); layoutArray(); buildWiring(); }
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { relayout(); if (pkg.classList.contains('latched')) draw(); }, 120); });
+  $('#replay').addEventListener('click', powerOn);
+
+  const start = () => { relayout(); powerOn(); };
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, sleep(800)]).then(start);
+  fontsReady.then(() => { fitWordmark(); layoutArray(); buildWiring(); if (pkg.classList.contains('latched')) finalState(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation result — HP EliteBook Ultra G1q — Name Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Montserrat:wght@300;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bench: #E3E7EA;
+    --bench-line: #C7CED4;
+    --stock: #FFFFFF;
+    --ink: #000000;
+    --muted: #4B5661;
+    --g-plat: #2B1B66;
+    --g-gold: #2E5BA6;
+    --g-silv: #137F73;
+    --g-std: #78BE57;
+    --g-basic: #F1D832;
+    --cond: "Archivo", "Arial Narrow", sans-serif;
+    --text: "Public Sans", system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bench);
+    color: var(--ink);
+    font: 400 14px/1.45 var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  a, button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Wordmark (faithful to official logo) ---------- */
+  .wordmark { display: inline-flex; flex-direction: column; align-items: stretch; line-height: .86; font-family: "Montserrat", sans-serif; color: var(--ink); text-decoration: none; }
+  .wordmark .wm-name { font-weight: 800; font-size: 26px; letter-spacing: .01em; }
+  .wordmark .wm-std { font-weight: 300; font-size: 13.2px; letter-spacing: .055em; margin-top: 3px; }
+
+  /* ---------- Header: index tabs on a rail ---------- */
+  .top {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 32px;
+    padding: 16px 40px 0; border-bottom: 2px solid var(--ink);
+  }
+  .top .wordmark { margin-bottom: 14px; }
+  .tabs { display: flex; margin: 0; padding: 0 0 0 6px; list-style: none; align-self: end; }
+  .tabs li { margin-left: -6px; position: relative; }
+  .tabs a {
+    display: block; padding: 1.5px 1.5px 0; text-decoration: none; background: var(--ink);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+  }
+  .tabs a span {
+    display: block; padding: 8px 22px 7px; background: var(--stock);
+    clip-path: polygon(9.4px 0, calc(100% - 9.4px) 0, 100% 100%, 0 100%);
+    font-family: var(--cond); font-stretch: 78%; font-weight: 650; font-size: 15px; letter-spacing: .01em; white-space: nowrap;
+  }
+  .tabs a:hover span { background: #EEF1F3; }
+  .tabs li:has(a[aria-current="page"]) { z-index: 2; }
+  .tabs a[aria-current="page"] span { background: var(--ink); color: var(--stock); padding-top: 12px; }
+  .tabs a:focus-visible { outline: none; box-shadow: none; }
+  .tabs a:focus-visible span { background: var(--g-gold); color: #fff; }
+  .tray { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .tray:hover b { text-decoration: underline; }
+  .tray b { color: var(--ink); font-weight: 600; }
+  .tray .slots { display: flex; gap: 4px; }
+  .tray .slots i { width: 14px; height: 18px; border: 1.5px solid var(--ink); background: var(--stock); }
+  .tray .slots i.on { background: var(--ink); }
+
+  /* ---------- Workbench grid ---------- */
+  .bench {
+    display: grid; grid-template-columns: 340px minmax(440px, 480px) minmax(380px, 440px);
+    grid-template-areas: "head print right" "left print right"; grid-template-rows: auto 1fr;
+    justify-content: space-between; gap: 0 40px; padding: 26px 40px 40px; max-width: 1440px; margin: 0 auto;
+  }
+  .bench > * { min-width: 0; }
+  .page-head { grid-area: head; }
+  .col-left { grid-area: left; }
+  .col-print { grid-area: print; }
+  .col-right { grid-area: right; }
+  h1 { font-family: var(--cond); font-stretch: 70%; font-weight: 800; font-size: 40px; line-height: 1; margin: 0 0 10px; letter-spacing: -.005em; }
+  h2 { font-family: var(--cond); font-stretch: 80%; font-weight: 700; font-size: 19px; line-height: 1.1; margin: 0 0 10px; }
+  .intro { margin: 0 0 22px; color: var(--muted); max-width: 32ch; }
+  .intro strong { color: var(--ink); font-weight: 600; }
+
+  .spec { margin: 0 0 24px; padding: 0; border-top: 2px solid var(--ink); }
+  .spec div { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--bench-line); }
+  .spec dt { color: var(--muted); }
+  .spec dd { margin: 0; font-weight: 500; }
+
+  .sum { width: 100%; border-collapse: collapse; }
+  .sum caption { text-align: left; }
+  .sum th, .sum td { padding: 6px 0; text-align: right; border-bottom: 1px solid var(--bench-line); }
+  .sum th:first-child, .sum td:first-child { text-align: left; }
+  .sum thead th { font-weight: 500; color: var(--muted); font-size: 12.5px; border-bottom: 2px solid var(--ink); border-top: 2px solid var(--ink); }
+  .sum tfoot td { border-bottom: 0; border-top: 2px solid var(--ink); font-family: var(--cond); font-stretch: 75%; font-weight: 800; font-size: 22px; padding-top: 8px; }
+  .sum tfoot td:first-child { font-family: var(--text); font-weight: 600; font-size: 14px; font-stretch: 100%; }
+
+  /* ---------- Printer + label ---------- */
+  .printer { position: relative; }
+  .slot {
+    position: relative; height: 22px; margin: 0 -22px; background: var(--ink); border-radius: 3px 3px 11px 11px;
+    display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; z-index: 2;
+  }
+  .slot::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 4px; height: 3px; background: #3A3F44; border-radius: 2px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: #6FD19A; animation: blink .26s steps(2, jump-none) 0s 11; }
+  @keyframes blink { 0% { opacity: 1 } 100% { opacity: .15 } }
+  .paperway { position: relative; margin-top: -6px; }
+  .label {
+    background: var(--stock); border: 2.5px solid var(--ink); position: relative;
+    box-shadow: 0 1px 0 var(--bench-line), 0 18px 30px -18px rgba(25, 35, 45, .45);
+  }
+  /* Signature moment: the label prints line by line, top to bottom, out of the slot.
+     A bench-coloured cover recedes behind a moving print head in 30 discrete steps. */
+  .paperway::before, .paperway::after { content: ""; position: absolute; pointer-events: none; }
+  .paperway::before {
+    left: -24px; right: -24px; top: 0; bottom: -60px; background: var(--bench); z-index: 1;
+    animation: uncover 3s steps(30, end) .3s both;
+  }
+  .paperway::after {
+    left: 0; right: 0; height: 3px; top: 0; z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,.6) 12%, rgba(0,0,0,.6) 88%, transparent);
+    animation: head 3s steps(30, end) .3s both;
+  }
+  @keyframes uncover { 0% { top: 0; opacity: 1; } 99% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @keyframes head { 0% { top: 0; opacity: 1; } 99% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+  .lb-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 18px 12px; border-bottom: 2.5px solid var(--ink); }
+  .lb-head .kind { text-align: right; font-family: var(--cond); font-stretch: 72%; font-weight: 700; font-size: 17px; line-height: 1.1; }
+  .lb-head .kind span { display: block; font-weight: 500; font-size: 12.5px; font-family: var(--text); font-stretch: 100%; color: var(--muted); }
+
+  .lb-device { padding: 10px 18px 11px; border-bottom: 1.5px solid var(--ink); }
+  .lb-device b { display: block; font-family: var(--cond); font-stretch: 68%; font-weight: 850; font-size: 31px; line-height: 1; letter-spacing: -.005em; }
+  .lb-device span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+  .lb-scale { padding: 10px 18px 12px; border-bottom: 1.5px solid var(--ink); }
+  .scale-head { display: grid; grid-template-columns: 1fr 112px; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .scale-head span:last-child { text-align: right; }
+  .row { position: relative; display: grid; grid-template-columns: 1fr 112px; align-items: center; height: 35px; margin-bottom: 4px; }
+  .leader { position: absolute; top: 50%; left: calc((100% - 112px) * .76 + 6px); right: 104px; border-top: 2.5px dotted var(--ink); }
+  .row:last-child { margin-bottom: 0; }
+  .bar {
+    height: 31px; display: flex; align-items: center; gap: 8px; padding: 0 18px 0 9px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+    font-family: var(--cond); font-stretch: 75%; font-weight: 750; font-size: 18px; line-height: 1;
+  }
+  .bar .rng { margin-left: auto; font-weight: 500; font-size: 14px; font-stretch: 80%; }
+  .bar svg { width: 14px; height: 14px; flex: none; }
+  .g-plat { background-color: var(--g-plat); color: #fff; width: 58%; }
+  .g-gold { background: var(--g-gold) repeating-linear-gradient(135deg, rgba(255,255,255,.16) 0 2px, transparent 2px 7px); color: #fff; width: 67%; }
+  .g-silv { background: var(--g-silv) radial-gradient(rgba(255,255,255,.22) 1.1px, transparent 1.4px) 0 0 / 6px 6px; color: #fff; width: 76%; }
+  .g-std  { background: var(--g-std) repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1.5px, transparent 1.5px 5px); color: #000; width: 85%; }
+  .g-basic{ background: repeating-linear-gradient(45deg, rgba(0,0,0,.13) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(0,0,0,.13) 0 1px, transparent 1px 6px) var(--g-basic); color: #000; width: 94%; }
+  .pointer {
+    justify-self: end; width: 108px; height: 35px; background: var(--ink); color: #fff;
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+    display: flex; align-items: center; gap: 7px; padding-left: 22px;
+    font-family: var(--cond); font-stretch: 72%; font-weight: 850; font-size: 22px;
+  }
+  .pointer svg { width: 15px; height: 15px; }
+
+  .lb-score { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 12px 18px 13px; border-bottom: 1.5px solid var(--ink); }
+  .score-num { line-height: .9; }
+  .score-num small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .score-num b { font-family: var(--cond); font-stretch: 62%; font-weight: 900; font-size: 64px; letter-spacing: -.01em; }
+  .score-num em { font-style: normal; font-family: var(--cond); font-stretch: 70%; font-weight: 600; font-size: 17px; color: var(--muted); margin-left: 2px; }
+  .ruler { position: relative; padding-top: 22px; }
+  .ruler .track { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; height: 10px; border: 1.5px solid var(--ink); }
+  .ruler .track i:nth-child(1) { background: var(--g-basic); }
+  .ruler .track i:nth-child(2) { background: var(--g-std); }
+  .ruler .track i:nth-child(3) { background: var(--g-silv); }
+  .ruler .track i:nth-child(4) { background: var(--g-gold); outline: 2.5px solid var(--ink); outline-offset: -1px; position: relative; z-index: 1; }
+  .ruler .track i:nth-child(5) { background: var(--g-plat); }
+  .ruler .ticks { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .ruler .ticks span:last-child { display: flex; justify-content: space-between; }
+  .ruler .mark { position: absolute; top: 0; left: calc((84.2 - 40) / 60 * 100%); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+  .ruler .mark span { font-family: var(--cond); font-stretch: 75%; font-weight: 800; font-size: 13px; line-height: 1; }
+  .ruler .mark::after { content: ""; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--ink); margin-top: 1px; }
+  .score-note { grid-column: 1 / -1; margin: 0; font-size: 12.5px; line-height: 1.4; }
+  .score-note b { font-weight: 700; }
+
+  .lb-dims { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1.5px solid var(--ink); }
+  .dim { padding: 10px 4px 9px; text-align: center; border-right: 1px solid var(--ink); }
+  .dim:last-child { border-right: 0; }
+  .dim svg { width: 26px; height: 26px; display: block; margin: 0 auto 4px; }
+  .dim b { display: block; font-family: var(--cond); font-stretch: 70%; font-weight: 850; font-size: 25px; line-height: 1; }
+  .dim span { display: block; font-size: 12px; line-height: 1.15; color: var(--ink); margin-top: 4px; min-height: 2.3em; hyphens: auto; }
+  .dim small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .lb-foot { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 12px 18px 14px; align-items: center; }
+  .lb-foot svg { width: 84px; height: 84px; display: block; }
+  .cert { font-size: 12px; line-height: 1.45; }
+  .cert b { display: block; font-family: var(--cond); font-stretch: 72%; font-weight: 800; font-size: 21px; line-height: 1.05; letter-spacing: .01em; margin-bottom: 2px; }
+  .cert .hash { font-family: var(--cond); font-stretch: 85%; font-weight: 500; letter-spacing: .02em; }
+  .fine { padding: 6px 18px 8px; border-top: 1px solid var(--ink); font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+
+  /* ---------- Right column ---------- */
+  .evid { list-style: none; margin: 0 0 24px; padding: 0; border-top: 2px solid var(--ink); }
+  .evid li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--bench-line); }
+  .evid li svg { width: 18px; height: 18px; margin-top: 1px; }
+  .evid .st { font-size: 12px; font-weight: 600; padding: 2px 7px; border: 1.5px solid var(--ink); white-space: nowrap; }
+  .evid .st.ok { background: var(--ink); color: #fff; }
+  .evid .st.wait { background: repeating-linear-gradient(135deg, #fff 0 4px, #E9ECEE 4px 8px); }
+  .evid small { display: block; color: var(--muted); font-size: 12px; }
+
+  .strip {
+    position: relative; display: grid; grid-template-columns: 92px 1fr; background: var(--stock);
+    border: 2px solid var(--ink); margin-bottom: 22px;
+    box-shadow: 0 14px 22px -16px rgba(25, 35, 45, .5);
+  }
+  .stub { padding: 14px 10px; border-right: 2px dashed var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; background: var(--g-gold) repeating-linear-gradient(135deg, rgba(255,255,255,.16) 0 2px, transparent 2px 7px); color: #fff; }
+  .stub b { font-family: var(--cond); font-stretch: 70%; font-weight: 850; font-size: 26px; line-height: 1; }
+  .stub span { font-size: 11.5px; line-height: 1.25; }
+  .stub svg { width: 20px; height: 20px; }
+  .strip::before, .strip::after { content: ""; position: absolute; left: 82px; width: 20px; height: 20px; border-radius: 50%; background: var(--bench); border: 2px solid var(--ink); z-index: 1; }
+  .strip::before { top: -11px; clip-path: inset(50% 0 0 0); }
+  .strip::after { bottom: -11px; clip-path: inset(0 0 50% 0); }
+  .req { padding: 10px 14px 12px; }
+  .req h2 { margin-bottom: 6px; }
+  .req ul { list-style: none; margin: 0; padding: 0; }
+  .req li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #E2E6E9; font-size: 13px; }
+  .req li:last-child { border-bottom: 0; }
+  .req li svg { width: 16px; height: 16px; }
+  .req li .v { font-family: var(--cond); font-stretch: 78%; font-weight: 700; font-size: 14.5px; }
+  .req li.fail { background: var(--ink); color: #fff; margin: 3px -8px 0; padding: 7px 8px; border-bottom: 0; }
+  .next { margin: 10px 0 0; padding: 9px 10px; border: 1.5px dashed var(--ink); font-size: 13px; line-height: 1.4; }
+  .next b { font-weight: 700; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px;
+    border: 2px solid var(--ink); background: var(--stock); cursor: pointer;
+    font-family: var(--cond); font-stretch: 80%; font-weight: 700; font-size: 17px; text-decoration: none;
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.primary { grid-column: 1 / -1; background: var(--ink); color: #fff; font-size: 19px; min-height: 52px; }
+  .btn:hover { background: #F2F4F5; }
+  .btn.primary:hover { background: #222; }
+  .tray-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .label, .led { animation: none; }
+    .paperway::before, .paperway::after { display: none; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1300px) {
+    .top { grid-template-columns: auto 1fr; }
+    .top .tray { display: none; }
+    .bench { grid-template-columns: minmax(420px, 480px) minmax(320px, 1fr); grid-template-areas: "print head" "print right" "left left"; gap: 0 40px; }
+    .col-left { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin-top: 32px; }
+  }
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr auto; padding: 14px 16px 0; gap: 12px 16px; }
+    .top .wordmark { margin-bottom: 0; }
+    .top .tray { display: flex; margin-bottom: 0; }
+    .top nav { grid-column: 1 / -1; grid-row: 2; min-width: 0; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+    .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "print" "right" "left"; padding: 20px 16px 32px; }
+    .col-left { display: block; margin-top: 28px; }
+    .col-print { margin-bottom: 28px; }
+    .intro { max-width: none; margin-bottom: 18px; }
+    .slot { margin: 0 -10px; }
+  }
+  @media (max-width: 440px) {
+    h1 { font-size: 34px; }
+    .tray > span:first-child { display: none; }
+    .lb-head { padding: 12px 14px 10px; }
+    .lb-device, .lb-scale, .lb-score, .lb-foot, .fine { padding-left: 14px; padding-right: 14px; }
+    .lb-device b { font-size: 26px; }
+    .row, .scale-head { grid-template-columns: 1fr 88px; }
+    .leader { left: calc((100% - 88px) * .76 + 6px); right: 84px; }
+    .pointer { width: 88px; font-size: 18px; padding-left: 19px; gap: 5px; }
+    .bar { font-size: 15px; padding-right: 14px; gap: 6px; }
+    .bar .rng { font-size: 12px; }
+    .lb-score { gap: 12px; }
+    .ruler .ticks span:last-child span:last-child { display: none; }
+    .score-num b { font-size: 50px; }
+    .dim { padding: 9px 2px; }
+    .dim svg { width: 22px; height: 22px; }
+    .dim b { font-size: 20px; }
+    .dim span { font-size: 11px; }
+    .dim small { font-size: 10.5px; }
+    .lb-foot { grid-template-columns: 72px 1fr; gap: 12px; }
+    .lb-foot svg { width: 72px; height: 72px; }
+    .lb-head .kind { font-size: 15px; }
+    .evid li { grid-template-columns: 22px 1fr; }
+    .evid .st { grid-column: 2; justify-self: start; }
+    .strip { grid-template-columns: 74px 1fr; }
+    .strip::before, .strip::after { left: 64px; }
+    .stub b { font-size: 22px; }
+    .req li { font-size: 12.5px; }
+    .actions { grid-template-columns: 1fr; }
+    .fine { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gl-plat" viewBox="0 0 14 14"><path d="M7 .8 13.2 7 7 13.2.8 7z" fill="currentColor"/></symbol>
+    <symbol id="gl-gold" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></symbol>
+    <symbol id="gl-silv" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" fill="currentColor"/></symbol>
+    <symbol id="gl-std" viewBox="0 0 14 14"><path d="M7 1.2 13.3 12.6H.7z" fill="currentColor"/></symbol>
+    <symbol id="gl-basic" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="ic-ok" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="currentColor"/><path d="m4.5 9.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2"/></symbol>
+    <symbol id="ic-no" viewBox="0 0 18 18"><rect x="1.5" y="1.5" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="m5.5 5.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="ic-wait" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/><path d="M9 5v4.4l2.8 1.8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="wordmark" href="#" aria-label="Name Standard home"><span class="wm-name">NAME</span><span class="wm-std">STANDARD</span></a>
+  <nav aria-label="Modules">
+    <ul class="tabs">
+      <li><a href="#"><span>Overview</span></a></li>
+      <li><a href="#"><span>Devices</span></a></li>
+      <li><a href="#" aria-current="page"><span>Evaluate</span></a></li>
+      <li><a href="#"><span>Compare</span></a></li>
+      <li><a href="#"><span>Decide</span></a></li>
+      <li><a href="#"><span>Certify</span></a></li>
+      <li><a href="#"><span>Procure</span></a></li>
+      <li><a href="#"><span>Reports</span></a></li>
+    </ul>
+  </nav>
+  <a class="tray" href="#" aria-label="Comparison tray, 1 of 4 devices">
+    <span>Comparison <b>1 of 4</b></span>
+    <span class="slots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
+  </a>
+</header>
+
+<main class="bench">
+
+  <header class="page-head">
+    <h1 id="t-title">Evaluation result</h1>
+    <p class="intro"><strong>HP EliteBook Ultra G1q</strong>, scored against Name Standard Framework v1.0 (sample criteria).</p>
+  </header>
+
+  <section class="col-left" aria-label="Device and score breakdown">
+    <div>
+      <h2>Device evaluated</h2>
+      <dl class="spec">
+        <div><dt>Processor</dt><dd>Qualcomm Snapdragon X Elite X1E-78-100</dd></div>
+        <div><dt>AI chip (NPU)</dt><dd class="num">45 TOPS</dd></div>
+        <div><dt>Memory</dt><dd class="num">32 GB LPDDR5x</dd></div>
+        <div><dt>Storage</dt><dd class="num">1 TB SSD</dd></div>
+        <div><dt>Display</dt><dd>14" 2.2K</dd></div>
+        <div><dt>Weight</dt><dd class="num">1.34 kg</dd></div>
+        <div><dt>Software</dt><dd>Windows 11 Pro, Copilot+ PC</dd></div>
+        <div><dt>Indicative price</dt><dd class="num">US$1,999</dd></div>
+      </dl>
+    </div>
+    <div>
+      <table class="sum num">
+        <caption><h2>How the score adds up</h2></caption>
+        <thead><tr><th scope="col">Dimension</th><th scope="col">Weight</th><th scope="col">Score</th><th scope="col">Points</th></tr></thead>
+        <tbody>
+          <tr><td>Hardware performance</td><td>30%</td><td>81.0</td><td>24.30</td></tr>
+          <tr><td>AI capability</td><td>30%</td><td>88.5</td><td>26.55</td></tr>
+          <tr><td>Security</td><td>20%</td><td>86.0</td><td>17.20</td></tr>
+          <tr><td>Manageability</td><td>10%</td><td>78.0</td><td>7.80</td></tr>
+          <tr><td>Business usability</td><td>10%</td><td>83.5</td><td>8.35</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total score</td><td></td><td></td><td>84.2</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- Centre: the printed label -->
+  <section class="col-print" aria-label="Name Standard device label">
+    <div class="printer">
+      <div class="slot" aria-hidden="true"><span class="led"></span></div>
+      <div class="paperway">
+        <article class="label">
+          <header class="lb-head">
+            <span class="wordmark" aria-label="Name Standard"><span class="wm-name">NAME</span><span class="wm-std">STANDARD</span></span>
+            <div class="kind">AI device label<span>Framework v1.0, sample criteria</span></div>
+          </header>
+
+          <div class="lb-device">
+            <b>HP EliteBook Ultra G1q</b>
+            <span>Snapdragon X Elite X1E-78-100, 45 TOPS NPU, 32 GB, 1 TB</span>
+          </div>
+
+          <div class="lb-scale" role="img" aria-label="Awarded grade: Silver, on a five-step scale from Platinum to Basic">
+            <div class="scale-head"><span>Grade scale</span><span>Awarded grade</span></div>
+            <div class="row"><div class="bar g-plat"><svg><use href="#gl-plat"/></svg>Platinum<span class="rng num">90–100</span></div></div>
+            <div class="row"><div class="bar g-gold"><svg><use href="#gl-gold"/></svg>Gold<span class="rng num">80–89.9</span></div></div>
+            <div class="row"><div class="bar g-silv"><svg><use href="#gl-silv"/></svg>Silver<span class="rng num">70–79.9</span></div><span class="leader" aria-hidden="true"></span><div class="pointer"><svg><use href="#gl-silv"/></svg>Silver</div></div>
+            <div class="row"><div class="bar g-std"><svg><use href="#gl-std"/></svg>Standard<span class="rng num">60–69.9</span></div></div>
+            <div class="row"><div class="bar g-basic"><svg><use href="#gl-basic"/></svg>Basic<span class="rng num">below 60</span></div></div>
+          </div>
+
+          <div class="lb-score">
+            <div class="score-num num"><small>Score</small><b>84.2</b><em>/100</em></div>
+            <div class="ruler" role="img" aria-label="Score 84.2, inside the Gold range of 80 to 89.9">
+              <div class="mark"><span class="num">84.2</span></div>
+              <div class="track"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="ticks num"><span>40</span><span>60</span><span>70</span><span>80</span><span><span>90</span><span>100</span></span></div>
+            </div>
+            <p class="score-note">Score is in the <b>Gold</b> range. Grade is held at <b>Silver</b> until evidence is verified.</p>
+          </div>
+
+          <div class="lb-dims num">
+            <div class="dim">
+              <svg viewBox="0 0 26 26" fill="none" stroke="#000" stroke-width="2"><rect x="7" y="7" width="12" height="12"/><rect x="10.5" y="10.5" width="5" height="5" fill="#000"/><path d="M10 3v4M13 3v4M16 3v4M10 19v4M13 19v4M16 19v4M3 10h4M3 13h4M3 16h4M19 10h4M19 13h4M19 16h4"/></svg>
+              <b>81.0</b><span>Hardware performance</span><small>30% weight</small>
+            </div>
+            <div class="dim">
+              <svg viewBox="0 0 26 26" fill="none" stroke="#000" stroke-width="2"><circle cx="5" cy="7" r="2.4" fill="#000"/><circle cx="5" cy="19" r="2.4" fill="#000"/><circle cx="13" cy="13" r="2.8"/><circle cx="21" cy="6" r="2.4" fill="#000"/><circle cx="21" cy="20" r="2.4" fill="#000"/><path d="m7 8 3.6 3.2M7 18l3.6-3.2M15.4 11.4 19 7.4M15.4 14.6 19 18.6"/></svg>
+              <b>88.5</b><span>AI capability</span><small>30% weight</small>
+            </div>
+            <div class="dim">
+              <svg viewBox="0 0 26 26" fill="none" stroke="#000" stroke-width="2"><path d="M13 2.5 21.5 6v6.4c0 5.3-3.6 9.3-8.5 11.1-4.9-1.8-8.5-5.8-8.5-11.1V6z"/><path d="m9 13 3 3 5.5-6"/></svg>
+              <b>86.0</b><span>Security</span><small>20% weight</small>
+            </div>
+            <div class="dim">
+              <svg viewBox="0 0 26 26" fill="none" stroke="#000" stroke-width="2"><path d="M3 6.5h20M3 13h20M3 19.5h20"/><rect x="14" y="4" width="4.5" height="5" fill="#fff"/><rect x="6.5" y="10.5" width="4.5" height="5" fill="#000"/><rect x="16.5" y="17" width="4.5" height="5" fill="#fff"/></svg>
+              <b>78.0</b><span>Manage&shy;ability</span><small>10% weight</small>
+            </div>
+            <div class="dim">
+              <svg viewBox="0 0 26 26" fill="none" stroke="#000" stroke-width="2"><rect x="3" y="8" width="20" height="14"/><path d="M9.5 8V4.5h7V8M3 14h20"/><rect x="11.5" y="12" width="3" height="4" fill="#000"/></svg>
+              <b>83.5</b><span>Business usability</span><small>10% weight</small>
+            </div>
+          </div>
+
+          <footer class="lb-foot">
+            <svg id="qr" viewBox="0 0 29 29" role="img" aria-label="Verification code for certificate NS-2026-0412-7F3A" shape-rendering="crispEdges"></svg>
+            <div class="cert">
+              <b>NS-2026-0412-7F3A</b>
+              Silver certificate, issued 4 Dec 2026, valid 24 months<br>
+              <span class="hash">sha256 7f3a9c…e1c91e</span><br>
+              Scan to verify this certificate
+            </div>
+          </footer>
+          <div class="fine"><span>Weighted score of five dimensions</span><span>Grades need score and requirements both</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: evidence, tear-off requirements, actions -->
+  <section class="col-right" aria-label="Evidence and next steps">
+    <h2>Evidence on file</h2>
+    <ul class="evid">
+      <li><svg><use href="#ic-ok"/></svg><div>Manufacturer spec sheet<small>Checked against HP QuickSpecs</small></div><span class="st ok">Verified by manufacturer</span></li>
+      <li><svg><use href="#ic-ok"/></svg><div>Security attestation (Pluton/TPM)<small>Lab report attached</small></div><span class="st ok">Verified by lab</span></li>
+      <li><svg><use href="#ic-wait"/></svg><div>Independent NPU benchmark report<small>Submitted, awaiting lab review</small></div><span class="st wait">Pending</span></li>
+    </ul>
+
+    <div class="strip">
+      <div class="stub"><svg><use href="#gl-gold"/></svg><b>Gold</b><span class="num">4 of 5 met</span></div>
+      <div class="req">
+        <h2>What Gold requires</h2>
+        <ul>
+          <li><svg><use href="#ic-ok"/></svg><span>Score of 80 or more</span><span class="v num">84.2</span></li>
+          <li><svg><use href="#ic-ok"/></svg><span>AI chip of 40 TOPS or more</span><span class="v num">45</span></li>
+          <li><svg><use href="#ic-ok"/></svg><span>Security score of 75 or more</span><span class="v num">86.0</span></li>
+          <li><svg><use href="#ic-ok"/></svg><span>TPM 2.0 and secure boot</span><span class="v">Microsoft Pluton</span></li>
+          <li class="fail"><svg style="color:#fff"><use href="#ic-no"/></svg><span>Evidence verified by manufacturer or lab</span><span class="v num">2 of 3</span></li>
+        </ul>
+        <p class="next">To reach Gold, verify the <b>Independent NPU benchmark report</b>.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="button">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v10m-4-4 4 4 4-4M3 15h12"/></svg>
+        Download evaluation PDF
+      </button>
+      <button class="btn" type="button">Issue certificate</button>
+      <button class="btn" type="button">Add to comparison</button>
+      <p class="tray-note">The comparison tray holds up to 4 devices. 1 is in it now.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Deterministic verification pattern seeded by the certificate ID (illustrative, not a scannable QR).
+  (function () {
+    const id = "NS-2026-0412-7F3A";
+    let h = 2166136261;
+    for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; };
+    const N = 29, finder = (x, y) => [[0,0],[N-7,0],[0,N-7]].some(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
+    let d = "";
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (finder(x, y)) continue;
+      if (rnd() > 0.52) d += `M${x} ${y}h1v1h-1z`;
+    }
+    const f = ([x, y]) => `M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z`;
+    [[0,0],[N-7,0],[0,N-7]].forEach(p => d += f(p));
+    document.getElementById("qr").innerHTML = `<rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#000" fill-rule="evenodd"/>`;
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name Standard — choose a visual direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#000; --paper:#fff; --rule:#d9d9d9; --muted:#5c5c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Montserrat, system-ui, sans-serif; }
+  header { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; padding:40px 56px 28px; border-bottom:1px solid var(--ink); }
+  .mark { display:inline-flex; flex-direction:column; line-height:.86; }
+  .mark b { font-weight:800; font-size:44px; letter-spacing:-.5px; }
+  .mark span { font-weight:300; font-size:24.4px; letter-spacing:1.1px; margin-top:6px; }
+  header p { margin:0; max-width:520px; color:var(--muted); font-size:15px; line-height:1.55; }
+  main { padding:8px 56px 80px; }
+  .concept { display:grid; grid-template-columns: 720px 1fr; gap:48px; padding:48px 0; border-bottom:1px solid var(--rule); }
+  .frame { width:720px; height:450px; overflow:hidden; border:1px solid var(--ink); position:relative; background:#eee; }
+  .frame iframe { width:1440px; height:900px; border:0; transform:scale(.5); transform-origin:0 0; pointer-events:none; }
+  .num { font-weight:300; font-size:64px; line-height:1; }
+  h2 { font-size:30px; font-weight:800; margin:8px 0 14px; letter-spacing:-.3px; }
+  .idea { font-size:16px; line-height:1.6; max-width:56ch; margin:0 0 16px; }
+  .buyer { font-size:14px; line-height:1.6; color:var(--muted); max-width:56ch; margin:0 0 22px; }
+  a.open { display:inline-block; padding:12px 18px; border:1.5px solid var(--ink); color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; }
+  a.open:hover, a.open:focus-visible { background:var(--ink); color:var(--paper); outline:none; }
+  footer { padding:0 56px 56px; color:var(--muted); font-size:13px; }
+  @media (max-width:1240px) {
+    .concept { grid-template-columns:1fr; }
+    .frame { width:100%; max-width:720px; aspect-ratio:16/10; height:auto; }
+    header { flex-direction:column; align-items:flex-start; padding:28px 20px; }
+    main, footer { padding-left:20px; padding-right:20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-label="Name Standard"><b>NAME</b><span>STANDARD</span></div>
+  <p>Five visual directions for the platform, each shown on the same screen: the evaluation result for the HP EliteBook Ultra G1q, which scores 84.2 (Gold range) but is awarded Silver until its benchmark evidence is verified. Open each one full screen and try its signature interaction.</p>
+</header>
+<main>
+  <section class="concept">
+    <div class="frame"><iframe src="01-hallmark.html" title="Hallmark preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div>
+      <div class="num">01</div>
+      <h2>Hallmark</h2>
+      <p class="idea">The grades are metals, so the interface speaks the language of an assay office. Platinum, gold and silver appear as real material finishes on a deep velvet tray. Issuing a certificate strikes a row of punched hallmarks; a grade the device has not earned yet sits beside them as an unstruck outline.</p>
+      <p class="buyer">For buyers: certification feels physical, permanent and hard to fake. It carries a sense of craft and heritage.</p>
+      <a class="open" href="01-hallmark.html" target="_blank">Open Hallmark full screen</a>
+    </div>
+  </section>
+  <section class="concept">
+    <div class="frame"><iframe src="02-passport.html" title="Device Passport preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div>
+      <div class="num">02</div>
+      <h2>Device Passport</h2>
+      <p class="idea">Every device carries a passport. The evaluation is the data page, printed on security paper with guilloche patterns and a holographic grade. Certificates are visa stamps on the facing page, and the machine-readable lines at the bottom are a working verification code.</p>
+      <p class="buyer">For buyers: governments already trust passports. It reads instantly as an official, verifiable credential.</p>
+      <a class="open" href="02-passport.html" target="_blank">Open Device Passport full screen</a>
+    </div>
+  </section>
+  <section class="concept">
+    <div class="frame"><iframe src="03-die.html" title="Die preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div>
+      <div class="num">03</div>
+      <h2>Die</h2>
+      <p class="idea">The whole platform is laid out as a silicon chip. Each of the eight modules is a block on the die, joined by circuit traces. Grading borrows chip binning, the way chip factories sort silicon by test results. The score lights cells of the chip, and the grade latches in as a bin.</p>
+      <p class="buyer">For investors: deep-tech credibility. It shows that Name Standard speaks the language of the hardware it grades.</p>
+      <a class="open" href="03-die.html" target="_blank">Open Die full screen</a>
+    </div>
+  </section>
+  <section class="concept">
+    <div class="frame"><iframe src="04-terrain.html" title="Terrain preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div>
+      <div class="num">04</div>
+      <h2>Terrain</h2>
+      <p class="idea">The device market is drawn as a topographic map where height is the score and the grades are altitude zones. Each evaluation is a climb. This device reaches Gold altitude, but the Gold pass is closed until its evidence is verified, so it stops at the Silver hut. Recommendations become routes across the map.</p>
+      <p class="buyer">For buyers: a calm, legible way to show where every device stands and what it takes to climb higher.</p>
+      <a class="open" href="04-terrain.html" target="_blank">Open Terrain full screen</a>
+    </div>
+  </section>
+  <section class="concept">
+    <div class="frame"><iframe src="05-label.html" title="Label preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div>
+      <div class="num">05</div>
+      <h2>Label</h2>
+      <p class="idea">The Name Standard Label is a bold, printable rating label, with the authority of an energy or nutrition label. A stepped grade scale points to the device's grade, with the score shown separately. The rest of the interface works like a label printer's workbench, and the label prints out line by line when the page loads.</p>
+      <p class="buyer">For procurement officers: the most immediately familiar option. It can go straight onto tender documents and shelf tags.</p>
+      <a class="open" href="05-label.html" target="_blank">Open Label full screen</a>
+    </div>
+  </section>
+</main>
+<footer>Concept mockups only. Device data is illustrative, and the platform itself is built in the chosen direction.</footer>
+</body>
+</html>

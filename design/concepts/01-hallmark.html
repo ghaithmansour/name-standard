@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name Standard — Evaluation result (Concept 01: Hallmark)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Marcellus+SC&family=Montserrat:wght@300;800&family=Public+Sans:wght@400;500;600&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --velvet:#123A33;
+  --velvet-deep:#0B2924;
+  --velvet-lift:#18463E;
+  --ink:#ECE8DE;
+  --ink-2:#B3C5BD;
+  --ink-3:#9DB5AB;
+  --pewter:rgba(206,216,211,.20);
+  --copper:#D69062;
+  --copper-deep:#9A5A33;
+
+  --plat:linear-gradient(100deg,#d4d8dc 0%,#f7f8f9 20%,#b6bcc2 44%,#eef0f2 62%,#a3a9b0 84%,#dfe2e6 100%);
+  --gold:linear-gradient(100deg,#b4832a 0%,#f4d980 18%,#c8952f 40%,#fcebab 58%,#a7761f 82%,#e6c267 100%);
+  --silv:linear-gradient(100deg,#c1c6cb 0%,#f3f5f6 24%,#a2a9b0 50%,#e7eaed 72%,#979ea6 100%);
+  --steel:linear-gradient(100deg,#66707a 0%,#a7b0b8 30%,#58616a 55%,#8d969f 80%,#4f5861 100%);
+  --iron:linear-gradient(100deg,#3c3936 0%,#58534d 35%,#2d2a27 62%,#4b4641 100%);
+  --brush:repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,.05) 1px 2px,transparent 2px 3px);
+
+  --f-engrave:"Gilda Display",Georgia,serif;
+  --f-text:"Public Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font:15px/1.5 var(--f-text);
+  background-color:var(--velvet);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.78  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(120% 80% at 28% -10%,rgba(255,255,255,.07),transparent 55%),
+    radial-gradient(90% 70% at 70% 120%,rgba(0,0,0,.38),transparent 60%);
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid #F1F3F5;outline-offset:3px;border-radius:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+header{
+  display:flex;align-items:center;gap:36px;
+  padding:18px 40px 14px;
+  border-bottom:1px solid var(--pewter);
+}
+.wordmark{display:inline-flex;flex-direction:column;align-items:stretch;line-height:.86;color:var(--ink);text-decoration:none;font-family:"Montserrat",sans-serif}
+.wordmark .w1{font-weight:800;font-size:31px;letter-spacing:.01em}
+.wordmark .w2{font-weight:300;font-size:15.2px;letter-spacing:.075em;margin-top:5px}
+
+nav.cabinet{flex:1;display:flex;justify-content:center}
+nav.cabinet ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+nav.cabinet a{
+  position:relative;display:block;padding:9px 15px 12px;
+  color:var(--ink-2);text-decoration:none;font-size:13.5px;letter-spacing:.01em;
+  border-radius:3px;
+}
+nav.cabinet a::after{ /* the drawer pull */
+  content:"";position:absolute;left:50%;bottom:4px;width:16px;height:3px;margin-left:-8px;
+  border-radius:0 0 8px 8px;border:1px solid rgba(206,216,211,.32);border-top:0;
+}
+nav.cabinet a:hover{color:var(--ink)}
+nav.cabinet a[aria-current="page"]{
+  color:#1f2a27;
+  background:var(--brush),linear-gradient(180deg,#d9ddd9,#b8bfbb);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 10px -4px rgba(0,0,0,.55),0 2px 0 #7e8783;
+  transform:translateY(-1px);
+}
+nav.cabinet a[aria-current="page"]::after{border-color:#5b6460;bottom:3px}
+
+.tray-ind{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.tray-ind .cells{display:grid;grid-template-columns:repeat(4,22px);gap:3px;padding:3px;border-radius:4px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.tray-ind .cells span{height:14px;border-radius:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.tray-ind .cells span.on{background:var(--brush),var(--silv);box-shadow:0 1px 1px rgba(0,0,0,.5)}
+
+/* ---------- Layout ---------- */
+main{
+  display:grid;grid-template-columns:330px minmax(0,1fr) 498px;gap:22px;
+  padding:20px 40px 30px;
+}
+.well{
+  position:relative;border-radius:10px;padding:20px 24px 22px;
+  background:rgba(0,0,0,.13);
+  box-shadow:inset 0 3px 9px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06);
+}
+h1,h2,h3{font-family:var(--f-engrave);font-weight:400;margin:0;color:var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.45)}
+h2{font-size:21px;margin-bottom:14px}
+h2 small{font-family:var(--f-text);font-size:13px;color:var(--ink-3);margin-left:8px;text-shadow:none}
+.muted{color:var(--ink-2)}
+.faint{color:var(--ink-3)}
+
+/* ---------- Specimen ---------- */
+.specimen h1{font-size:29px;line-height:1.12;margin:2px 0 6px}
+.specimen .soc{color:var(--ink-2);font-size:14px;margin:0 0 18px}
+.ticket{
+  position:relative;margin:0 0 20px 10px;padding:16px 18px 14px 26px;
+  color:#2b302d;background:#E9E6DD;border-radius:2px 10px 10px 2px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 26px,rgba(70,90,80,.10) 26px 27px);
+  box-shadow:0 7px 14px -6px rgba(0,0,0,.6);
+  transform:rotate(-0.8deg);
+}
+.ticket::before{ /* eyelet */
+  content:"";position:absolute;left:-9px;top:20px;width:15px;height:15px;border-radius:50%;
+  background:var(--velvet);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 3px #c9ccc8,0 0 0 4px #9ea29e;
+}
+.ticket::after{ /* string */
+  content:"";position:absolute;left:-46px;top:24px;width:40px;height:2px;background:#d8cfb8;transform:rotate(-14deg);transform-origin:right center;opacity:.8;
+}
+.ticket dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:0;font-size:13px;line-height:26px}
+.ticket dt{color:#5c655f}
+.ticket dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
+.ticket .tag-no{font-family:var(--f-engrave);font-size:12px;color:#6c736e;margin-bottom:4px}
+
+.evidence{list-style:none;margin:0;padding:0}
+.evidence li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--pewter)}
+.evidence li:first-child{border-top:0;padding-top:2px}
+.evidence .nm{font-size:14px;color:var(--ink)}
+.evidence .st{font-size:12.5px;color:var(--ink-3)}
+.evidence .pending .st{color:var(--copper)}
+.dot{width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--brush),var(--silv);box-shadow:0 1px 1px rgba(0,0,0,.5)}
+.pending .dot{background:transparent;border:1.5px dashed var(--copper);box-shadow:none}
+.framework{margin-top:16px;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+
+/* ---------- Assay reading ---------- */
+.reading-top{display:flex;align-items:flex-end;gap:22px;margin-bottom:6px}
+.score{flex:none;white-space:nowrap;font-family:var(--f-engrave);font-size:112px;line-height:.82;letter-spacing:-.02em;color:var(--ink);
+  text-shadow:0 -1px 0 rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.12)}
+.score .of{font-size:30px;color:var(--ink-3);letter-spacing:0;margin-left:6px}
+.reading-note{padding-bottom:8px;max-width:240px;margin:0;font-size:14px;color:var(--ink-2)}
+.reading-note b{color:var(--ink);font-weight:600}
+
+.scale{margin:24px 0 8px;position:relative}
+.scale .labels{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:8px}
+.scale .labels div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--ink-3);text-align:center}
+.scale .labels div b{font-weight:500;color:var(--ink-2);font-size:12.5px}
+.scale .labels svg{width:34px;height:21px;overflow:visible}
+.groove{position:relative;height:14px;border-radius:7px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:2px;
+  background:rgba(0,0,0,.35);box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.07)}
+.groove span{border-radius:4px}
+.groove .g-basic{background:var(--brush),var(--iron)}
+.groove .g-std{background:var(--brush),var(--steel)}
+.groove .g-silv{background:var(--brush),var(--silv)}
+.groove .g-gold{background:var(--brush),var(--gold)}
+.groove .g-plat{background:var(--brush),var(--plat)}
+.needle{position:absolute;left:68.4%;top:-6px;bottom:-24px;width:0;border-left:1.5px solid var(--ink)}
+.needle::before{content:"";position:absolute;left:-6px;top:-1px;border:5px solid transparent;border-top:7px solid var(--ink)}
+.needle span{position:absolute;top:100%;left:-30px;width:60px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink)}
+.scale-axis{display:grid;grid-template-columns:repeat(5,1fr);font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.scale-axis span:first-child::before{content:"≤ "}
+
+.ledger{width:100%;border-collapse:collapse;margin-top:50px;font-size:14px}
+.ledger th{font-weight:500;color:var(--ink-3);font-size:12.5px;text-align:right;padding:0 0 8px;border-bottom:1px solid var(--pewter)}
+.ledger th:first-child{text-align:left}
+.ledger td{padding:11px 0 10px;border-bottom:1px solid var(--pewter);vertical-align:middle}
+.ledger td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
+.ledger td.w{color:var(--ink-3)}
+.ledger td.c{color:var(--ink);font-weight:600}
+.ledger .dim{display:block;color:var(--ink);margin-bottom:6px}
+.bar{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--brush),linear-gradient(180deg,#e9ecee,#9fa7ae)}
+.ledger tfoot td{border-bottom:0;padding-top:13px;font-family:var(--f-engrave);font-size:17px}
+.ledger tfoot td.c{font-family:var(--f-engrave);font-weight:400;font-size:19px}
+
+/* ---------- Hallmark ---------- */
+.strip-wrap{position:relative;padding-top:58px;margin-bottom:2px}
+.strip-wrap svg.strip{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.strip-wrap.impact svg.strip{animation:recoil .22s ease-out}
+@keyframes recoil{0%{transform:translateY(0)}35%{transform:translateY(2.5px)}100%{transform:translateY(0)}}
+.punch{
+  position:absolute;top:0;left:calc(61.6% - 25px);width:50px;height:56px;
+  transition:transform .14s cubic-bezier(.6,0,1,.6),opacity .4s ease;
+}
+.punch .shaft{position:absolute;left:9px;right:9px;top:0;height:36px;border-radius:3px 3px 0 0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),linear-gradient(90deg,#4b545c,#b9c1c8 35%,#6e7780 70%,#3f474e)}
+.punch .head{position:absolute;left:0;right:0;top:34px;height:22px;
+  clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);
+  background:linear-gradient(90deg,#4b545c,#c9d0d6 38%,#79828a 70%,#41494f)}
+.punch .face{position:absolute;left:50%;top:9px;transform:translateX(-50%);font-family:"Marcellus SC",serif;font-size:13px;color:#1d2328;opacity:.7}
+.strip-wrap.striking .punch{transform:translateY(11px)}
+.strip-wrap.lifted .punch{transform:translateY(-14px);opacity:0}
+.issued .punch{opacity:0;visibility:hidden}
+
+.mk-ready{opacity:1;transition:opacity .2s}
+.mk-struck{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(1.06)}
+.issued .mk-ready{opacity:0}
+.issued .mk-struck{opacity:1;transform:scale(1);transition:opacity .25s ease-out,transform .3s ease-out}
+.flash{opacity:0;transform-box:fill-box;transform-origin:center}
+.strip-wrap.impact .flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+
+.mark-caps{display:grid;grid-template-columns:24% 19% 30% 27%;font-size:12px;line-height:1.35;color:var(--ink-3);text-align:center;margin-top:9px}
+.mark-caps b{display:block;font-weight:500;color:var(--ink-2);font-size:12.5px}
+.mark-caps .grade-cap b{color:var(--ink)}
+.mark-caps .state-pre{display:inline}.mark-caps .state-post{display:none}
+.issued .mark-caps .state-pre{display:none}.issued .mark-caps .state-post{display:inline}
+
+.award{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:16px 0 14px;padding:13px 0;border-top:1px solid var(--pewter);border-bottom:1px solid var(--pewter)}
+.award svg{width:84px;height:50px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.award .lbl{font-size:13px;color:var(--ink-3)}
+.award .gr{font-family:var(--f-engrave);font-size:31px;line-height:1.05}
+.award .why{font-size:13.5px;color:var(--ink-2);margin-top:3px}
+
+.held{display:grid;grid-template-columns:70px 1fr;gap:14px}
+.held .ghost{width:70px;height:74px}
+.held h3{font-size:17px;margin:0 0 6px}
+.reqs{list-style:none;margin:0;padding:0;font-size:13.5px}
+.reqs li > span:nth-child(2){min-width:0}
+.reqs li{display:grid;grid-template-columns:16px 1fr auto;gap:9px;padding:3px 0;color:var(--ink-2)}
+.reqs li span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.reqs svg{width:14px;height:14px;margin-top:3px}
+.reqs li.fail{color:var(--copper)}
+.reqs li.fail span:last-child{color:var(--copper);font-weight:600}
+.next{margin:8px 0 0;font-size:13.5px;color:var(--ink-2)}
+.next b{color:var(--ink);font-weight:600}
+
+.cert{display:grid;grid-template-columns:auto auto auto auto;justify-content:space-between;column-gap:12px;row-gap:4px;margin:14px 0 14px;padding:11px 14px;border-radius:6px;font-size:13px;
+  background:rgba(0,0,0,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.cert dt{color:var(--ink-3)}
+.cert dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cert .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px;letter-spacing:.01em}
+.cert .state-post{display:none}
+.issued .cert .state-pre{display:none}.issued .cert .state-post{display:inline}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:5px;padding:11px 18px;font-size:14px;font-weight:600}
+.btn-plate{
+  color:#20262a;background:var(--brush),var(--silv);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.18),0 5px 10px -4px rgba(0,0,0,.6);
+  text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+.btn-plate:hover{filter:brightness(1.05)}
+.btn-plate:active{transform:translateY(1px)}
+.btn-plate[disabled]{cursor:default;filter:none;opacity:.92}
+.btn-line{color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1px rgba(206,216,211,.38)}
+.btn-compare{margin-top:14px;width:100%;font-weight:500}
+.btn-compare .faint{font-weight:400}
+.btn-line:hover{box-shadow:inset 0 0 0 1px rgba(236,232,222,.75)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width:1240px){
+  main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .col-hall{grid-column:1 / -1}
+}
+@media (max-width:760px){
+  header{flex-wrap:wrap;gap:14px;padding:16px 18px 10px}
+  .tray-ind{margin-left:auto}
+  nav.cabinet{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
+  nav.cabinet ol{gap:2px}
+  main{grid-template-columns:minmax(0,1fr);padding:16px 14px 28px;gap:16px}
+  .cert{grid-template-columns:auto 1fr;justify-content:start}
+  .actions .btn{flex:1 1 100%}
+  .held{grid-template-columns:1fr;gap:6px}
+  .held .ghost{width:54px;height:58px}
+  .col-hall{grid-column:auto}
+  .well{padding:18px 16px 20px}
+  .score{font-size:92px}
+  .reading-top{flex-direction:column;align-items:flex-start;gap:8px}
+  .reading-note{max-width:none;padding-bottom:0}
+  .scale .labels svg{width:28px}
+  .scale .labels div{font-size:11px}
+  .ledger{font-size:13.5px}
+  .tray-ind .label{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared metal finishes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-plat" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#d4d8dc"/><stop offset=".22" stop-color="#f8f9fa"/><stop offset=".46" stop-color="#b3b9bf"/><stop offset=".64" stop-color="#eff1f3"/><stop offset=".86" stop-color="#a1a7ae"/><stop offset="1" stop-color="#dde1e5"/>
+    </linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#b4832a"/><stop offset=".2" stop-color="#f6dc85"/><stop offset=".42" stop-color="#c8952f"/><stop offset=".6" stop-color="#fdeeb3"/><stop offset=".84" stop-color="#a7761f"/><stop offset="1" stop-color="#e6c267"/>
+    </linearGradient>
+    <linearGradient id="g-silv" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#c1c6cb"/><stop offset=".26" stop-color="#f4f6f7"/><stop offset=".52" stop-color="#a2a9b0"/><stop offset=".74" stop-color="#e8ebee"/><stop offset="1" stop-color="#959ca4"/>
+    </linearGradient>
+    <linearGradient id="g-steel" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#66707a"/><stop offset=".3" stop-color="#a9b2ba"/><stop offset=".56" stop-color="#58616a"/><stop offset=".8" stop-color="#8f98a1"/><stop offset="1" stop-color="#4f5861"/>
+    </linearGradient>
+    <linearGradient id="g-iron" x1="0" y1="0" x2="1" y2=".35">
+      <stop offset="0" stop-color="#3c3936"/><stop offset=".36" stop-color="#5a554f"/><stop offset=".62" stop-color="#2d2a27"/><stop offset="1" stop-color="#4b4641"/>
+    </linearGradient>
+    <linearGradient id="g-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f7f8"/><stop offset=".18" stop-color="#d9dde1"/><stop offset=".55" stop-color="#bcc2c8"/><stop offset=".82" stop-color="#dfe3e6"/><stop offset="1" stop-color="#9aa1a8"/>
+    </linearGradient>
+    <linearGradient id="g-recess" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8c939a"/><stop offset="1" stop-color="#b7bdc3"/>
+    </linearGradient>
+    <linearGradient id="g-raised" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfcfc"/><stop offset="1" stop-color="#c9cfd4"/>
+    </linearGradient>
+    <filter id="f-brush" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0" result="w"/>
+      <feComposite in="w" in2="SourceAlpha" operator="in" result="wc"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wc"/></feMerge>
+    </filter>
+    <filter id="f-inset" x="-20%" y="-20%" width="140%" height="140%">
+      <feOffset dx="1.6" dy="2.2" in="SourceAlpha" result="off"/>
+      <feGaussianBlur in="off" stdDeviation="1.4" result="blur"/>
+      <feComposite in="SourceAlpha" in2="blur" operator="out" result="edge"/>
+      <feFlood flood-color="#2c3237" flood-opacity=".9"/>
+      <feComposite in2="edge" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge>
+    </filter>
+    <filter id="f-raised" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx=".9" dy="1.2" stdDeviation=".5" flood-color="#2a2f34" flood-opacity=".75"/>
+    </filter>
+
+    <!-- Grade cartouche shapes (each grade has its own silhouette) -->
+    <path id="c-plat" d="M14 0H86L100 30L86 60H14L0 30Z"/>
+    <path id="c-gold" d="M0 0H100V28C100 47 77 58 50 62C23 58 0 47 0 28Z"/>
+    <path id="c-silv" d="M12 0H88L100 12V48L88 60H12L0 48V12Z"/>
+    <ellipse id="c-std" cx="50" cy="30" rx="50" ry="30"/>
+    <rect id="c-basic" x="20" y="0" width="60" height="60"/>
+  </defs>
+</svg>
+
+<header>
+  <a class="wordmark" href="#" aria-label="Name Standard home"><span class="w1">NAME</span><span class="w2">STANDARD</span></a>
+  <nav class="cabinet" aria-label="Modules">
+    <ol>
+      <li><a href="#">Overview</a></li>
+      <li><a href="#">Devices</a></li>
+      <li><a href="#" aria-current="page">Evaluate</a></li>
+      <li><a href="#">Compare</a></li>
+      <li><a href="#">Decide</a></li>
+      <li><a href="#">Certify</a></li>
+      <li><a href="#">Procure</a></li>
+      <li><a href="#">Reports</a></li>
+    </ol>
+  </nav>
+  <div class="tray-ind" title="Comparison tray">
+    <span class="label">Compare tray 1 of 4</span>
+    <span class="cells" aria-label="1 of 4 comparison slots used"><span class="on"></span><span></span><span></span><span></span></span>
+  </div>
+</header>
+
+<main>
+  <!-- Specimen -->
+  <section class="well specimen" aria-labelledby="dev-name">
+    <h2>Specimen</h2>
+    <h1 id="dev-name">HP EliteBook Ultra G1q</h1>
+    <p class="soc">Qualcomm Snapdragon X Elite X1E-78-100</p>
+    <div class="ticket">
+      <div class="tag-no">Assay ticket 0412</div>
+      <dl>
+        <dt>AI chip (NPU)</dt><dd>45 TOPS</dd>
+        <dt>Memory</dt><dd>32 GB LPDDR5x</dd>
+        <dt>Storage</dt><dd>1 TB SSD</dd>
+        <dt>Display</dt><dd>14" 2.2K</dd>
+        <dt>Weight</dt><dd>1.34 kg</dd>
+        <dt>Operating system</dt><dd>Windows 11 Pro</dd>
+        <dt>Copilot+ PC</dt><dd>Yes</dd>
+        <dt>Indicative price</dt><dd>US$1,999</dd>
+      </dl>
+    </div>
+    <h2 style="font-size:18px;margin-bottom:8px">Evidence</h2>
+    <ul class="evidence">
+      <li><span class="dot" aria-hidden="true"></span><div><div class="nm">Manufacturer spec sheet</div><div class="st">Verified by manufacturer</div></div></li>
+      <li><span class="dot" aria-hidden="true"></span><div><div class="nm">Security attestation (Pluton/TPM)</div><div class="st">Verified by lab</div></div></li>
+      <li class="pending"><span class="dot" aria-hidden="true"></span><div><div class="nm">Independent NPU benchmark report</div><div class="st">Pending</div></div></li>
+    </ul>
+    <p class="framework">Assessed under Name Standard Framework v1.0 (sample criteria).</p>
+    <button class="btn btn-line btn-compare" type="button">Add to comparison <span class="faint">(1 of 4 slots used)</span></button>
+  </section>
+
+  <!-- Assay reading -->
+  <section class="well reading" aria-labelledby="h-reading">
+    <h2 id="h-reading">Assay reading <small>The measured score</small></h2>
+    <div class="reading-top">
+      <div class="score" aria-label="Score 84.2 out of 100">84.2<span class="of">/ 100</span></div>
+      <p class="reading-note">Reads in the <b>Gold range</b> (80–89.9). The score alone does not award a grade.</p>
+    </div>
+
+    <div class="scale" role="img" aria-label="Grade ranges with the score at 84.2, inside the Gold range">
+      <div class="labels">
+        <div><svg viewBox="0 0 100 60"><use href="#c-basic" fill="url(#g-iron)" filter="url(#f-brush)"/></svg><b>Basic</b>below 60</div>
+        <div><svg viewBox="0 0 100 60"><use href="#c-std" fill="url(#g-steel)" filter="url(#f-brush)"/></svg><b>Standard</b>60–69.9</div>
+        <div><svg viewBox="0 0 100 60"><use href="#c-silv" fill="url(#g-silv)" filter="url(#f-brush)"/></svg><b>Silver</b>70–79.9</div>
+        <div><svg viewBox="0 0 100 62"><use href="#c-gold" fill="url(#g-gold)" filter="url(#f-brush)"/></svg><b>Gold</b>80–89.9</div>
+        <div><svg viewBox="0 0 100 60"><use href="#c-plat" fill="url(#g-plat)" filter="url(#f-brush)"/></svg><b>Platinum</b>90–100</div>
+      </div>
+      <div class="groove"><span class="g-basic"></span><span class="g-std"></span><span class="g-silv"></span><span class="g-gold"></span><span class="g-plat"></span>
+        <div class="needle"><span>84.2</span></div>
+      </div>
+    </div>
+
+    <table class="ledger">
+      <caption class="sr">How the score is built</caption>
+      <thead><tr><th scope="col">Dimension</th><th scope="col">Weight</th><th scope="col">Score</th><th scope="col">Adds</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dim">Hardware performance</span><span class="bar"><i style="width:81%"></i></span></td><td class="num w">30%</td><td class="num">81.0</td><td class="num c">24.30</td></tr>
+        <tr><td><span class="dim">AI capability</span><span class="bar"><i style="width:88.5%"></i></span></td><td class="num w">30%</td><td class="num">88.5</td><td class="num c">26.55</td></tr>
+        <tr><td><span class="dim">Security</span><span class="bar"><i style="width:86%"></i></span></td><td class="num w">20%</td><td class="num">86.0</td><td class="num c">17.20</td></tr>
+        <tr><td><span class="dim">Manageability</span><span class="bar"><i style="width:78%"></i></span></td><td class="num w">10%</td><td class="num">78.0</td><td class="num c">7.80</td></tr>
+        <tr><td><span class="dim">Business usability</span><span class="bar"><i style="width:83.5%"></i></span></td><td class="num w">10%</td><td class="num">83.5</td><td class="num c">8.35</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total score</td><td class="num c">84.20</td></tr></tfoot>
+    </table>
+  </section>
+
+  <!-- Hallmark -->
+  <section class="well col-hall" aria-labelledby="h-hall" id="hall">
+    <h2 id="h-hall">Hallmark <small>The awarded grade</small></h2>
+
+    <div class="strip-wrap" id="strip">
+      <div class="punch" aria-hidden="true"><div class="shaft"><span class="face">Ag</span></div><div class="head"></div></div>
+      <svg class="strip" viewBox="0 0 396 92" role="img" aria-label="Hallmark strip: maker HP, Name Standard mark, grade Silver, date letter 2026">
+        <rect x="0" y="0" width="396" height="92" rx="9" fill="url(#g-bar)"/>
+        <rect x="0" y="0" width="396" height="92" rx="9" fill="url(#g-bar)" filter="url(#f-brush)" opacity=".9"/>
+        <rect x=".5" y=".5" width="395" height="91" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".55"/>
+
+        <!-- Maker's mark -->
+        <g transform="translate(20 21)">
+          <rect x="1.4" y="1.8" width="74" height="50" rx="5" fill="#fff" opacity=".7"/>
+          <rect width="74" height="50" rx="5" fill="url(#g-recess)" filter="url(#f-inset)"/>
+          <text x="37" y="35" text-anchor="middle" font-family="Marcellus SC, serif" font-size="27" fill="url(#g-raised)" filter="url(#f-raised)">HP</text>
+        </g>
+        <!-- Name Standard standard mark -->
+        <g transform="translate(144 46)">
+          <circle cx="1.4" cy="1.8" r="27" fill="#fff" opacity=".7"/>
+          <circle r="27" fill="url(#g-recess)" filter="url(#f-inset)"/>
+          <text x="0" y="1" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="17" fill="url(#g-raised)" filter="url(#f-raised)">NS</text>
+          <text x="0" y="13" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="300" font-size="6.2" letter-spacing=".8" fill="url(#g-raised)">STD</text>
+        </g>
+        <!-- Grade mark: Silver -->
+        <g transform="translate(196 17)">
+          <g class="mk-ready">
+            <use href="#c-silv" transform="scale(.96 .97)" fill="none" stroke="#596068" stroke-width="1.3" stroke-dasharray="4 4" opacity=".75"/>
+          </g>
+          <g class="mk-struck">
+            <use href="#c-silv" transform="translate(1.4 1.8) scale(.96 .97)" fill="#fff" opacity=".7"/>
+            <use href="#c-silv" transform="scale(.96 .97)" fill="url(#g-recess)" filter="url(#f-inset)"/>
+            <text x="48" y="39" text-anchor="middle" font-family="Marcellus, serif" font-size="29" fill="url(#g-raised)" filter="url(#f-raised)">Ag</text>
+          </g>
+          <circle class="flash" cx="48" cy="29" r="34" fill="none" stroke="#fff" stroke-width="3"/>
+        </g>
+        <!-- Date letter -->
+        <g transform="translate(318 20)">
+          <path d="M9.4 1.8H52.4A8 8 0 0 0 60.4 9.8V44.8A8 8 0 0 0 52.4 52.8H9.4A8 8 0 0 0 1.4 44.8V9.8A8 8 0 0 0 9.4 1.8Z" fill="#fff" opacity=".7"/>
+          <path d="M8 0H51A8 8 0 0 0 59 8V43A8 8 0 0 0 51 51H8A8 8 0 0 0 0 43V8A8 8 0 0 0 8 0Z" fill="url(#g-recess)" filter="url(#f-inset)"/>
+          <text x="29.5" y="37" text-anchor="middle" font-family="UnifrakturCook, serif" font-weight="700" font-size="34" fill="url(#g-raised)" filter="url(#f-raised)">b</text>
+        </g>
+      </svg>
+      <div class="mark-caps" aria-hidden="true">
+        <div><b>Maker</b>HP</div>
+        <div><b>Standard</b>NS mark</div>
+        <div class="grade-cap"><b>Grade</b><span class="state-pre">Silver, ready to strike</span><span class="state-post">Silver, struck</span></div>
+        <div><b>Date letter</b>2026</div>
+      </div>
+    </div>
+
+    <div class="award">
+      <svg viewBox="0 0 100 60" aria-hidden="true"><use href="#c-silv" fill="url(#g-silv)" filter="url(#f-brush)"/><text x="50" y="40" text-anchor="middle" font-family="Marcellus, serif" font-size="28" fill="#4a5158" opacity=".85">Ag</text></svg>
+      <div>
+        <div class="lbl">Awarded grade</div>
+        <div class="gr">Silver</div>
+        <div class="why">The score reaches Gold, but one Gold requirement is not met.</div>
+      </div>
+    </div>
+
+    <div class="held">
+      <svg class="ghost" viewBox="-4 -4 108 70" aria-hidden="true">
+        <use href="#c-gold" fill="rgba(217,182,90,.06)" stroke="#d9b65a" stroke-opacity=".85" stroke-width="2.2" stroke-dasharray="6 5"/>
+        <text x="50" y="38" text-anchor="middle" font-family="Marcellus, serif" font-size="26" fill="#d9b65a" fill-opacity=".6">Au</text>
+      </svg>
+      <div>
+        <h3>Held back from Gold</h3>
+        <ul class="reqs">
+          <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5L5.5 11L12 3.5" fill="none" stroke="#dfe3e6" stroke-width="2"/></svg><span>Score 80 or more</span><span>84.2</span></li>
+          <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5L5.5 11L12 3.5" fill="none" stroke="#dfe3e6" stroke-width="2"/></svg><span>AI chip 40 TOPS or more</span><span>45</span></li>
+          <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5L5.5 11L12 3.5" fill="none" stroke="#dfe3e6" stroke-width="2"/></svg><span>Security 75 or more</span><span>86.0</span></li>
+          <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5L5.5 11L12 3.5" fill="none" stroke="#dfe3e6" stroke-width="2"/></svg><span>TPM 2.0 and secure boot</span><span>Microsoft Pluton</span></li>
+          <li class="fail"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3L11 11M11 3L3 11" fill="none" stroke="#D69062" stroke-width="2"/></svg><span>Evidence verified by manufacturer or lab</span><span>2 of 3 verified</span></li>
+        </ul>
+        <p class="next">To reach Gold, verify the <b>Independent NPU benchmark report</b>.</p>
+      </div>
+    </div>
+
+    <dl class="cert">
+      <dt>Certificate</dt><dd><span class="state-pre">Ready to issue</span><span class="state-post">Issued 4 Dec 2026</span></dd>
+      <dt>Valid for</dt><dd>24 months</dd>
+      <dt>ID</dt><dd class="mono">NS-2026-0412-7F3A</dd>
+      <dt>Fingerprint</dt><dd class="mono">sha256 7f3a9c…e1c91e</dd>
+    </dl>
+
+    <div class="actions">
+      <button class="btn btn-plate" id="issue" type="button">Issue certificate</button>
+      <button class="btn btn-line" type="button">Download evaluation PDF</button>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var strip=document.getElementById('strip');
+  var btn=document.getElementById('issue');
+  var live=document.getElementById('live');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done=false;
+  function finish(){
+    document.body.classList.add('issued');
+    btn.textContent='Certificate issued';
+    btn.disabled=true;
+    live.textContent='Silver certificate NS-2026-0412-7F3A issued.';
+  }
+  function strike(){
+    if(done) return; done=true;
+    if(reduce){ finish(); return; }
+    strip.classList.add('striking');
+    setTimeout(function(){
+      strip.classList.add('impact');
+      document.body.classList.add('issued');
+    },150);
+    setTimeout(function(){ strip.classList.remove('striking'); strip.classList.add('lifted'); },300);
+    setTimeout(finish,700);
+  }
+  btn.addEventListener('click',strike);
+  if(location.hash==='#struck'){ reduce=true; strike(); }
+})();
+</script>
+</body>
+</html>

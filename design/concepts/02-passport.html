@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluation result: HP EliteBook Ultra G1q | Name Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Montserrat:wght@300;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cover:#17234A;
+  --cover-2:#1F2E5E;
+  --cover-3:#2A3C74;
+  --ink:#1B2A4A;
+  --ink-2:#44506D;
+  --ink-3:#525C78;
+  --paper-mint:#E6F1EA;
+  --paper-lilac:#ECE6F5;
+  --paper-plain:#F5F6F2;
+  --line-mint:#8FC1AB;
+  --line-lilac:#B3A6DA;
+  --violet:#3F2F8E;
+  --oxblood:#8A2333;
+  --tab-1:#DCEBE2; --tab-2:#E5DEF1; --tab-3:#E9E4D6; --tab-4:#D9E4EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:var(--cover);
+  color:var(--ink);
+  font:13px/1.4 "Public Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:"B612 Mono",ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:2px}
+.cover-emboss{position:fixed;inset:0;pointer-events:none;z-index:0}
+.cover-emboss svg{width:100%;height:100%}
+
+/* ---------- Top bar (on the passport cover) ---------- */
+.topbar{
+  position:relative;z-index:2;
+  height:66px;display:flex;align-items:center;gap:32px;
+  padding:0 152px 0 40px;color:#CFD7EC;
+}
+.wordmark{display:inline-flex;flex-direction:column;align-items:stretch;text-decoration:none;color:#fff;line-height:.86}
+.wordmark span{width:max-content}
+.wordmark .wm-name{font:800 26px/0.82 Montserrat,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.wordmark .wm-std{font:300 13px/1 Montserrat,sans-serif;letter-spacing:.02em;white-space:nowrap;margin-top:4px}
+.crumb{display:flex;align-items:baseline;gap:12px;min-width:0}
+.crumb h1{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.005em}
+.crumb span{font-size:13px;color:#A9B4D2;white-space:nowrap}
+.tray{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12.5px;color:#C2CBE3}
+.tray-slots{display:flex;gap:6px}
+.slot{width:20px;height:27px;border-radius:2px;border:1.2px dashed #5D6E9F;transition:background .25s,border-color .25s}
+.slot.on{border:1.2px solid #8E9CC6;background:linear-gradient(160deg,#2F4282,#24356B);position:relative}
+.slot.on::after{content:"";position:absolute;left:5px;top:8px;width:9px;height:9px;border-radius:50%;border:1px solid #C9B77A}
+
+/* ---------- Stage + booklet ---------- */
+.stage{position:relative;z-index:1;padding:0 152px 26px 40px}
+.booklet{
+  position:relative;
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:calc(100vh - 92px);
+  border-radius:8px;
+  box-shadow:0 0 0 7px var(--cover-2), 0 0 0 8px var(--cover-3), 0 30px 60px -20px rgba(4,10,30,.6);
+}
+.page{min-width:0;
+  position:relative;overflow:hidden;
+  padding:24px 30px 22px;
+  background:linear-gradient(168deg,var(--paper-mint) 0%,#EAEFEF 45%,var(--paper-lilac) 100%);
+  display:flex;flex-direction:column;gap:14px;
+}
+.page.data{border-radius:8px 0 0 8px;box-shadow:inset -18px 0 22px -18px rgba(27,42,74,.38), -1px 0 0 #D8DED9, -3px 0 0 #C9D0CC, -4px 0 0 #DCE1DE}
+.page.visa{border-radius:0 8px 8px 0;background:linear-gradient(192deg,var(--paper-lilac) 0%,#EBEDF1 50%,var(--paper-mint) 100%);box-shadow:inset 18px 0 22px -18px rgba(27,42,74,.38)}
+.security{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page > *:not(.security):not(.micro){position:relative;z-index:1}
+.micro{position:absolute;z-index:0;font:600 4.2px/1 "Public Sans",sans-serif;letter-spacing:.06em;color:#7FA796;white-space:nowrap;overflow:hidden;pointer-events:none;opacity:.9}
+.micro.t{top:9px;left:14px;right:14px}
+.micro.b{bottom:9px;left:14px;right:14px}
+.micro.l{top:14px;bottom:14px;left:9px;writing-mode:vertical-rl}
+.micro.r{top:14px;bottom:14px;right:9px;writing-mode:vertical-rl}
+.visa .micro{color:#9C8FC9}
+
+.pg-head{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid rgba(27,42,74,.22)}
+.seal{width:40px;height:40px;flex:none}
+.pg-head h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.pg-head p{font-size:11.5px;color:var(--ink-2)}
+.docno{margin-left:auto;text-align:right}
+.lbl{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:.01em}
+.docno .mono{font-size:14px;color:var(--oxblood);letter-spacing:.04em}
+.pageno{margin-left:auto;font:700 12px "B612 Mono",monospace;color:var(--ink-3)}
+
+/* ---------- Identity ---------- */
+.identity{display:grid;grid-template-columns:168px 1fr;gap:22px;align-items:start}
+.photo{position:relative;height:214px;border:1px solid rgba(27,42,74,.35);background:rgba(246,248,244,.55);display:grid;place-items:center;overflow:hidden}
+.photo svg.rose{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);opacity:.5}
+.photo svg.laptop{position:relative;width:146px;height:auto}
+.photo figcaption{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9.5px;color:var(--ink-3)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 16px}
+.fields div{min-width:0}
+.fields dt{font-size:10.5px;font-weight:500;color:var(--ink-3)}
+.fields dd{font-size:13.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.fields .span3{grid-column:span 3}
+.fields .name dd{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.1}
+
+/* ---------- Verdict: score vs grade ---------- */
+.verdict{display:grid;grid-template-columns:1fr 1.25fr;border:1px solid rgba(27,42,74,.32);background:rgba(246,248,244,.6)}
+.score{padding:12px 16px;border-right:1px solid rgba(27,42,74,.32)}
+.score-num{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.score-num small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink-3);margin-left:6px}
+.score p{font-size:12px;color:var(--ink-2);margin-top:5px}
+.score p b{font-weight:700;color:var(--ink)}
+.ovd{position:relative;padding:12px 16px;overflow:hidden;--hx:.5;--hy:.5;isolation:isolate}
+.ovd::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    repeating-linear-gradient(118deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3.2px),
+    linear-gradient(calc(70deg + var(--hx) * 120deg),#F6D3E6 0%,#CDEBFA 22%,#D8F6D2 42%,#FBF0C6 62%,#E1D4FA 82%,#F6D3E6 100%);
+  background-size:auto,260% 260%;
+  background-position:0 0,calc(var(--hx) * 100%) calc(var(--hy) * 100%);
+  transition:background-position .15s linear;
+}
+.ovd::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle at calc(var(--hx) * 100%) calc(var(--hy) * 100%),rgba(255,255,255,.7),transparent 55%);
+  mix-blend-mode:soft-light;
+}
+.grade{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.grade .mk{width:30px;height:30px;color:var(--violet)}
+.ovd p{font-size:12px;color:var(--ink-2);margin-top:5px}
+.ovd p b{color:var(--oxblood);font-weight:700}
+
+/* ---------- Breakdown ---------- */
+.breakdown{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.breakdown th,.breakdown td{padding:4px 0;text-align:left;font-size:12.5px;border-bottom:1px solid rgba(27,42,74,.14)}
+.breakdown thead th{font-size:10.5px;font-weight:500;color:var(--ink-3);border-bottom:1px solid rgba(27,42,74,.3)}
+.breakdown td.n,.breakdown th.n{text-align:right;width:62px;padding-left:10px}
+.breakdown td.n{font-weight:600}
+.breakdown td.c{font-weight:700}
+.breakdown .barc{width:34%;padding-left:16px}
+.bar{height:7px;position:relative;border:1px solid rgba(27,42,74,.35)}
+.bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px)}
+.breakdown tfoot th,.breakdown tfoot td{border-bottom:none;border-top:1.5px solid var(--ink);font-weight:800;font-size:13px;padding-top:6px}
+
+/* ---------- MRZ ---------- */
+.mrz{margin-top:auto;background:rgba(250,251,249,.82);margin-left:-30px;margin-right:-30px;margin-bottom:-22px;padding:9px 30px 16px;container-type:inline-size;border-top:1px solid rgba(27,42,74,.2)}
+.mrz .lbl{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.mrz .ok{color:#2D6A4F;font-weight:600}
+.mrz pre{font-family:"B612 Mono",ui-monospace,monospace;font-size:min(16.2px,2.95cqi);letter-spacing:.115em;line-height:1.5;color:#121A2E;white-space:pre;overflow:hidden}
+
+/* ---------- Visa page ---------- */
+.stamps{position:relative;height:214px;margin:2px 0 0}
+.stamp{position:absolute;display:block}
+.stamp-silver{left:6px;top:4px;width:206px;height:206px;transform:rotate(-9deg);color:var(--violet)}
+.stamp-gold{right:4px;top:30px;width:290px;height:150px;transform:rotate(4.5deg);color:var(--oxblood);opacity:.86}
+.stamp-silver.land{animation:land .62s cubic-bezier(.2,.7,.25,1) .5s both}
+.page.visa.jolt{animation:jolt .32s ease-out .86s both}
+@keyframes land{
+  0%{opacity:0;transform:translate(26px,-34px) rotate(-17deg) scale(1.85)}
+  55%{opacity:1;transform:translate(0,0) rotate(-9deg) scale(.955)}
+  72%{transform:rotate(-9deg) scale(1.018)}
+  100%{opacity:1;transform:rotate(-9deg) scale(1)}
+}
+@keyframes jolt{0%{transform:translateY(0)}30%{transform:translateY(2px)}100%{transform:translateY(0)}}
+
+.cols{display:grid;grid-template-columns:1.08fr 1fr;gap:22px}
+h3{font-size:13px;font-weight:800;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink)}
+.checks{list-style:none}
+.checks li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid rgba(27,42,74,.13);font-size:12.5px}
+.checks li .v{font-weight:600;color:var(--ink-2);text-align:right;white-space:nowrap}
+.checks .y{color:#2D6A4F;font-weight:800}
+.checks .x{color:var(--oxblood);font-weight:800}
+.checks li.fail{color:var(--oxblood)}
+.checks li.fail .v{color:var(--oxblood)}
+.evid li{grid-template-columns:16px 1fr}
+.evid li small{display:block;font-size:11px;color:var(--ink-3)}
+.evid li.pending small{color:var(--oxblood);font-weight:600}
+.reach{margin-top:10px;padding:8px 10px;border-left:3px solid var(--oxblood);background:rgba(138,35,51,.06);font-size:12.5px;line-height:1.4}
+.reach b{color:var(--oxblood)}
+
+/* Scale: score vs grade */
+.scale{padding-top:2px}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:24px}
+.seg{padding:0 4px 0 0}
+.band{height:13px;border:1px solid rgba(27,42,74,.45);border-right:none;background:rgba(255,255,255,.4)}
+.seg:last-child .band{border-right:1px solid rgba(27,42,74,.45)}
+.seg.basic .band{background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(27,42,74,.0) 6px 7px);border-style:dashed}
+.seg.standard .band{background:radial-gradient(circle,rgba(27,42,74,.55) .8px,transparent 1.2px) 0 0/5px 5px}
+.seg.silver .band{background:repeating-linear-gradient(0deg,rgba(63,47,142,.75) 0 1px,transparent 1px 3px)}
+.seg.gold .band{background:repeating-linear-gradient(45deg,rgba(27,42,74,.6) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(27,42,74,.6) 0 1px,transparent 1px 4px)}
+.seg.platinum .band{background:var(--ink)}
+.seg-meta{display:grid;grid-template-columns:16px 1fr;column-gap:6px;align-items:center;margin-top:6px;font-size:12px;line-height:1.25}
+.seg-meta .mk{width:14px;height:14px;flex:none;color:var(--ink)}
+.seg-meta b{font-weight:700}
+.seg-meta span{grid-column:2;color:var(--ink-3);font-size:11px;white-space:nowrap}
+.seg.silver .seg-meta{color:var(--violet)}
+.seg.silver .seg-meta .mk{color:var(--violet)}
+.seg.silver .band{outline:2.5px solid var(--violet);outline-offset:2px;position:relative;z-index:1}
+.pointer{position:absolute;top:-23px;left:68.4%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pointer::after{content:"";width:0;height:0;border:5px solid transparent;border-top:6px solid var(--ink);border-bottom:0;margin-top:2px}
+.awarded{font-size:11px;font-weight:800;color:#fff;background:var(--violet);display:inline-block;padding:1px 6px;border-radius:2px;margin:5px 0 0 22px}
+
+/* Certificate + actions */
+.cert{display:flex;flex-direction:column;gap:12px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(27,42,74,.22)}
+.cert dl{display:grid;grid-template-columns:auto auto auto auto;gap:4px 22px}
+.cert dt{font-size:10.5px;font-weight:500;color:var(--ink-3)}
+.cert dd{font-size:12.5px;font-weight:600}
+.cert dd.mono{font-size:12px;letter-spacing:.02em}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 13px "Public Sans",sans-serif;color:var(--ink);background:rgba(250,251,249,.75);border:1.4px solid var(--ink);border-radius:3px;padding:8px 14px;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:#fff}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.primary:hover{background:#33256F}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.status{font-size:11.5px;color:var(--ink-2);min-height:1em}
+
+/* ---------- Edge index tabs (navigation) ---------- */
+.tabs{position:absolute;top:8px;right:-112px;width:112px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.tabs a{
+  display:block;position:relative;
+  padding:9px 10px 9px 16px;
+  font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;
+  border-radius:0 6px 6px 0;
+  background:var(--tab-1);
+  box-shadow:inset 6px 0 8px -6px rgba(10,20,50,.45);
+  transition:transform .15s,background .15s;
+}
+.tabs a:nth-child(4n+2){background:var(--tab-2)}
+.tabs a:nth-child(4n+3){background:var(--tab-3)}
+.tabs a:nth-child(4n+4){background:var(--tab-4)}
+.tabs a:hover{transform:translateX(4px)}
+.tabs a small{display:block;font:400 9.5px "B612 Mono",monospace;color:var(--ink-3);margin-top:1px}
+.tabs a[aria-current="page"]{
+  background:linear-gradient(90deg,#E9ECF0,#EEE9F5);
+  margin-left:-10px;padding-left:26px;
+  box-shadow:none;
+  font-weight:800;
+}
+.tabs a[aria-current="page"]::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:var(--violet)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .topbar{padding-right:40px}
+  .stage{padding-right:40px}
+  .tabs{position:static;flex-direction:row;width:auto;max-width:100%;min-width:0;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+  .stage > *{min-width:0}
+  .tabs a{border-radius:6px 6px 0 0;box-shadow:inset 0 -6px 8px -6px rgba(10,20,50,.45);white-space:nowrap}
+  .tabs a:hover{transform:translateY(-2px)}
+  .tabs a[aria-current="page"]{margin-left:0;padding-left:26px}
+  .stage{display:flex;flex-direction:column}
+}
+@media (max-width:980px){
+  .booklet{grid-template-columns:minmax(0,1fr);min-height:0}
+  .page.data{border-radius:8px 8px 0 0;box-shadow:inset 0 -18px 22px -18px rgba(27,42,74,.38)}
+  .page.visa{border-radius:0 0 8px 8px;box-shadow:inset 0 18px 22px -18px rgba(27,42,74,.38)}
+  .mrz{margin-bottom:-22px}
+}
+@media (max-width:640px){
+  body{font-size:12.5px}
+  .topbar{height:auto;flex-wrap:wrap;gap:12px 20px;padding:16px 18px 14px}
+  .crumb{order:3;flex-basis:100%;flex-direction:column;gap:0}
+  .tray{margin-left:auto}
+  .tray > span{display:none}
+  .stage{padding:0 12px 18px}
+  .page{padding:20px 18px 18px}
+  .identity{grid-template-columns:1fr}
+  .photo{height:180px}
+  .fields{grid-template-columns:repeat(2,1fr)}
+  .fields .span3{grid-column:span 2}
+  .verdict{grid-template-columns:1fr}
+  .score{border-right:none;border-bottom:1px solid rgba(27,42,74,.32)}
+  .breakdown .barc{display:none}
+  .mrz{margin-left:-18px;margin-right:-18px;padding:9px 18px 16px;margin-bottom:-18px}
+  .mrz .lbl{flex-direction:column;gap:0}
+  .stamps{height:330px}
+  .stamp-silver{left:50%;margin-left:-103px;top:0}
+  .stamp-gold{right:auto;left:50%;margin-left:-142px;top:200px;width:284px;height:146px}
+  .cols{grid-template-columns:1fr}
+  .track{grid-template-columns:repeat(5,1fr)}
+
+  .seg-meta span{white-space:normal}
+  .cert dl{grid-template-columns:auto 1fr}
+  .pg-head{flex-wrap:wrap}
+  .pg-head > div:not(.docno){flex:1;min-width:0}
+  .seal{width:34px;height:34px}
+  .seg-meta{grid-template-columns:11px 1fr;column-gap:4px;font-size:11px}
+  .seg-meta .mk{width:11px;height:11px}
+  .seg-meta span{font-size:10px}
+  .awarded{margin-left:0}
+  .docno{text-align:left;margin-left:48px;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Grade marks: distinct by shape so they hold up in grayscale -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="m-platinum" viewBox="0 0 24 24"><polygon points="12,1 14.6,7.1 21.2,6.4 17.3,11.8 21.2,17.6 14.6,16.9 12,23 9.4,16.9 2.8,17.6 6.7,11.8 2.8,6.4 9.4,7.1" fill="currentColor"/></symbol>
+    <symbol id="m-gold" viewBox="0 0 24 24"><polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="none" stroke="currentColor" stroke-width="2.4"/><polygon points="12,7 16.4,9.5 16.4,14.5 12,17 7.6,14.5 7.6,9.5" fill="currentColor"/></symbol>
+    <symbol id="m-silver" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/></symbol>
+    <symbol id="m-standard" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="m-basic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+    <filter id="ink" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.8" result="speck"/>
+      <feComposite in="SourceGraphic" in2="speck" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="warp"/>
+      <feDisplacementMap in="inked" in2="warp" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="press" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+    </linearGradient>
+    <mask id="pressmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#press)"/></mask>
+    <linearGradient id="press2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
+    </linearGradient>
+    <mask id="pressmask2" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#press2)"/></mask>
+  </defs>
+</svg>
+
+<div class="cover-emboss" aria-hidden="true"><svg id="emboss" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900"></svg></div>
+
+<header class="topbar">
+  <a class="wordmark" href="#" aria-label="Name Standard, overview">
+    <span class="wm-name" id="wmName">NAME</span>
+    <span class="wm-std" id="wmStd">STANDARD</span>
+  </a>
+  <div class="crumb">
+    <h1>Evaluation result</h1>
+    <span>HP EliteBook Ultra G1q, evaluated 4 Dec 2026</span>
+  </div>
+  <div class="tray" aria-label="Comparison tray">
+    <span id="trayLabel">Comparison 1 of 4</span>
+    <div class="tray-slots" aria-hidden="true">
+      <i class="slot on"></i><i class="slot" id="slot2"></i><i class="slot"></i><i class="slot"></i>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+  <main class="booklet" id="main">
+
+    <nav class="tabs" aria-label="Platform sections">
+      <a href="#">Overview<small>p. 1</small></a>
+      <a href="#">Devices<small>p. 2</small></a>
+      <a href="#" aria-current="page">Evaluate<small>p. 3</small></a>
+      <a href="#">Compare<small>p. 4</small></a>
+      <a href="#">Decide<small>p. 5</small></a>
+      <a href="#">Certify<small>p. 6</small></a>
+      <a href="#">Procure<small>p. 7</small></a>
+      <a href="#">Reports<small>p. 8</small></a>
+    </nav>
+
+    <!-- ================= DATA PAGE ================= -->
+    <section class="page data" aria-labelledby="dp-title">
+      <svg class="security" data-pattern="data" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="micro t" aria-hidden="true"></div><div class="micro b" aria-hidden="true"></div>
+      <div class="micro l" aria-hidden="true"></div>
+
+      <header class="pg-head">
+        <svg class="seal" id="seal" viewBox="0 0 80 80" aria-hidden="true"></svg>
+        <div>
+          <h2 id="dp-title">Device passport</h2>
+          <p>Issued under Name Standard Framework v1.0 (sample criteria)</p>
+        </div>
+        <div class="docno"><span class="lbl">Certificate no.</span><span class="mono">NS-2026-0412-7F3A</span></div>
+      </header>
+
+      <div class="identity">
+        <figure class="photo">
+          <svg class="rose" id="photoRose" viewBox="0 0 240 280" aria-hidden="true"></svg>
+          <svg class="laptop" id="laptop" viewBox="0 0 200 165" role="img" aria-label="Line drawing of the HP EliteBook Ultra G1q"></svg>
+          <figcaption>Device of record</figcaption>
+        </figure>
+        <dl class="fields">
+          <div><dt>Type</dt><dd>AI laptop</dd></div>
+          <div><dt>Manufacturer</dt><dd>HP</dd></div>
+          <div><dt>Copilot+ PC</dt><dd>Yes</dd></div>
+          <div class="span3 name"><dt>Model</dt><dd>EliteBook Ultra G1q</dd></div>
+          <div class="span3"><dt>Processor</dt><dd>Qualcomm Snapdragon X Elite X1E-78-100</dd></div>
+          <div><dt>NPU</dt><dd>45 TOPS</dd></div>
+          <div><dt>Memory</dt><dd>32 GB LPDDR5x</dd></div>
+          <div><dt>Storage</dt><dd>1 TB SSD</dd></div>
+          <div><dt>Display</dt><dd>14" 2.2K</dd></div>
+          <div><dt>Weight</dt><dd>1.34 kg</dd></div>
+          <div><dt>Operating system</dt><dd>Windows 11 Pro</dd></div>
+          <div><dt>Indicative price</dt><dd>US$1,999</dd></div>
+          <div><dt>Date of issue</dt><dd>04 Dec 2026</dd></div>
+          <div><dt>Date of expiry</dt><dd>04 Dec 2028</dd></div>
+        </dl>
+      </div>
+
+      <section class="verdict" aria-label="Score and grade">
+        <div class="score">
+          <span class="lbl">Score</span>
+          <div class="score-num">84.2<small>/ 100</small></div>
+          <p>Sits in the <b>Gold range</b> (80–89.9)</p>
+        </div>
+        <div class="ovd" id="ovd">
+          <span class="lbl">Grade awarded</span>
+          <div class="grade"><svg class="mk" aria-hidden="true"><use href="#m-silver"/></svg>Silver</div>
+          <p>Held back from Gold by <b>evidence verification</b></p>
+        </div>
+      </section>
+
+      <table class="breakdown">
+        <caption class="sr-only">How the score of 84.2 is calculated</caption>
+        <thead>
+          <tr><th>Dimension</th><th class="n">Weight</th><th class="n">Score</th><th class="barc"><span class="sr-only">Score bar</span></th><th class="n">Contribution</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hardware performance</td><td class="n">30%</td><td class="n">81.0</td><td class="barc"><div class="bar"><i style="width:81%"></i></div></td><td class="n c">24.30</td></tr>
+          <tr><td>AI capability</td><td class="n">30%</td><td class="n">88.5</td><td class="barc"><div class="bar"><i style="width:88.5%"></i></div></td><td class="n c">26.55</td></tr>
+          <tr><td>Security</td><td class="n">20%</td><td class="n">86.0</td><td class="barc"><div class="bar"><i style="width:86%"></i></div></td><td class="n c">17.20</td></tr>
+          <tr><td>Manageability</td><td class="n">10%</td><td class="n">78.0</td><td class="barc"><div class="bar"><i style="width:78%"></i></div></td><td class="n c">7.80</td></tr>
+          <tr><td>Business usability</td><td class="n">10%</td><td class="n">83.5</td><td class="barc"><div class="bar"><i style="width:83.5%"></i></div></td><td class="n c">8.35</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th>Weighted total</th><td class="n">100%</td><td class="n"></td><td class="barc"></td><td class="n">84.20</td></tr>
+        </tfoot>
+      </table>
+
+      <section class="mrz" aria-label="Machine-readable verification code">
+        <p class="lbl"><span>Machine-readable verification code, ICAO 9303 check digits</span><span class="ok" id="mrzOk"></span></p>
+        <pre id="mrz"></pre>
+      </section>
+    </section>
+
+    <!-- ================= VISA PAGE ================= -->
+    <section class="page visa" id="visa" aria-labelledby="vp-title">
+      <svg class="security" data-pattern="visa" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="micro t" aria-hidden="true"></div><div class="micro b" aria-hidden="true"></div>
+      <div class="micro r" aria-hidden="true"></div>
+
+      <header class="pg-head">
+        <div>
+          <h2 id="vp-title">Visas and endorsements</h2>
+          <p>Certification decisions for this evaluation</p>
+        </div>
+        <span class="pageno">03</span>
+      </header>
+
+      <div class="stamps">
+        <!-- Silver: issued -->
+        <svg class="stamp stamp-silver land" id="silverStamp" viewBox="0 0 220 220" role="img" aria-label="Silver certificate issued 4 December 2026, number NS-2026-0412-7F3A">
+          <defs><path id="ring" d="M110,110 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs>
+          <g filter="url(#ink)" mask="url(#pressmask)" fill="currentColor" stroke="currentColor">
+            <circle cx="110" cy="110" r="104" fill="none" stroke-width="3.4"/>
+            <circle cx="110" cy="110" r="97" fill="none" stroke-width="1.1"/>
+            <circle cx="110" cy="110" r="71" fill="none" stroke-width="1.6"/>
+            <text font-family="Public Sans" font-weight="800" font-size="12.4" letter-spacing="2.6" stroke="none">
+              <textPath href="#ring" startOffset="0">NAME STANDARD ✦ CERTIFIED ✦ FRAMEWORK V1.0 ✦ ENTRY GRANTED ✦</textPath>
+            </text>
+            <use href="#m-silver" x="97" y="52" width="26" height="26" stroke="none"/>
+            <text x="110" y="113" text-anchor="middle" font-family="Public Sans" font-weight="800" font-size="31" letter-spacing="1" stroke="none">SILVER</text>
+            <line x1="62" y1="124" x2="158" y2="124" stroke-width="1.2"/>
+            <text x="110" y="141" text-anchor="middle" font-family="B612 Mono" font-weight="700" font-size="13" stroke="none">04 DEC 2026</text>
+            <text x="110" y="158" text-anchor="middle" font-family="B612 Mono" font-size="9.6" stroke="none">NS-2026-0412-7F3A</text>
+          </g>
+        </svg>
+
+        <!-- Gold: pending -->
+        <svg class="stamp stamp-gold" viewBox="0 0 290 150" role="img" aria-label="Gold entry pending: evidence verification">
+          <g filter="url(#ink)" mask="url(#pressmask2)" fill="currentColor" stroke="currentColor">
+            <rect x="4" y="4" width="282" height="142" rx="3" fill="none" stroke-width="2.6" stroke-dasharray="9 5"/>
+            <rect x="11" y="11" width="268" height="128" rx="2" fill="none" stroke-width="1"/>
+            <use href="#m-gold" x="22" y="24" width="38" height="38" stroke="none"/>
+            <text x="72" y="56" font-family="Public Sans" font-weight="800" font-size="34" letter-spacing="1.5" stroke="none">GOLD</text>
+            <text x="192" y="40" font-family="Public Sans" font-weight="700" font-size="10.5" letter-spacing="1" stroke="none">SCORE 84.2</text>
+            <text x="192" y="55" font-family="Public Sans" font-weight="500" font-size="10" stroke="none">in range</text>
+            <line x1="22" y1="76" x2="268" y2="76" stroke-width="1"/>
+            <text x="22" y="99" font-family="Public Sans" font-weight="800" font-size="19" stroke="none">Entry pending</text>
+            <text x="22" y="120" font-family="Public Sans" font-weight="600" font-size="13" stroke="none">Evidence verification: 2 of 3 verified</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="cols">
+        <section aria-labelledby="req-title">
+          <h3 id="req-title">Gold entry requirements</h3>
+          <ul class="checks">
+            <li><span class="y" aria-label="Met">✓</span><span>Score ≥ 80</span><span class="v">84.2</span></li>
+            <li><span class="y" aria-label="Met">✓</span><span>AI chip ≥ 40 TOPS</span><span class="v">45</span></li>
+            <li><span class="y" aria-label="Met">✓</span><span>Security ≥ 75</span><span class="v">86.0</span></li>
+            <li><span class="y" aria-label="Met">✓</span><span>TPM 2.0 + Secure boot</span><span class="v">Microsoft Pluton</span></li>
+            <li class="fail"><span class="x" aria-label="Not met">✗</span><span>Evidence verified by manufacturer or lab</span><span class="v">2 of 3</span></li>
+          </ul>
+        </section>
+        <section aria-labelledby="ev-title">
+          <h3 id="ev-title">Evidence</h3>
+          <ul class="checks evid">
+            <li><span class="y" aria-label="Verified">✓</span><span>Manufacturer spec sheet<small>Verified by manufacturer</small></span></li>
+            <li><span class="y" aria-label="Verified">✓</span><span>Security attestation (Pluton/TPM)<small>Verified by lab</small></span></li>
+            <li class="pending"><span class="x" aria-label="Pending">◷</span><span>Independent NPU benchmark report<small>Pending</small></span></li>
+          </ul>
+          <p class="reach"><b>To reach Gold,</b> verify the Independent NPU benchmark report. Every other Gold requirement is met.</p>
+        </section>
+      </div>
+
+      <section class="scale" aria-labelledby="sc-title">
+        <h3 id="sc-title">Where the score sits, and the grade it earned</h3>
+        <div class="track">
+          <div class="pointer" aria-hidden="true">Score 84.2</div>
+          <div class="seg basic"><div class="band"></div><div class="seg-meta"><svg class="mk"><use href="#m-basic"/></svg><b>Basic</b><span>below 60</span></div></div>
+          <div class="seg standard"><div class="band"></div><div class="seg-meta"><svg class="mk"><use href="#m-standard"/></svg><b>Standard</b><span>60–69.9</span></div></div>
+          <div class="seg silver"><div class="band"></div><div class="seg-meta"><svg class="mk"><use href="#m-silver"/></svg><b>Silver</b><span>70–79.9</span></div><div class="awarded">Awarded</div></div>
+          <div class="seg gold"><div class="band"></div><div class="seg-meta"><svg class="mk"><use href="#m-gold"/></svg><b>Gold</b><span>80–89.9</span></div></div>
+          <div class="seg platinum"><div class="band"></div><div class="seg-meta"><svg class="mk"><use href="#m-platinum"/></svg><b>Platinum</b><span>90–100</span></div></div>
+        </div>
+      </section>
+
+      <section class="cert" aria-label="Certificate">
+        <dl>
+          <div><dt>Certificate no.</dt><dd class="mono">NS-2026-0412-7F3A</dd></div>
+          <div><dt>Fingerprint</dt><dd class="mono">sha256 7f3a9c…e1c91e</dd></div>
+          <div><dt>Issued</dt><dd>4 Dec 2026</dd></div>
+          <div><dt>Valid for</dt><dd>24 months</dd></div>
+        </dl>
+        <div class="actions">
+          <button class="btn primary" id="issueBtn" type="button">Issue certificate</button>
+          <button class="btn" id="pdfBtn" type="button">Download evaluation PDF</button>
+          <button class="btn" id="cmpBtn" type="button" aria-pressed="false">Add to comparison</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  /* ---- Guilloche: interlaced rose bands ---- */
+  function roseBand(svg, cx, cy, R, A, n, count, color, width, opacity){
+    const g = el('g', {fill:'none', stroke:color, 'stroke-width':width, opacity:opacity});
+    for (let k = 0; k < count; k++){
+      const ph = (k / count) * Math.PI * 2 / n;
+      let d = '';
+      for (let i = 0; i <= 360; i++){
+        const t = i / 360 * Math.PI * 2;
+        const r = R + A * Math.sin(n * (t + ph));
+        d += (i ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(2) + ',' + (cy + r * Math.sin(t)).toFixed(2);
+      }
+      g.appendChild(el('path', {d}));
+    }
+    svg.appendChild(g);
+  }
+
+  /* ---- Security background: crossing fine-line waves ---- */
+  function waves(svg, w, h, opts){
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    opts.forEach(o => {
+      const g = el('g', {fill:'none', stroke:o.color, 'stroke-width':o.width, opacity:o.opacity, 'vector-effect':'non-scaling-stroke'});
+      for (let y0 = -20; y0 < h + 20; y0 += o.gap){
+        let d = '';
+        for (let x = 0; x <= w; x += 6){
+          const y = y0 + o.amp * Math.sin(x * o.freq + y0 * o.skew) + o.amp2 * Math.sin(x * o.freq2 + y0 * 0.05);
+          d += (x ? 'L' : 'M') + x + ',' + y.toFixed(2);
+        }
+        g.appendChild(el('path', {d, 'vector-effect':'non-scaling-stroke'}));
+      }
+      svg.appendChild(g);
+    });
+  }
+
+  document.querySelectorAll('svg.security').forEach(svg => {
+    const visa = svg.dataset.pattern === 'visa';
+    waves(svg, 620, 820, [
+      {color: visa ? '#B3A6DA' : '#8FC1AB', width:.55, opacity:.55, gap:9, amp:5, freq:.022, skew:.09, amp2:2, freq2:.061},
+      {color: visa ? '#8FC1AB' : '#B3A6DA', width:.5, opacity:.42, gap:13, amp:7, freq:.015, skew:-.05, amp2:1.5, freq2:.09}
+    ]);
+    if (visa){
+      roseBand(svg, 470, 590, 120, 9, 18, 14, '#A99BD4', .5, .38);
+      roseBand(svg, 470, 590, 86, 6, 24, 10, '#8FC1AB', .45, .34);
+    } else {
+      roseBand(svg, 520, 380, 130, 10, 16, 14, '#8FC1AB', .5, .45);
+    }
+  });
+
+  roseBand(document.getElementById('photoRose'), 120, 140, 96, 10, 14, 16, '#9CC6B4', .6, .8);
+  roseBand(document.getElementById('photoRose'), 120, 140, 64, 7, 20, 12, '#B6AADB', .55, .8);
+
+  const seal = document.getElementById('seal');
+  roseBand(seal, 40, 40, 30, 4.5, 12, 10, '#1B2A4A', .55, .9);
+  roseBand(seal, 40, 40, 18, 3, 9, 8, '#3F2F8E', .5, .9);
+  seal.appendChild(el('circle', {cx:40, cy:40, r:37, fill:'none', stroke:'#1B2A4A', 'stroke-width':1.4}));
+
+  const emboss = document.getElementById('emboss');
+  roseBand(emboss, 1180, 720, 330, 26, 22, 18, '#25366C', 1, .55);
+  roseBand(emboss, 1180, 720, 250, 18, 30, 14, '#22325F', 1, .5);
+  roseBand(emboss, 90, 60, 260, 22, 18, 14, '#1E2C58', 1, .55);
+
+  /* ---- Microtext borders ---- */
+  const micro = 'NAMESTANDARDDEVICEPASSPORTFRAMEWORKV1.0'.repeat(30);
+  document.querySelectorAll('.micro').forEach(m => m.textContent = micro);
+
+  /* ---- Laptop line drawing ---- */
+  const lap = document.getElementById('laptop');
+  const s = {fill:'none', stroke:'#1B2A4A', 'stroke-width':1.3, 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+  lap.appendChild(el('rect', Object.assign({x:32, y:8, width:136, height:96, rx:6}, s)));
+  lap.appendChild(el('rect', Object.assign({x:39, y:15, width:122, height:82, rx:1.5}, s, {'stroke-width':.9})));
+  lap.appendChild(el('circle', {cx:100, cy:11.6, r:1.3, fill:'#1B2A4A'}));
+  lap.appendChild(el('path', Object.assign({d:'M50 90 L96 22', opacity:.25}, s, {'stroke-width':.8})));
+  lap.appendChild(el('path', Object.assign({d:'M62 92 L104 30', opacity:.18}, s, {'stroke-width':.8})));
+  lap.appendChild(el('path', Object.assign({d:'M28 106 L172 106 L194 148 L6 148 Z'}, s)));
+  lap.appendChild(el('path', Object.assign({d:'M6 148 L7 153 Q8 156 12 156 L188 156 Q192 156 193 153 L194 148'}, s)));
+  lap.appendChild(el('path', Object.assign({d:'M88 155.6 Q100 152 112 155.6'}, s, {'stroke-width':.9})));
+  // keyboard in perspective
+  const top = {l:44, r:156, y:111}, bot = {l:34, r:166, y:131};
+  const kb = el('g', Object.assign({}, s, {'stroke-width':.55, opacity:.8}));
+  for (let i = 0; i <= 5; i++){
+    const f = i / 5, y = top.y + (bot.y - top.y) * f;
+    const xl = top.l + (bot.l - top.l) * f, xr = top.r + (bot.r - top.r) * f;
+    kb.appendChild(el('line', {x1:xl.toFixed(2), y1:y.toFixed(2), x2:xr.toFixed(2), y2:y.toFixed(2)}));
+  }
+  for (let j = 0; j <= 14; j++){
+    const f = j / 14;
+    kb.appendChild(el('line', {x1:(top.l + (top.r - top.l) * f).toFixed(2), y1:top.y, x2:(bot.l + (bot.r - bot.l) * f).toFixed(2), y2:bot.y}));
+  }
+  lap.appendChild(kb);
+  lap.appendChild(el('path', Object.assign({d:'M80 134.5 L120 134.5 L123.5 146 L76.5 146 Z'}, s, {'stroke-width':.9})));
+
+  /* ---- MRZ (ICAO 9303 TD3 layout, real check digits) ---- */
+  const val = c => c === '<' ? 0 : /[0-9]/.test(c) ? +c : c.charCodeAt(0) - 55;
+  const check = str => String([...str].reduce((sum, c, i) => sum + val(c) * [7,3,1][i % 3], 0) % 10);
+  const pad = (str, n) => (str + '<'.repeat(n)).slice(0, n);
+  const line1 = pad('P<NSF' + 'HP<<ELITEBOOK<ULTRA<G1Q', 44);
+  const docNo = pad('04127F3A', 9);   // certificate serial
+  const issued = '261204';             // evaluated / issued 2026-12-04
+  const expiry = '281204';             // valid 24 months
+  const pers = pad('SILVER0842', 14);   // grade + score 84.2
+  const parts = [docNo + check(docNo), 'NSF', issued + check(issued), '<', expiry + check(expiry), pers + check(pers)];
+  const composite = check(parts[0] + parts[2] + parts[4] + parts[5]);
+  const line2 = parts.join('') + composite;
+  document.getElementById('mrz').textContent = line1 + '\n' + line2;
+  document.getElementById('mrz').setAttribute('aria-label', 'Line 1: ' + line1 + '. Line 2: ' + line2);
+  // self-verify: recompute every check digit from line 2
+  const ok = check(line2.slice(0,9)) === line2[9] && check(line2.slice(13,19)) === line2[19] &&
+             check(line2.slice(21,27)) === line2[27] && check(line2.slice(28,42)) === line2[42] &&
+             check(line2.slice(0,10) + line2.slice(13,20) + line2.slice(21,43)) === line2[43] && line2.length === 44 && line1.length === 44;
+  document.getElementById('mrzOk').textContent = ok ? '✓ All 5 check digits valid' : 'Check digits invalid';
+
+  /* ---- Holographic grade foil follows the pointer ---- */
+  const ovd = document.getElementById('ovd');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce){
+    window.addEventListener('pointermove', e => {
+      ovd.style.setProperty('--hx', (e.clientX / innerWidth).toFixed(3));
+      ovd.style.setProperty('--hy', (e.clientY / innerHeight).toFixed(3));
+    }, {passive:true});
+  }
+
+  /* ---- Stamp lands (signature moment) ---- */
+  const stamp = document.getElementById('silverStamp');
+  const visa = document.getElementById('visa');
+  if (!reduce) visa.classList.add('jolt');
+  const status = document.getElementById('status');
+  document.getElementById('issueBtn').addEventListener('click', () => {
+    if (!reduce){
+      stamp.classList.remove('land'); visa.classList.remove('jolt');
+      void stamp.getBoundingClientRect();
+      stamp.style.animationDelay = '0s'; visa.style.animationDelay = '.36s';
+      stamp.classList.add('land'); visa.classList.add('jolt');
+    }
+    status.textContent = 'Silver certificate NS-2026-0412-7F3A issued 4 Dec 2026.';
+  });
+  document.getElementById('pdfBtn').addEventListener('click', () => {
+    status.textContent = 'Evaluation PDF is generated in the full build; this is a design mockup.';
+  });
+  const cmp = document.getElementById('cmpBtn');
+  cmp.addEventListener('click', () => {
+    const on = cmp.getAttribute('aria-pressed') !== 'true';
+    cmp.setAttribute('aria-pressed', on);
+    cmp.textContent = on ? 'Added to comparison' : 'Add to comparison';
+    document.getElementById('slot2').classList.toggle('on', on);
+    document.getElementById('trayLabel').textContent = 'Comparison ' + (on ? 2 : 1) + ' of 4';
+    status.textContent = on ? 'Added to comparison. 2 of 4 slots used.' : 'Removed from comparison. 1 of 4 slots used.';
+  });
+
+  /* ---- Wordmark: NAME set to the exact width of STANDARD, as in the logo ---- */
+  const fit = () => {
+    const n = document.getElementById('wmName'), st = document.getElementById('wmStd');
+    n.style.fontSize = '26px';
+    const ratio = st.getBoundingClientRect().width / n.getBoundingClientRect().width;
+    n.style.fontSize = (26 * ratio).toFixed(2) + 'px';
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+})();
+</script>
+</body>
+</html>
