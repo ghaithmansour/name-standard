@@ -173,9 +173,10 @@ erDiagram
 ## Integrity rules
 
 - Deleting a device cascades to its specs, evidence, evaluations, dimension scores, certificates and activity. Vendors and frameworks are referenced without cascade.
-- Each device has at most one `completed` evaluation. `runEvaluation` supersedes the previous one in the same transaction.
+- Each device has at most one `completed` evaluation and at most one `active` certificate, and only one framework is `active`. Partial unique indexes enforce this (`evaluations_one_completed_per_device`, `certificates_one_active_per_device`, `frameworks_one_active`). `runEvaluation` and `issueCertificate` lock the device row (`SELECT … FOR UPDATE`), so concurrent requests queue rather than collide.
 - When a re-evaluation changes the awarded grade, any `active` certificate for the device becomes `superseded`, with a `certificate_events` record.
 - Issuing a certificate supersedes the device's previous active certificate in the same transaction.
+- The certificate columns `code`, `grade`, `score`, `issued_at` and `expires_at` are indexed copies of the sealed payload. Verification reports `tampered` if any copy disagrees with the payload, and the displayed values always come from the payload.
 - Monetary values are whole US dollars (`integer`). Scores are `numeric(5,1)`; contributions are `numeric(6,2)`.
 
 ## Migrations

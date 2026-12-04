@@ -4,6 +4,6 @@ import { getCertificateHistory, verifyCertificateByCode } from "@/server/service
 
 export const GET = route<{ code: string }>(async (_req, { code }) => {
   const db = await getDb();
-  const result = await verifyCertificateByCode(db, decodeURIComponent(code));
+  const result = await verifyCertificateByCode(db, code);
   return { ...result, history: result.certificate ? await getCertificateHistory(db, result.certificate.code) : [] };
 });

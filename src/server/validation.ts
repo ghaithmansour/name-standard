@@ -50,7 +50,7 @@ export const procurementBody = z.object({
   organization: z.string().trim().min(1).max(200),
   orgType: orgTypeSchema,
   quantity: z.number().int().min(1, "Quantity must be at least 1.").max(100_000),
-  budgetUsd: z.number().int().min(1).max(10_000_000_000),
+  budgetUsd: z.number().int().min(1).max(2_147_483_647, "Budget must be at most US$2,147,483,647."),
   horizonYears: z.number().int().min(1).max(6),
   minGrade: gradeSchema.optional(),
   requirements: requirementsSchema,

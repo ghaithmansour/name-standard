@@ -97,6 +97,18 @@ describe("validation", () => {
     expect((await api.compare.POST!(req, ctx())).status).toBe(400);
   });
 
+  test("a verify code containing a percent sign is not_found, not a server error", async () => {
+    const res = await api.verify.GET!(get("/x"), ctx({ code: "NS-%E0-BAD" }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.state).toBe("not_found");
+  });
+
+  test("a procurement budget beyond the storable range is a 400, not a server error", async () => {
+    const body = { title: "T", organization: "O", orgType: "government", quantity: 10, budgetUsd: 3_000_000_000, horizonYears: 3, requirements: {}, extendedWarranty: false };
+    const res = await api.procurement.POST!(json("/api/v1/procurement/analyze", "POST", body), ctx());
+    expect(res.status).toBe(400);
+  });
+
   test("verifying a code that does not exist, in any case or spacing, is not_found", async () => {
     const res = await api.verify.GET!(get("/x"), ctx({ code: "  ns-0000-0000-zzzz " }));
     expect(res.status).toBe(200);

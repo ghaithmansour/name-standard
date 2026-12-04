@@ -19,43 +19,48 @@ export const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Issue a certificate for the device's current evaluation. Supersedes any active certificate. */
 export async function issueCertificate(db: Db, slug: string, today: string = todayIso()): Promise<CertificateView> {
-  const [row] = await db
-    .select({ device: devices, evaluation: evaluations })
-    .from(devices)
-    .innerJoin(evaluations, and(eq(evaluations.deviceId, devices.id), eq(evaluations.status, "completed")))
-    .where(eq(devices.slug, slug))
-    .limit(1);
-  if (!row) throw new NotFoundError(`Device ${slug} was not found or has not been evaluated.`);
-  const result = row.evaluation.result;
-  if (!result.certifiable) {
-    throw new NotCertifiableError(`${row.device.name} is graded ${GRADE_LABEL[result.awardedGrade]}. A certificate needs at least Standard.`);
-  }
-
+  const [found] = await db.select({ id: devices.id }).from(devices).where(eq(devices.slug, slug)).limit(1);
+  if (!found) throw new NotFoundError(`Device ${slug} was not found.`);
   const framework = await getActiveFramework(db);
-  const issued = new Date(`${today}T00:00:00Z`);
-  let code = "";
-  for (let attempt = 0; ; attempt++) {
-    code = certificateCode(issued, `${row.evaluation.id}:${attempt}`);
-    const [clash] = await db.select({ id: certificates.id }).from(certificates).where(eq(certificates.code, code)).limit(1);
-    if (!clash) break;
-  }
-
-  const payload: CertificatePayload = {
-    code,
-    deviceSlug: row.device.slug,
-    deviceName: row.device.name,
-    frameworkCode: result.frameworkCode,
-    frameworkVersion: result.frameworkVersion,
-    frameworkChecksum: result.frameworkChecksum,
-    inputHash: result.inputHash,
-    score: result.total,
-    grade: result.awardedGrade,
-    issuedAt: today,
-    expiresAt: addMonths(today, framework.definition.certificateValidityMonths),
-    specimen: true,
-  };
 
   return db.transaction(async (tx) => {
+    // Serialise issuing (and evaluating) for one device, then read its current evaluation.
+    await tx.select({ id: devices.id }).from(devices).where(eq(devices.id, found.id)).for("update");
+    const [row] = await tx
+      .select({ device: devices, evaluation: evaluations })
+      .from(devices)
+      .innerJoin(evaluations, and(eq(evaluations.deviceId, devices.id), eq(evaluations.status, "completed")))
+      .where(eq(devices.id, found.id))
+      .limit(1);
+    if (!row) throw new NotFoundError(`Device ${slug} has not been evaluated.`);
+    const result = row.evaluation.result;
+    if (!result.certifiable) {
+      throw new NotCertifiableError(`${row.device.name} is graded ${GRADE_LABEL[result.awardedGrade]}. A certificate needs at least Standard.`);
+    }
+
+    const issued = new Date(`${today}T00:00:00Z`);
+    let code = "";
+    for (let attempt = 0; ; attempt++) {
+      code = certificateCode(issued, `${row.evaluation.id}:${attempt}`);
+      const [clash] = await tx.select({ id: certificates.id }).from(certificates).where(eq(certificates.code, code)).limit(1);
+      if (!clash) break;
+    }
+
+    const payload: CertificatePayload = {
+      code,
+      deviceSlug: row.device.slug,
+      deviceName: row.device.name,
+      frameworkCode: result.frameworkCode,
+      frameworkVersion: result.frameworkVersion,
+      frameworkChecksum: result.frameworkChecksum,
+      inputHash: result.inputHash,
+      score: result.total,
+      grade: result.awardedGrade,
+      issuedAt: today,
+      expiresAt: addMonths(today, framework.definition.certificateValidityMonths),
+      specimen: true,
+    };
+
     const previous = await tx
       .select({ id: certificates.id })
       .from(certificates)
@@ -104,7 +109,11 @@ export async function verifyCertificateByCode(
     .limit(1);
   if (!row) return { state: "not_found", certificate: null, device: null };
 
-  const { state } = verifyCertificate({ payload: row.cert.payload, fingerprint: row.cert.fingerprint, status: row.cert.status }, today);
+  const c = row.cert;
+  const { state } = verifyCertificate(
+    { payload: c.payload, fingerprint: c.fingerprint, status: c.status, columns: { code: c.code, grade: c.grade, score: c.score, issuedAt: c.issuedAt, expiresAt: c.expiresAt } },
+    today,
+  );
   await db.insert(certificateEvents).values({ certificateId: row.cert.id, kind: "verified_lookup", detail: state });
   return { state, certificate: toCertificateView(row.cert), device: { slug: row.slug, name: row.name } };
 }

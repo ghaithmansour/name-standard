@@ -40,7 +40,7 @@ Development followed test-first practice: each behaviour's test was written and 
 | `unit/docs` | `docs/METHODOLOGY.md` framework tables equal the generated output |
 | `integration/db` | Migrations create every table; slugs are unique; migrating twice is a no-op |
 | `integration/seed` | 10–20 devices, each with sources, three evidence items and one completed evaluation; ≥ 4 distinct grades; at least one device held below its band; one active framework with a matching checksum; demo reset restores state |
-| `integration/services` | Filters; device detail (EliteBook X G1a: 84.2, Gold band, Silver awarded); evidence verification re-grades Silver → Gold; certificate valid, case-insensitive, expired, superseded after evidence rejection, tampered after a payload edit, superseded on re-issue, revoked; Basic not certifiable; dashboard totals |
+| `integration/services` | One completed evaluation, one active certificate and one active framework enforced by the database; a certificate column edited outside the platform is reported as tampered; filters; device detail (EliteBook X G1a: 84.2, Gold band, Silver awarded); evidence verification re-grades Silver → Gold; certificate valid, case-insensitive, expired, superseded after evidence rejection, tampered after a payload edit, superseded on re-issue, revoked; Basic not certifiable; dashboard totals |
 | `integration/analysis` | Candidates and OS family; 4-device comparison; unknown device; government Gold-minimum profile; procurement persisted |
 | `integration/api` | Every endpoint's success path; 400 for invalid category, comparisons, quantity 0, malformed JSON; 404 for unknown resources; 401 without passcode; 409 for Basic; re-grading through PATCH; demo reset |
 | `integration/reports` | All four PDFs render (valid header, > 2 KB) and are logged; unknown subjects 404; route returns `application/pdf` as an attachment |
@@ -51,7 +51,7 @@ Run on 4 Dec 2026 (Node 26, Windows 11):
 
 ```
 Test Files  17 passed (17)
-     Tests  126 passed (126)
+     Tests  132 passed (132)
   Duration  25.9 s
 ```
 

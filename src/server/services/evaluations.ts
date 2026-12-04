@@ -19,20 +19,22 @@ export async function runEvaluation(
   db: Db,
   slug: string,
 ): Promise<{ evaluation: EvaluationResult & { id: string }; previousGrade: GradeKey | null; gradeChanged: boolean }> {
-  const [device] = await db
-    .select({ id: devices.id, name: devices.name, category: devices.category, spec: deviceSpecs })
-    .from(devices)
-    .innerJoin(deviceSpecs, eq(deviceSpecs.deviceId, devices.id))
-    .where(eq(devices.slug, slug))
-    .limit(1);
-  if (!device) throw new NotFoundError(`Device ${slug} was not found.`);
-
+  const [found] = await db.select({ id: devices.id }).from(devices).where(eq(devices.slug, slug)).limit(1);
+  if (!found) throw new NotFoundError(`Device ${slug} was not found.`);
   const framework = await getActiveFramework(db);
-  const evidenceRows = await db.select().from(evidence).where(eq(evidence.deviceId, device.id));
-  const input = { spec: toSpecSnapshot(device.spec, device.category), evidence: toEvidenceLevels(evidenceRows) };
-  const result = evaluateDevice(input, framework.definition);
 
   return db.transaction(async (tx) => {
+    // Serialise evaluations of one device: concurrent requests wait here, then read fresh data.
+    await tx.select({ id: devices.id }).from(devices).where(eq(devices.id, found.id)).for("update");
+    const [device] = await tx
+      .select({ id: devices.id, name: devices.name, category: devices.category, spec: deviceSpecs })
+      .from(devices)
+      .innerJoin(deviceSpecs, eq(deviceSpecs.deviceId, devices.id))
+      .where(eq(devices.id, found.id));
+    const evidenceRows = await tx.select().from(evidence).where(eq(evidence.deviceId, device.id));
+    const input = { spec: toSpecSnapshot(device.spec, device.category), evidence: toEvidenceLevels(evidenceRows) };
+    const result = evaluateDevice(input, framework.definition);
+
     const [previous] = await tx
       .select({ id: evaluations.id, awardedGrade: evaluations.awardedGrade })
       .from(evaluations)

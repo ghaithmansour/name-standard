@@ -63,6 +63,11 @@ describe("verifyCertificate", () => {
     s.payload = { ...s.payload, score: 99 };
     expect(verifyCertificate(s, "2027-01-01").state).toBe("tampered");
   });
+  test("tampered when a stored column disagrees with the sealed payload", () => {
+    const s = stored();
+    expect(verifyCertificate({ ...s, columns: { code: s.payload.code, grade: "platinum", score: 99.9, issuedAt: s.payload.issuedAt, expiresAt: s.payload.expiresAt } }, "2027-01-01").state).toBe("tampered");
+    expect(verifyCertificate({ ...s, columns: { code: s.payload.code, grade: s.payload.grade, score: s.payload.score, issuedAt: s.payload.issuedAt, expiresAt: s.payload.expiresAt } }, "2027-01-01").state).toBe("valid");
+  });
   test("revoked", () => expect(verifyCertificate(stored({ status: "revoked" }), "2027-01-01").state).toBe("revoked"));
   test("superseded", () => expect(verifyCertificate(stored({ status: "superseded" }), "2027-01-01").state).toBe("superseded"));
   test("expired after the expiry date", () => {

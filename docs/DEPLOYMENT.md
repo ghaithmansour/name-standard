@@ -7,7 +7,7 @@
 | Local development | Embedded PGlite in `./.data/pglite` | `npm install && npm run dev`; it migrates and seeds itself on first request |
 | Tests | In-memory PGlite per suite | `npm test` |
 | Production | Supabase Postgres | Vercel + `DATABASE_URL` |
-| Preview without a database | In-memory PGlite on Vercel | Leave `DATABASE_URL` unset; data resets on every cold start (demo only) |
+| Preview without a database | In-memory PGlite on Vercel | Leave `DATABASE_URL` unset; data resets on every cold start, and each server instance has its own copy, so a certificate issued on one instance may not verify on another (look only) |
 
 ## Environment variables
 

@@ -133,7 +133,7 @@ The code is matched case-insensitively and trimmed. Returns `{ state, certificat
 | `expired` | Past its expiry date |
 | `revoked` | Withdrawn |
 | `superseded` | Replaced by a newer certificate or a grade change |
-| `tampered` | Stored payload no longer matches its fingerprint |
+| `tampered` | Stored payload no longer matches its fingerprint, or a stored column disagrees with the payload |
 | `not_found` | No certificate with this code |
 
 An unknown code returns `200 { "data": { "state": "not_found", "certificate": null, "device": null, "history": [] } }`.
@@ -178,7 +178,7 @@ Body `{ "slugs": [2–4 distinct slugs], "baselineSlug"?: slug }`. Returns `{ de
 | `title`, `organization` | yes | 1–200 characters |
 | `orgType` | yes | government, enterprise, education or healthcare |
 | `quantity` | yes | Integer, 1–100,000 |
-| `budgetUsd` | yes | Integer, at least 1 |
+| `budgetUsd` | yes | Integer, 1 to 2,147,483,647 |
 | `horizonYears` | yes | Integer, 1–6 |
 | `minGrade` | no | platinum … basic |
 | `requirements` | no | Same shape as for `/recommendations` |
