@@ -2,7 +2,7 @@
 
 Name Standard evaluates AI PCs and AI devices against a published, versioned standard. It grades and certifies them, compares them, recommends devices to government and enterprise buyers, and produces procurement-grade PDF reports.
 
-This repository holds the MVP. The evaluation, grading, certification, comparison, recommendation, procurement and reporting engines are implemented and tested. The screens are being built in the chosen visual direction ("Hallmark", see `design/concepts/01-hallmark.html`).
+This repository holds the MVP: the evaluation, grading, certification, comparison, recommendation, procurement and reporting engines, their REST API, and all eight platform screens plus public certificate verification. The screens use the chosen visual direction, "Hallmark" (see `design/concepts/01-hallmark.html`).
 
 > **Sample criteria.** The evaluation framework (NSF v1.0), the decision rules and the cost assumptions are placeholders that demonstrate the mechanism. Certificates are marked as specimens. Real criteria are introduced by publishing a new framework version; no engine or UI code changes. Device specifications come from public manufacturer sources, and prices are indicative.
 
@@ -28,6 +28,7 @@ Requires Node.js 22 or later. No database setup is needed: an embedded Postgres 
 npm install
 npm run dev            # http://localhost:3000, API at /api/v1
 npm test               # unit + integration tests (in-memory Postgres)
+npm run test:e2e       # browser end-to-end tests (uses your installed Chrome)
 npm run build          # production build
 ```
 

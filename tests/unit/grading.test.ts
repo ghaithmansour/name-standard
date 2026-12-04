@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { NSF_1_0 } from "@/engine/frameworks/nsf-1.0";
-import { determineGrade, evidenceLevelRank } from "@/engine/grading";
+import { checkGate, determineGrade, evidenceLevelRank } from "@/engine/grading";
 import type { DimensionKey, EvidenceLevels, SpecSnapshot } from "@/engine/types";
 import { allVerified, baseSpec } from "../fixtures/specs";
 
@@ -60,6 +60,13 @@ describe("determineGrade", () => {
     expect(g.checks.map((c) => c.grade)).toEqual(["platinum", "gold", "silver", "standard", "basic"]);
     expect(g.checks.find((c) => c.grade === "platinum")!.inRange).toBe(false);
     expect(g.checks.find((c) => c.grade === "silver")!.eligible).toBe(true);
+  });
+});
+
+describe("checkGate wording", () => {
+  test("a one-year warranty reads in the singular", () => {
+    const r = checkGate({ kind: "spec_min", field: "warrantyStdYears", min: 3, unit: "years", label: "Standard warranty ≥ 3 years" }, ctx({ spec: baseSpec({ warrantyStdYears: 1 }) }));
+    expect(r).toMatchObject({ passed: false, actual: "1 year", required: "≥ 3 years" });
   });
 });
 
