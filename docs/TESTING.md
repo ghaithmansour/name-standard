@@ -7,6 +7,8 @@ npm test                 # all unit and integration tests
 npm run test:coverage    # same, with a coverage report
 npm run typecheck        # route type generation + TypeScript
 npm run build            # production build (also validates route handler types)
+npm run test:e2e         # browser end-to-end tests (Playwright, installed Chrome, in-memory database)
+E2E_DEMO_PASSCODE=demo npx playwright test tests/e2e/passcode.spec.ts   # passcode behaviour
 ```
 
 Integration tests use a fresh in-memory Postgres (PGlite) per suite. It is migrated with the real SQL migrations and seeded with the real device data, so no external services are needed. On Windows, `npm test` goes through `scripts/run-vitest.mjs`, which starts Vitest from the canonical-case path. Without it, a lower-case drive letter makes Vitest load itself twice.
@@ -69,11 +71,30 @@ The lower database figure comes from the Supabase (postgres-js) connection branc
 
 ## Other checks performed
 
-- `npm run build`: clean production build with no warnings. Every `/api/v1` route is server-rendered on demand; no database access happens at build time.
+- `npm run build`: clean production build with no warnings. Pages use partial prerendering: a static shell is served instantly and data streams in. Every `/api/v1` route is server-rendered on demand, and no database access happens at build time.
 - Production server smoke test (`next start` with the embedded database): `/api/v1/health`, `/api/v1/devices?grade=platinum` and a 400 validation error, all as expected.
 - Visual review of the four generated PDFs: layout, embedded fonts, grade marks, QR code and specimen notice.
 
+## End-to-end tests (Playwright)
+
+The tests drive the installed Chrome against `next dev` on an in-memory database. Each spec restores the seed data first.
+
+| Spec | What it proves |
+|---|---|
+| `shell`, `overview` | Wordmark, eight module drawers, comparison tray; catalogue readings, assay tray, held-back device, framework plaque |
+| `devices` | Grade and text filters; adding devices fills the comparison tray |
+| `device-evaluation` | 84.2 in the Gold range awarded Silver; verifying the benchmark gives Gold; issuing a certificate; a Basic device cannot be certified; criteria trace; not-found |
+| `evaluate` | Framework weights and gates rendered from data; running an evaluation |
+| `compare` | Four columns with best values; empty state; baseline; comparison PDF |
+| `decide` | Government profile with form-factor and grade requirements; exclusions with reasons; compare top 3; hand-off to procurement |
+| `certify` | Public verification (valid, case-insensitive, not found); revocation from the registry; evidence queue action |
+| `procure` | Budget fit and best value; procurement PDF; inline validation |
+| `reports` | All four PDF generators; report log |
+| `demo-flow` | The whole investor demo in one pass: overview → held back → verified → Gold → certificate → public verification → comparison → recommendation → procurement → PDF |
+| `passcode` | With `DEMO_PASSCODE` set: writes prompt for it, a wrong passcode is rejected, the right one succeeds; reading needs none |
+
+Latest run (4 Dec 2026): **29 passed** (default run, 1.2 min) and **2 passed** (passcode run).
+
 ## Not yet covered
 
-- End-to-end browser tests (Playwright) for the UI flows. They arrive with the screens in Plan 2: evaluate → verify evidence → re-grade → issue → verify; compare four devices; procurement → PDF.
 - Load testing. Not in MVP scope, as the catalogue is small and every query is indexed.
