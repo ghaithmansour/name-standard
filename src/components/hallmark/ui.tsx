@@ -52,5 +52,5 @@ export function EmptyState({ title, body, action, className = "" }: { title: str
 
 /** Small label for values that come from sample rules. */
 export function SampleNote({ children = "Sample criteria" }: { children?: ReactNode }) {
-  return <span className="rounded-[3px] px-1.5 py-0.5 text-[12px] whitespace-nowrap text-ink-3 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">{children}</span>;
+  return <span className="rounded-[3px] px-1.5 py-0.5 text-[12px] whitespace-nowrap text-ink-3 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.3)]">{children}</span>;
 }

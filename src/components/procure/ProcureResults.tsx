@@ -33,7 +33,7 @@ function Gauge({ line, budget, scale }: { line: ProcurementLine; budget: number;
   const total = capex(line);
   const over = total > budget;
   return (
-    <div className="relative h-[16px] rounded-[4px] bg-black/35 shadow-[inset_0_1px_3px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.06)]" aria-hidden="true">
+    <div className="relative h-[16px] rounded-[4px] bg-velvet/10 shadow-[inset_0_1px_3px_rgba(18,58,51,0.26),0_1px_0_rgba(255,255,255,0.06)]" aria-hidden="true">
       <div className="absolute inset-[3px]">
         <span className="absolute inset-y-0 left-0 rounded-l-[2px]" style={{ width: pct(line.acquisitionUsd), background: PURCHASE_FILL }} />
         {line.warrantyUsd > 0 && <span className="absolute inset-y-0" style={{ left: pct(line.acquisitionUsd), width: pct(line.warrantyUsd), background: WARRANTY_FILL }} />}
@@ -47,7 +47,7 @@ function Gauge({ line, budget, scale }: { line: ProcurementLine; budget: number;
 function Swatch({ fill, label }: { fill: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="inline-block h-[10px] w-[18px] rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.35)]" style={{ background: fill }} />
+      <span className="inline-block h-[10px] w-[18px] rounded-[2px] shadow-[0_0_0_1px_rgba(18,58,51,0.12)]" style={{ background: fill }} />
       {label}
     </span>
   );
@@ -90,7 +90,7 @@ export function ProcureResults({
         </div>
 
         {best ? (
-          <div className="grid gap-x-6 gap-y-4 rounded-[8px] px-4 py-4 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] min-[640px]:grid-cols-[auto_minmax(0,1fr)] min-[640px]:px-5">
+          <div className="grid gap-x-6 gap-y-4 rounded-[8px] px-4 py-4 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] min-[640px]:grid-cols-[auto_minmax(0,1fr)] min-[640px]:px-5">
             <div className="flex items-center gap-4 min-[640px]:flex-col min-[640px]:items-center min-[640px]:justify-center">
               <GradeMark grade={best.grade} size="lg" />
               <span className="text-[12.5px] text-ink-3 min-[640px]:text-center">
@@ -121,7 +121,7 @@ export function ProcureResults({
             </div>
           </div>
         ) : (
-          <div className="rounded-[8px] px-4 py-4 shadow-[inset_0_0_0_1px_rgba(214,144,98,0.55)]">
+          <div className="rounded-[8px] px-4 py-4 shadow-[inset_0_0_0_1px_rgba(168,95,51,0.55)]">
             <p className="m-0 font-engrave text-[20px] text-copper">No certifiable device fits the budget</p>
             <p className="mt-1 mb-0 text-[14px] text-ink-2">
               {result.lines.length === 0
@@ -160,7 +160,7 @@ export function ProcureResults({
                       <span className="mr-2 font-engrave text-[16px] text-ink-3">{i + 1}</span>
                       {l.name}
                       {l.slug === result.bestValueSlug && (
-                        <span className="ml-2 rounded-[3px] px-1.5 py-px text-[12px] whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_rgba(236,232,222,0.6)]">Best value</span>
+                        <span className="ml-2 rounded-[3px] px-1.5 py-px text-[12px] whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_rgba(18,58,51,0.6)]">Best value</span>
                       )}
                     </span>
                     <span className="tabular-nums">

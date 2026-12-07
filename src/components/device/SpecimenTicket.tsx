@@ -28,7 +28,7 @@ export function SpecimenTicket({ device }: { device: DeviceDetail }) {
   return (
     <div className="ticket relative mt-0 mr-0 mb-5 ml-2.5 -rotate-[0.8deg] pt-4 pr-[18px] pb-3 pl-[26px]">
       {/* eyelet and string */}
-      <span aria-hidden="true" className="absolute top-5 -left-[9px] size-[15px] rounded-full bg-velvet shadow-[inset_0_1px_2px_rgba(0,0,0,0.7),0_0_0_3px_#c9ccc8,0_0_0_4px_#9ea29e]" />
+      <span aria-hidden="true" className="absolute top-5 -left-[9px] size-[15px] rounded-full bg-paper shadow-[inset_0_1px_2px_rgba(18,58,51,0.3),0_0_0_3px_#c9ccc8,0_0_0_4px_#9ea29e]" />
       <span aria-hidden="true" className="absolute top-6 -left-[46px] h-[2px] w-10 origin-right -rotate-[14deg] bg-[#d8cfb8] opacity-80" />
       <p className="m-0 mb-1 flex justify-between gap-3 font-engrave text-[12.5px] text-[#5a625d]">
         <span>Assay ticket · {CATEGORY_LABEL[device.category]}</span>

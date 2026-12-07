@@ -17,8 +17,8 @@ test("a protected write asks for the passcode, rejects a wrong one and succeeds 
 
   const wrong = dialog.getByText("That passcode was not accepted");
   await expect(wrong).toBeVisible();
-  // Copper lifted for AA contrast on the dialog surface.
-  await expect(wrong).toHaveCSS("color", "rgb(232, 165, 122)");
+  // Print copper: 4.8:1 on the white dialog, above the AA minimum.
+  await expect(wrong).toHaveCSS("color", "rgb(168, 95, 51)");
   await dialog.getByLabel("Passcode").fill(PASSCODE!);
   await dialog.getByRole("button", { name: "Continue" }).click();
 

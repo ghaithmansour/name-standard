@@ -42,7 +42,7 @@ export function ScoreScale({ score, grades, awarded }: { score: number; grades: 
         })}
       </div>
       <div className="relative pb-6">
-        <div className="grid h-[14px] gap-[2px] rounded-[7px] bg-black/35 p-[2px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.07)]" style={cols}>
+        <div className="grid h-[14px] gap-[2px] rounded-[7px] bg-velvet/10 p-[2px] shadow-[inset_0_2px_4px_rgba(18,58,51,0.24),0_1px_0_rgba(255,255,255,0.07)]" style={cols}>
           {asc.map((g) => (
             <span key={g.key} className={`metal-${g.key} rounded-[4px]`} />
           ))}

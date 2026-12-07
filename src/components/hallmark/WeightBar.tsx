@@ -21,7 +21,7 @@ export function WeightBar({ weights, label = "Dimension weights", linkToDimensio
   return (
     <figure className="m-0">
       <div
-        className="grid h-[30px] gap-[2px] rounded-[6px] bg-black/35 p-[3px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.07)]"
+        className="grid h-[30px] gap-[2px] rounded-[6px] bg-velvet/10 p-[3px] shadow-[inset_0_2px_4px_rgba(18,58,51,0.24),0_1px_0_rgba(255,255,255,0.07)]"
         style={{ gridTemplateColumns: DIMENSION_ORDER.map((k) => `${Math.max(weights[k], 0.0001)}fr`).join(" ") }}
         aria-hidden="true"
       >
@@ -38,7 +38,7 @@ export function WeightBar({ weights, label = "Dimension weights", linkToDimensio
       <ol aria-label={label} className="m-0 mt-2.5 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[12.5px]">
         {DIMENSION_ORDER.map((k, i) => (
           <li key={k} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block size-[10px] rounded-[2px] shadow-[0_1px_1px_rgba(0,0,0,0.5)]" style={{ background: `var(--brush), ${TONES[i].bg}` }} />
+            <span aria-hidden="true" className="inline-block size-[10px] rounded-[2px] shadow-[0_1px_1px_rgba(18,58,51,0.18)]" style={{ background: `var(--brush), ${TONES[i].bg}` }} />
             {linkToDimensions ? (
               <a href={`#dim-${k}`} className="text-ink-2 no-underline hover:text-ink hover:underline">
                 {DIMENSION_LABEL[k]}

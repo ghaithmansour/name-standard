@@ -6,10 +6,10 @@ import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
 import { C, METAL, s } from "./theme";
 
-/** The official logo: the supplied artwork, cropped, in print ink on a transparent ground (509 × 214 px). */
+/** The official logo: the supplied artwork as is, cropped to the lettering (509 × 214 px). */
 let logo: Buffer | undefined;
 // Passed as bytes: a Windows path ("D:\…") would be read as a URL and the image silently dropped.
-const logoBytes = () => (logo ??= readFileSync(path.join(process.cwd(), "assets", "brand", "name-standard-dark.png")));
+const logoBytes = () => (logo ??= readFileSync(path.join(process.cwd(), "assets", "brand", "name-standard-logo.png")));
 
 export function Wordmark({ size = 1 }: { size?: number }) {
   const height = 28 * size;

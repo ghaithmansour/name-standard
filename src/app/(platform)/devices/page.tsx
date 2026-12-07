@@ -79,7 +79,7 @@ async function DevicesContent({ searchParams }: PageProps<"/devices">) {
           // Each grade opens with a plaque in the same tray grid, so short groups don't leave empty rows.
           groups.map((g) => (
             <section key={g.key} aria-labelledby={`tray-${g.key}`} className="contents">
-              <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 overflow-hidden rounded-[8px] py-3.5 pr-[18px] pl-[26px] shadow-[inset_0_0_0_1px_rgba(206,216,211,0.17)] min-[760px]:flex min-[760px]:min-h-[150px] min-[760px]:flex-col min-[760px]:items-stretch min-[760px]:justify-end min-[760px]:py-[18px]">
+              <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 overflow-hidden rounded-[8px] py-3.5 pr-[18px] pl-[26px] shadow-[inset_0_0_0_1px_rgba(18,58,51,0.17)] min-[760px]:flex min-[760px]:min-h-[150px] min-[760px]:flex-col min-[760px]:items-stretch min-[760px]:justify-end min-[760px]:py-[18px]">
                 {g.key !== "none" && <span aria-hidden="true" className={`metal-${g.key} absolute inset-y-0 left-0 w-[6px]`} />}
                 {g.key !== "none" && (
                   <span aria-hidden="true" className="row-span-2 flex min-[760px]:mb-auto">

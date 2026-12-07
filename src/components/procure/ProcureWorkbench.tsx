@@ -137,7 +137,7 @@ export function ProcureWorkbench({
           <p className="m-0 text-[13.5px] text-ink-2">Name the analysis so it can be found again in reports.</p>
         </div>
         {carried && (
-          <p className="m-0 rounded-[5px] bg-black/15 px-3 py-2 text-[13.5px] text-ink-2 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.25)]">
+          <p className="m-0 rounded-[5px] bg-velvet/5 px-3 py-2 text-[13.5px] text-ink-2 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.25)]">
             Pre-filled from your Decide brief. Check the values, add a title, organisation and budget, then analyse.
           </p>
         )}
@@ -241,7 +241,7 @@ export function ProcureWorkbench({
         <details
           open={assumptionsOpen}
           onToggle={(e) => setAssumptionsOpen(e.currentTarget.open)}
-          className="group rounded-[6px] bg-black/10 px-3.5 py-2.5 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.18)]"
+          className="group rounded-[6px] bg-velvet/5 px-3.5 py-2.5 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.18)]"
         >
           <summary className="cursor-pointer list-none text-[14px] text-ink marker:hidden [&::-webkit-details-marker]:hidden">
             <span className="mr-2 inline-block text-ink-3 transition-transform group-open:rotate-90" aria-hidden="true">

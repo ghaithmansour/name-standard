@@ -167,7 +167,7 @@ export function HallmarkConsole({
       </div>
 
       <div>
-        <dl className="mt-4 mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-md bg-black/[0.16] px-3.5 py-3 text-[13px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] min-[440px]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <dl className="mt-4 mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-md bg-velvet/5 px-3.5 py-3 text-[13px] shadow-[inset_0_1px_3px_rgba(18,58,51,0.18)] min-[440px]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
           <dt className="text-ink-3">Certificate</dt>
           <dd className={`m-0 ${lapsed ? "text-copper" : "text-ink"}`} data-testid="certificate-status">
             {statusText}
@@ -200,10 +200,10 @@ export function HallmarkConsole({
 
         {shown && (
           <p className="mt-0 mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px]">
-            <a href={`/verify/${shown.code}`} className="underline decoration-[rgba(236,232,222,0.45)] underline-offset-[3px] hover:decoration-ink">
+            <a href={`/verify/${shown.code}`} className="underline decoration-[rgba(18,58,51,0.45)] underline-offset-[3px] hover:decoration-ink">
               Check it publicly
             </a>
-            <a href={`/api/v1/reports/certificate?code=${encodeURIComponent(shown.code)}`} download className="underline decoration-[rgba(236,232,222,0.45)] underline-offset-[3px] hover:decoration-ink">
+            <a href={`/api/v1/reports/certificate?code=${encodeURIComponent(shown.code)}`} download className="underline decoration-[rgba(18,58,51,0.45)] underline-offset-[3px] hover:decoration-ink">
               Certificate PDF
             </a>
           </p>

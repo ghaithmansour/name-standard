@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import logo from "../../../assets/brand/name-standard-light.png";
+import logo from "../../../assets/brand/name-standard-logo.png";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
 
-/** The official logo (the supplied artwork, cropped and set in the site's ink on a transparent ground). */
+/** The official logo: the supplied artwork as is, cropped to the lettering. */
 export function Wordmark({ href = "/", height = 44 }: { href?: string; height?: number }) {
   return (
     <Link href={href} aria-label="Name Standard home" className="inline-flex shrink-0 no-underline">
@@ -48,7 +48,7 @@ export function MetalDefs() {
         ))}
         <pattern id="brush" width="3" height="3" patternUnits="userSpaceOnUse">
           <rect width="3" height="1" fill="rgb(255 255 255 / 0.09)" />
-          <rect y="1" width="3" height="1" fill="rgb(0 0 0 / 0.05)" />
+          <rect y="1" width="3" height="1" fill="rgb(18 58 51 / 0.04)" />
         </pattern>
       </defs>
     </svg>
@@ -61,16 +61,16 @@ export function GradeMark({ grade, size = "md", state = "struck", title }: { gra
   const h = (w * 28) / 40;
   const ghost = state === "ghost";
   return (
-    <svg width={w} height={h} viewBox="0 0 40 28" role="img" aria-label={title ?? `${GRADE_LABEL[grade]}${ghost ? " (not awarded)" : ""}`} className={ghost ? "" : "drop-shadow-[0_4px_5px_rgba(0,0,0,0.5)]"}>
+    <svg width={w} height={h} viewBox="0 0 40 28" role="img" aria-label={title ?? `${GRADE_LABEL[grade]}${ghost ? " (not awarded)" : ""}`} className={ghost ? "" : "drop-shadow-[0_4px_5px_rgba(18,58,51,0.18)]"}>
       <path
         d={CARTOUCHE[grade]}
         fill={ghost ? "none" : `url(#metal-${grade})`}
-        stroke={ghost ? "#D69062" : "rgb(0 0 0 / 0.35)"}
+        stroke={ghost ? "#A85F33" : "rgb(18 58 51 / 0.12)"}
         strokeWidth={ghost ? 1.1 : 0.6}
         strokeDasharray={ghost ? "2.4 1.8" : undefined}
       />
       {!ghost && <path d={CARTOUCHE[grade]} fill="url(#brush)" />}
-      <text x="20" y="18.6" textAnchor="middle" fontFamily="var(--font-gilda), Georgia, serif" fontSize="11.5" fill={ghost ? "#D69062" : SYMBOL_INK[grade]}>
+      <text x="20" y="18.6" textAnchor="middle" fontFamily="var(--font-gilda), Georgia, serif" fontSize="11.5" fill={ghost ? "#A85F33" : SYMBOL_INK[grade]}>
         {SYMBOL[grade]}
       </text>
     </svg>
@@ -80,11 +80,11 @@ export function GradeMark({ grade, size = "md", state = "struck", title }: { gra
 export function PassMark({ passed }: { passed: boolean }) {
   return passed ? (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-label="met" className="mt-[3px] shrink-0">
-      <path d="M2.5 7.5 L5.6 10.5 L11.5 3.5" stroke="#ECE8DE" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2.5 7.5 L5.6 10.5 L11.5 3.5" stroke="#123A33" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ) : (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-label="not met" className="mt-[3px] shrink-0">
-      <path d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5" stroke="#D69062" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5" stroke="#A85F33" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

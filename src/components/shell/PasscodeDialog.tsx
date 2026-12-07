@@ -36,7 +36,7 @@ export function PasscodeDialog() {
         e.preventDefault();
         close(null);
       }}
-      className="m-auto w-[min(420px,92vw)] rounded-[10px] border-0 bg-velvet-lift p-6 text-ink shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop:bg-black/60"
+      className="m-auto w-[min(420px,92vw)] rounded-[10px] border-0 bg-paper p-6 text-ink shadow-[0_0_0_1px_rgba(18,58,51,0.15),0_24px_60px_-12px_rgba(18,58,51,0.4)] backdrop:bg-velvet/30"
     >
       <form
         method="dialog"
@@ -49,7 +49,7 @@ export function PasscodeDialog() {
           Enter the demo passcode
         </h2>
         <p className="mt-0 mb-4 text-[14px] text-ink-2">This action changes demonstration data, so it is protected. Browsing, comparing and downloading reports do not need the passcode.</p>
-        {request?.wrong && <p className="mt-0 mb-3 text-[14px] text-[#E8A57A]">That passcode was not accepted. Check it and try again.</p>}
+        {request?.wrong && <p className="mt-0 mb-3 text-[14px] text-[#A85F33]">That passcode was not accepted. Check it and try again.</p>}
         <label className="label" htmlFor="passcode">
           Passcode
         </label>

@@ -27,7 +27,7 @@ export function Notices() {
       {items.map((n) => (
         <p
           key={n.id}
-          className={`m-0 rounded-md px-4 py-3 text-[14px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.7)] ${n.tone === "warn" ? "bg-[#3a2418] text-[#f3d2bb] shadow-[inset_0_0_0_1px_#D69062]" : "bg-velvet-deep text-ink shadow-[inset_0_0_0_1px_rgba(206,216,211,0.35)]"}`}
+          className={`m-0 rounded-md px-4 py-3 text-[14px] shadow-[0_8px_20px_-6px_rgba(18,58,51,0.24)] ${n.tone === "warn" ? "bg-[#fbf1ea] text-[#6e3816] shadow-[inset_0_0_0_1px_#A85F33,0_8px_20px_-6px_rgba(18,58,51,0.3)]" : "bg-velvet text-white shadow-[0_8px_20px_-6px_rgba(18,58,51,0.4)]"}`}
         >
           {n.message}
         </p>

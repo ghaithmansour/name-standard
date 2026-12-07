@@ -46,14 +46,14 @@ export function CompareEmpty({ only }: { only?: string | null }) {
         </div>
       </div>
       <figure className="m-0 justify-self-center" aria-hidden="true">
-        <div className="grid grid-cols-4 gap-2.5 rounded-[10px] p-3 [background:rgba(0,0,0,0.22)] shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.06)]">
+        <div className="grid grid-cols-4 gap-2.5 rounded-[10px] p-3 [background:rgba(18,58,51,0.08)] shadow-[inset_0_2px_6px_rgba(18,58,51,0.21),0_1px_0_rgba(255,255,255,0.06)]">
           {Array.from({ length: 4 }, (_, i) => (
             <span
               key={i}
               className={`h-[86px] w-[58px] rounded-[5px] min-[900px]:h-[104px] min-[900px]:w-[70px] ${
                 i === 0 && only
-                  ? "[background:var(--brush),var(--silv)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_4px_8px_-3px_rgba(0,0,0,0.7)]"
-                  : "border border-dashed border-[rgba(206,216,211,0.28)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]"
+                  ? "[background:var(--brush),var(--silv)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_4px_8px_-3px_rgba(18,58,51,0.24)]"
+                  : "border border-dashed border-[rgba(18,58,51,0.28)] shadow-[inset_0_2px_4px_rgba(18,58,51,0.16)]"
               }`}
             />
           ))}

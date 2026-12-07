@@ -37,7 +37,7 @@ export function compareHref(slugs: string[], base?: string) {
 function Pip() {
   return (
     <>
-      <span aria-hidden="true" className="inline-block size-[9px] shrink-0 rounded-full [background:var(--brush),var(--silv)] shadow-[0_1px_1px_rgba(0,0,0,0.7)]" />
+      <span aria-hidden="true" className="inline-block size-[9px] shrink-0 rounded-full [background:var(--brush),var(--silv)] shadow-[0_0_0_1px_rgba(18,58,51,0.4)]" />
       <span className="sr-only">best</span>
     </>
   );
@@ -134,9 +134,9 @@ export function CompareView({ comparison, columns, addable, sample }: { comparis
           </div>
         )}
         <button type="button" aria-pressed={diffOnly} onClick={() => setDiffOnly((x) => !x)} className="btn btn-line gap-2.5 font-medium">
-          <span aria-hidden="true" className="relative h-[16px] w-[30px] rounded-full bg-black/35 shadow-[inset_0_1px_3px_rgba(0,0,0,0.7)]">
+          <span aria-hidden="true" className="relative h-[16px] w-[30px] rounded-full bg-velvet/10 shadow-[inset_0_1px_3px_rgba(18,58,51,0.24)]">
             <span
-              className={`absolute top-[2px] size-[12px] rounded-full [background:var(--brush),var(--silv)] shadow-[0_1px_2px_rgba(0,0,0,0.6)] transition-[left] duration-150 ${diffOnly ? "left-[16px]" : "left-[2px]"}`}
+              className={`absolute top-[2px] size-[12px] rounded-full [background:var(--brush),var(--silv)] shadow-[0_1px_2px_rgba(18,58,51,0.21)] transition-[left] duration-150 ${diffOnly ? "left-[16px]" : "left-[2px]"}`}
             />
           </span>
           Show differences only
@@ -195,7 +195,7 @@ export function CompareView({ comparison, columns, addable, sample }: { comparis
                     </span>
                     {held && <span className="mt-0.5 block text-[12.5px] font-normal text-copper">{GRADE_LABEL[c.scoreBand]} range, held back</span>}
                     {i === comparison.baselineIndex && (
-                      <span className="mt-1.5 inline-block rounded-[3px] px-1.5 py-px text-[12px] font-normal text-ink-2 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.4)]">Baseline</span>
+                      <span className="mt-1.5 inline-block rounded-[3px] px-1.5 py-px text-[12px] font-normal text-ink-2 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.4)]">Baseline</span>
                     )}
                   </th>
                 );
@@ -210,7 +210,7 @@ export function CompareView({ comparison, columns, addable, sample }: { comparis
               <tbody key={g.key} hidden={allHidden}>
                 <tr>
                   <th scope="colgroup" colSpan={n + 1} className="border-b-0! pt-6 pb-1.5 pl-4 min-[900px]:pl-6">
-                    <span className={`inline-block max-[1099px]:sticky max-[1099px]:left-4 font-engrave text-[17px] font-normal text-ink [text-shadow:0_1px_0_rgba(0,0,0,0.45)]`}>{g.label}</span>
+                    <span className={`inline-block max-[1099px]:sticky max-[1099px]:left-4 font-engrave text-[17px] font-normal text-ink [text-shadow:0_1px_0_rgba(18,58,51,0.16)]`}>{g.label}</span>
                   </th>
                 </tr>
                 {rows.map((r) => (

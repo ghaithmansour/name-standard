@@ -51,7 +51,7 @@ export function RevokeCertificate({ code, deviceName }: { code: string; deviceNa
       <dialog
         ref={dialog}
         aria-labelledby={`${fieldId}-title`}
-        className="m-auto w-[min(460px,92vw)] rounded-[10px] border-0 bg-velvet-lift p-6 text-left text-ink shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop:bg-black/60"
+        className="m-auto w-[min(460px,92vw)] rounded-[10px] border-0 bg-paper p-6 text-left text-ink shadow-[0_0_0_1px_rgba(18,58,51,0.15),0_24px_60px_-12px_rgba(18,58,51,0.4)] backdrop:bg-velvet/30"
       >
         <form onSubmit={submit} noValidate>
           <h2 id={`${fieldId}-title`} className="mb-1 text-[22px]">

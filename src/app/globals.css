@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
-/* Hallmark design tokens — from the approved mockup (design/concepts/01-hallmark.html). */
+/* Hallmark design tokens on a white ground (the print palette of the PDF reports). */
 @theme {
   --color-velvet: #123a33;
   --color-velvet-deep: #0b2924;
   --color-velvet-lift: #18463e;
-  --color-ink: #ece8de;
-  --color-ink-2: #b3c5bd;
-  --color-ink-3: #9db5ab;
-  --color-pewter: rgb(206 216 211 / 0.2);
-  --color-copper: #d69062;
-  --color-copper-deep: #9a5a33;
-  --color-ticket: #e9e6dd;
-  --color-ticket-ink: #2b302d;
+  --color-paper: #ffffff;
+  --color-tray: #f4f7f6;
+  --color-ink: #1d2522;
+  --color-ink-2: #3e4d48;
+  --color-ink-3: #5b6b66;
+  --color-pewter: #d5dedb;
+  --color-copper: #a85f33;
+  --color-copper-deep: #8a4b27;
+  --color-ticket: #f1f4f3;
+  --color-ticket-ink: #1d2522;
 
   --font-engrave: var(--font-gilda), Georgia, serif;
   --font-text: var(--font-public-sans), system-ui, sans-serif;
@@ -27,7 +29,7 @@
   --steel: linear-gradient(100deg, #66707a 0%, #a7b0b8 30%, #58616a 55%, #8d969f 80%, #4f5861 100%);
   --iron: linear-gradient(100deg, #3c3936 0%, #58534d 35%, #2d2a27 62%, #4b4641 100%);
   --brush: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, rgb(0 0 0 / 0.05) 1px 2px, transparent 2px 3px);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @layer base {
@@ -39,17 +41,12 @@
     min-height: 100vh;
     color: var(--color-ink);
     font: 15px/1.5 var(--font-text);
-    background-color: var(--color-velvet);
-    background-image:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.78  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-      radial-gradient(120% 80% at 28% -10%, rgb(255 255 255 / 0.07), transparent 55%),
-      radial-gradient(90% 70% at 70% 120%, rgb(0 0 0 / 0.38), transparent 60%);
-    background-attachment: fixed;
+    background-color: var(--color-paper);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid #f1f3f5;
+    outline: 2px solid var(--color-velvet);
     outline-offset: 3px;
     border-radius: 3px;
   }
@@ -60,7 +57,6 @@
     font-family: var(--font-engrave);
     font-weight: 400;
     color: var(--color-ink);
-    text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
   }
 
   a {
@@ -69,16 +65,15 @@
 }
 
 @layer components {
-  /* Inset tray panel */
+  /* Tray panel: a shallow recess in the white ground */
   .well {
     position: relative;
     border-radius: 10px;
     padding: 20px 24px 22px;
-    background: rgb(0 0 0 / 0.13);
+    background: var(--color-tray);
     box-shadow:
-      inset 0 3px 9px rgb(0 0 0 / 0.55),
-      inset 0 -1px 0 rgb(255 255 255 / 0.05),
-      0 1px 0 rgb(255 255 255 / 0.06);
+      inset 0 0 0 1px rgb(18 58 51 / 0.1),
+      inset 0 2px 4px rgb(18 58 51 / 0.06);
   }
 
   /* Paper tag used for specimen facts */
@@ -87,7 +82,7 @@
     background: var(--color-ticket);
     background-image: repeating-linear-gradient(0deg, transparent 0 26px, rgb(70 90 80 / 0.1) 26px 27px);
     border-radius: 2px 10px 10px 2px;
-    box-shadow: 0 7px 14px -6px rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(18 58 51 / 0.14), 0 6px 12px -8px rgb(18 58 51 / 0.35);
   }
 
   .btn {
@@ -114,8 +109,9 @@
     background: var(--brush), var(--silv);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.8),
-      inset 0 -2px 0 rgb(0 0 0 / 0.18),
-      0 5px 10px -4px rgb(0 0 0 / 0.6);
+      inset 0 -2px 0 rgb(0 0 0 / 0.16),
+      0 0 0 1px rgb(18 58 51 / 0.22),
+      0 3px 6px -3px rgb(18 58 51 / 0.4);
     text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
   }
   .btn-plate:not([disabled]):hover {
@@ -127,10 +123,10 @@
   .btn-line {
     color: var(--color-ink);
     background: transparent;
-    box-shadow: inset 0 0 0 1px rgb(206 216 211 / 0.38);
+    box-shadow: inset 0 0 0 1px rgb(18 58 51 / 0.35);
   }
   .btn-line:not([disabled]):hover {
-    box-shadow: inset 0 0 0 1px rgb(236 232 222 / 0.75);
+    box-shadow: inset 0 0 0 1px rgb(18 58 51 / 0.75);
   }
   .btn-sm {
     padding: 6px 11px;
@@ -142,22 +138,22 @@
   .field {
     width: 100%;
     color: var(--color-ink);
-    background: rgb(0 0 0 / 0.22);
+    background: var(--color-paper);
     border: 0;
     border-radius: 5px;
     padding: 9px 11px;
     font: inherit;
     font-size: 14px;
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(18 58 51 / 0.3), inset 0 1px 2px rgb(18 58 51 / 0.08);
   }
   .field::placeholder {
     color: var(--color-ink-3);
   }
   .field[aria-invalid="true"] {
-    box-shadow: inset 0 0 0 1px var(--color-copper), inset 0 1px 3px rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 0 0 1.5px var(--color-copper);
   }
   select.field option {
-    background: var(--color-velvet-deep);
+    background: var(--color-paper);
   }
   .label {
     display: block;
@@ -196,8 +192,8 @@
     display: block;
     height: 6px;
     border-radius: 3px;
-    background: rgb(0 0 0 / 0.35);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.7);
+    background: #e2e9e6;
+    box-shadow: inset 0 1px 2px rgb(18 58 51 / 0.18);
   }
   .bar > i {
     display: block;

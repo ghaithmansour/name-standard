@@ -62,7 +62,7 @@ async function ProcureContent({ searchParams }: { searchParams: Query }) {
   return (
     <>
       {missing && (
-        <p className="mt-0 mb-5 rounded-[6px] px-4 py-3 text-[14px] text-copper shadow-[inset_0_0_0_1px_rgba(214,144,98,0.6)]" role="status">
+        <p className="mt-0 mb-5 rounded-[6px] px-4 py-3 text-[14px] text-copper shadow-[inset_0_0_0_1px_rgba(168,95,51,0.6)]" role="status">
           That saved analysis was not found; it may have been cleared by a demo reset. Start a new one below.
         </p>
       )}

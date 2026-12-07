@@ -59,7 +59,7 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
           <p className="m-0 mb-1.5 text-[13.5px] text-ink-3">
             Certificate <span className="mono text-[13px] tracking-[0.04em] text-ink-2 [overflow-wrap:anywhere]">{code || "—"}</span>
           </p>
-          <h1 className={`text-[32px] leading-[1.08] min-[760px]:text-[42px] ${copy.tone === "alert" ? "text-[#f0c3a5]" : ""}`}>{copy.headline}</h1>
+          <h1 className={`text-[32px] leading-[1.08] min-[760px]:text-[42px] ${copy.tone === "alert" ? "text-copper" : ""}`}>{copy.headline}</h1>
           <p className="mx-auto mt-2.5 mb-0 max-w-[58ch] text-[15.5px] text-ink-2 min-[760px]:mx-0">{copy.body}</p>
           {cert && device && (
             <p className="mt-3 mb-0 text-[14px] text-ink">
@@ -86,7 +86,7 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
             >
               <span
                 aria-hidden="true"
-                className="absolute top-5 -left-[9px] size-[15px] rounded-full bg-velvet shadow-[inset_0_1px_2px_rgba(0,0,0,0.7),0_0_0_3px_#c9ccc8,0_0_0_4px_#9ea29e]"
+                className="absolute top-5 -left-[9px] size-[15px] rounded-full bg-paper shadow-[inset_0_1px_2px_rgba(18,58,51,0.3),0_0_0_3px_#c9ccc8,0_0_0_4px_#9ea29e]"
               />
               <h2 id="facts-title" className="m-0 font-engrave text-[13px] leading-[27px] text-[#5f6762] [text-shadow:none]">
                 Certificate facts, read from the sealed record
@@ -134,7 +134,7 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
               )}
             </div>
 
-            <p className="m-0 rounded-[6px] px-4 py-3 text-[13.5px] leading-relaxed text-ink-2 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">{SPECIMEN_NOTICE}</p>
+            <p className="m-0 rounded-[6px] px-4 py-3 text-[13.5px] leading-relaxed text-ink-2 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.3)]">{SPECIMEN_NOTICE}</p>
           </div>
 
           <div className="grid gap-5">
@@ -172,10 +172,10 @@ async function CertificateRecord({ params }: { params: PageProps<"/verify/[code]
                   const other = e.detail?.match(CODE_PATTERN)?.[0];
                   const dot =
                     e.kind === "revoked"
-                      ? "border-[1.5px] border-copper bg-velvet-deep"
+                      ? "border-[1.5px] border-copper bg-paper"
                       : e.kind === "superseded"
                         ? "metal-standard"
-                        : "metal-silver shadow-[0_1px_1px_rgba(0,0,0,0.5)]";
+                        : "metal-silver shadow-[0_0_0_1px_rgba(18,58,51,0.4)]";
                   return (
                     <li key={`${e.kind}-${i}`} className="relative grid grid-cols-[11px_minmax(0,1fr)] gap-3">
                       <span className={`relative mt-[5px] size-[11px] rounded-full ${dot}`} aria-hidden="true" />
