@@ -18,7 +18,7 @@
 | `DATABASE_URL` | Production | Postgres connection string. For Supabase, use the **Transaction pooler** string (port 6543); the client sets `prepare: false` and `max_pipeline: 1` for the pooler (see Troubleshooting). |
 | `PGLITE_DIR` | No | Embedded database folder (default `./.data/pglite`); `memory` gives an in-memory database |
 | `DEMO_PASSCODE` | Recommended for shared links | When set, write actions require this passcode (header `x-demo-passcode`) |
-| `PUBLIC_BASE_URL` | No | Base URL encoded in certificate QR codes, e.g. `https://name-standard.vercel.app`. On Vercel it defaults to the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`); set it only for a custom domain. |
+| `PUBLIC_BASE_URL` | No | Base URL encoded in certificate QR codes, e.g. `https://name-standard.vercel.app`. On Vercel it defaults to the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`); set it only for a custom domain. Never set it to a per-deployment `*-<hash>.vercel.app` address: those are frozen builds behind Vercel login, so scans would open an old version or a login page. A bare host gets `https://` added. |
 
 Locally, put these in `.env.local`; it is git-ignored. The CLI scripts read `.env.local`, then `.env`.
 

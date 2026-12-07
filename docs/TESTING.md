@@ -47,7 +47,7 @@ Development followed test-first practice: each behaviour's test was written and 
 | `integration/api` | Every endpoint's success path; 400 for invalid category, comparisons, quantity 0, malformed JSON; 404 for unknown resources; 401 without passcode; 409 for Basic; re-grading through PATCH; demo reset |
 | `integration/reports` | All four PDFs render (valid header, > 2 KB), embed the logo artwork and are logged; unknown subjects 404; route returns `application/pdf` as an attachment |
 | `unit/db-client` | The Postgres client never pipelines (`max_pipeline: 1`) or prepares statements, and closes idle sockets: Supabase's transaction pooler stalls on pipelined queries |
-| `unit/public-base-url` | Certificate QR links: `PUBLIC_BASE_URL`, else the Vercel production domain, else localhost |
+| `unit/public-base-url` | Certificate QR links: `PUBLIC_BASE_URL` (a bare host gets https), else the Vercel production domain, else localhost |
 
 ## Latest results
 
@@ -55,7 +55,7 @@ Run on 4 Dec 2026 (Node 26, Windows 11):
 
 ```
 Test Files  23 passed (23)
-     Tests  154 passed (154)
+     Tests  155 passed (155)
 ```
 
 Coverage (`npm run test:coverage`):

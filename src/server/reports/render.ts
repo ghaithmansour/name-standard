@@ -24,10 +24,11 @@ async function render(db: Db, kind: (typeof reportLog.$inferInsert)["kind"], sub
   return { pdf, filename };
 }
 
-/** Base of certificate QR links: PUBLIC_BASE_URL, else the Vercel production domain (a system variable), else the dev server. */
+/** Base of certificate QR links: PUBLIC_BASE_URL, else the Vercel production domain (a system variable), else the dev server.
+ *  A bare host gets https, since a QR link without a scheme is not opened as a web address. */
 export const publicBaseUrl = () => {
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return (process.env.PUBLIC_BASE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
+  const base = process.env.PUBLIC_BASE_URL?.trim() || process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || "http://localhost:3000";
+  return (/^https?:\/\//i.test(base) ? base : `https://${base}`).replace(/\/+$/, "");
 };
 
 export async function renderEvaluationReport(db: Db, slug: string): Promise<Rendered> {
