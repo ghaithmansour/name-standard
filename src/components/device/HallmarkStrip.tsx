@@ -39,7 +39,7 @@ export function HallmarkStrip({
       <svg
         ref={stripRef}
         viewBox="0 0 396 92"
-        className="block h-auto w-full drop-shadow-[0_8px_10px_rgba(0,0,0,0.55)]"
+        className="block h-auto w-full drop-shadow-[0_8px_10px_rgba(18,58,51,0.19)]"
         role="img"
         aria-label={`Hallmark strip: maker ${vendor}, Name Standard mark, grade ${GRADE_LABEL[grade]} ${stateText}, date letter for ${year}`}
       >

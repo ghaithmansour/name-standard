@@ -26,7 +26,7 @@ export function EvidenceActions({ id, label, status, verifiedBy, hasCertificate 
           disabled={busy !== null}
           aria-busy={busy === k || undefined}
           onClick={() => run(k)}
-          className="btn rounded-[4px] px-2 py-[3px] text-[12.5px] font-normal text-ink-2 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.26)] hover:text-ink hover:shadow-[inset_0_0_0_1px_rgba(236,232,222,0.6)]"
+          className="btn rounded-[4px] px-2 py-[3px] text-[12.5px] font-normal text-ink-2 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.26)] hover:text-ink hover:shadow-[inset_0_0_0_1px_rgba(18,58,51,0.6)]"
         >
           {busy === k ? "Saving…" : EVIDENCE_ACTIONS[k].text}
         </button>

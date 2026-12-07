@@ -88,7 +88,7 @@ export function DecideResults({
         </div>
 
         {stale && (
-          <p className="m-0 rounded-[5px] px-3 py-2 text-[13.5px] text-copper shadow-[inset_0_0_0_1px_rgba(214,144,98,0.6)]" role="status">
+          <p className="m-0 rounded-[5px] px-3 py-2 text-[13.5px] text-copper shadow-[inset_0_0_0_1px_rgba(168,95,51,0.6)]" role="status">
             The brief has changed since this ranking. Select Rank devices again to update it.
           </p>
         )}
@@ -124,7 +124,7 @@ export function DecideResults({
                   key={r.slug}
                   className="grid grid-cols-[38px_minmax(0,1fr)] gap-x-3 gap-y-3 min-[760px]:gap-y-2.5 border-t border-pewter py-4 first:border-t-0 first:pt-1 min-[760px]:grid-cols-[46px_minmax(0,1fr)_minmax(0,210px)] min-[760px]:gap-x-5"
                 >
-                  <span data-testid="rank" className="font-engrave text-[34px] leading-none text-ink [text-shadow:0_-1px_0_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.12)]">
+                  <span data-testid="rank" className="font-engrave text-[34px] leading-none text-ink [text-shadow:0_-1px_0_rgba(18,58,51,0.19),0_1px_0_rgba(255,255,255,0.12)]">
                     {r.rank}
                   </span>
                   <div className="flex min-w-0 items-start gap-3">

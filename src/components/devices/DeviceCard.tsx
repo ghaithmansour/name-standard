@@ -19,14 +19,14 @@ export function DeviceCard({ device, index, heldBackBy }: { device: DeviceSummar
   return (
     <article
       aria-labelledby={id}
-      className="flex h-full flex-col rounded-[8px] bg-black/[0.14] px-[18px] pt-4 pb-[18px] shadow-[inset_0_2px_7px_rgba(0,0,0,0.55),inset_0_-1px_0_rgba(255,255,255,0.04),0_1px_0_rgba(255,255,255,0.06)]"
+      className="flex h-full flex-col rounded-[8px] bg-velvet/5 px-[18px] pt-4 pb-[18px] shadow-[inset_0_2px_7px_rgba(18,58,51,0.19),inset_0_-1px_0_rgba(255,255,255,0.04),0_1px_0_rgba(255,255,255,0.06)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {d.awardedGrade ? (
             <GradeMark grade={d.awardedGrade} size="md" title={`Awarded ${GRADE_LABEL[d.awardedGrade]}`} />
           ) : (
-            <span className="grid h-[36px] w-[52px] place-items-center rounded-[4px] text-[11px] text-ink-3 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">none</span>
+            <span className="grid h-[36px] w-[52px] place-items-center rounded-[4px] text-[11px] text-ink-3 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.3)]">none</span>
           )}
           <div className="min-w-0 text-[12.5px] leading-tight">
             <div className="text-ink-2">{d.vendor}</div>
@@ -39,7 +39,7 @@ export function DeviceCard({ device, index, heldBackBy }: { device: DeviceSummar
           aria-label={d.score === null ? "Not evaluated" : `Score ${fmtScore(d.score)} out of 100`}
           role="img"
         >
-          <span aria-hidden="true" className="absolute top-1/2 left-[-5px] size-[11px] -translate-y-1/2 rounded-full bg-velvet shadow-[inset_0_1px_2px_rgba(0,0,0,0.7),0_0_0_2px_#c9ccc8,0_0_0_3px_#9ea29e]" />
+          <span aria-hidden="true" className="absolute top-1/2 left-[-5px] size-[11px] -translate-y-1/2 rounded-full bg-paper shadow-[inset_0_1px_2px_rgba(18,58,51,0.3),0_0_0_2px_#c9ccc8,0_0_0_3px_#9ea29e]" />
           <span aria-hidden="true" className="block font-engrave text-[23px] leading-none tracking-[-0.01em]">
             {fmtScore(d.score)}
           </span>
@@ -50,7 +50,7 @@ export function DeviceCard({ device, index, heldBackBy }: { device: DeviceSummar
       </div>
 
       <h3 id={id} className="mt-3.5 mb-0 text-[19px] leading-[1.22]">
-        <Link href={`/devices/${d.slug}`} className="no-underline decoration-[rgba(236,232,222,0.5)] underline-offset-[3px] hover:underline">
+        <Link href={`/devices/${d.slug}`} className="no-underline decoration-[rgba(18,58,51,0.5)] underline-offset-[3px] hover:underline">
           {d.name}
         </Link>
       </h3>

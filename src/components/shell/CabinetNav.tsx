@@ -30,8 +30,8 @@ export function CabinetLinks({ path }: { path: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className={`relative block whitespace-nowrap rounded-[3px] px-[15px] pt-[9px] pb-3 text-[13.5px] tracking-[0.01em] no-underline after:absolute after:bottom-1 after:left-1/2 after:-ml-2 after:h-[3px] after:w-4 after:rounded-b-lg after:border after:border-t-0 ${
                   active
-                    ? "-translate-y-px text-[#1f2a27] [background:var(--brush),linear-gradient(180deg,#d9ddd9,#b8bfbb)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_10px_-4px_rgba(0,0,0,0.55),0_2px_0_#7e8783] after:border-[#5b6460]"
-                    : "text-ink-2 after:border-[rgba(206,216,211,0.32)] hover:text-ink"
+                    ? "-translate-y-px text-[#1f2a27] [background:var(--brush),linear-gradient(180deg,#d9ddd9,#b8bfbb)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_10px_-4px_rgba(18,58,51,0.19),0_2px_0_#7e8783] after:border-[#5b6460]"
+                    : "text-ink-2 after:border-[rgba(18,58,51,0.32)] hover:text-ink"
                 }`}
               >
                 {m.label}

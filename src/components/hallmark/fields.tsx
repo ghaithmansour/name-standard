@@ -68,7 +68,7 @@ const describedBy = (id: string, hint?: ReactNode, error?: string) => [hint ? `$
 export function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-1.5 mb-0 flex gap-1.5 text-[13px] leading-snug text-[#E8A57A]">
+    <p id={id} className="mt-1.5 mb-0 flex gap-1.5 text-[13px] leading-snug text-[#A85F33]">
       <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" className="mt-[3px] shrink-0">
         <path d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
@@ -152,7 +152,7 @@ export interface ChipOption<T extends string> {
 }
 
 const CHIP =
-  "inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-[13.5px] text-ink-2 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.28)] transition-colors hover:text-ink has-checked:bg-black/20 has-checked:text-ink has-checked:shadow-[inset_0_0_0_1px_rgba(236,232,222,0.72),inset_0_1px_3px_rgba(0,0,0,0.45)]";
+  "inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-[13.5px] text-ink-2 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.28)] transition-colors hover:text-ink has-checked:bg-velvet/10 has-checked:text-ink has-checked:shadow-[inset_0_0_0_1px_rgba(18,58,51,0.72),inset_0_1px_3px_rgba(18,58,51,0.16)]";
 
 /** Recessed socket; checked fills it with brushed silver. */
 function Socket({ type, ...input }: { type: "radio" | "checkbox" } & InputHTMLAttributes<HTMLInputElement>) {
@@ -160,7 +160,7 @@ function Socket({ type, ...input }: { type: "radio" | "checkbox" } & InputHTMLAt
     <span className="relative inline-grid size-[15px] shrink-0 place-items-center">
       <input
         type={type}
-        className={`peer m-0 size-[15px] cursor-pointer appearance-none bg-black/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.06)] checked:[background:var(--brush),var(--silv)] checked:shadow-[0_1px_1px_rgba(0,0,0,0.6)] ${type === "radio" ? "rounded-full" : "rounded-[3px]"}`}
+        className={`peer m-0 size-[15px] cursor-pointer appearance-none bg-velvet/10 shadow-[inset_0_1px_2px_rgba(18,58,51,0.26),0_1px_0_rgba(255,255,255,0.06)] checked:[background:var(--brush),var(--silv)] checked:shadow-[0_1px_1px_rgba(18,58,51,0.21)] ${type === "radio" ? "rounded-full" : "rounded-[3px]"}`}
         {...input}
       />
       <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 peer-checked:opacity-100">
@@ -279,7 +279,7 @@ export function ErrorSummary({ errors, id }: { errors: FieldErrors; id: string }
   const fieldCount = Object.keys(errors).filter((k) => k !== "_form").length;
   if (!fieldCount && !errors._form) return null;
   return (
-    <div id={id} role="alert" tabIndex={-1} className="rounded-[6px] bg-[#3a2418]/70 px-4 py-3 text-[13.5px] text-[#f3d2bb] shadow-[inset_0_0_0_1px_#D69062]">
+    <div id={id} role="alert" tabIndex={-1} className="rounded-[6px] bg-[#fbf1ea] px-4 py-3 text-[13.5px] text-[#6e3816] shadow-[inset_0_0_0_1px_#A85F33]">
       {errors._form && <p className="m-0">{errors._form}</p>}
       {fieldCount > 0 && (
         <p className="m-0">

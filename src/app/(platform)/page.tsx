@@ -42,7 +42,7 @@ export default async function OverviewPage() {
           </>
         }
         actions={
-          <Link href="/evaluate" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-4 py-3 no-underline shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)] hover:shadow-[inset_0_0_0_1px_rgba(236,232,222,0.6)]">
+          <Link href="/evaluate" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-4 py-3 no-underline shadow-[inset_0_0_0_1px_rgba(18,58,51,0.3)] hover:shadow-[inset_0_0_0_1px_rgba(18,58,51,0.6)]">
             <span className="font-engrave text-[20px] whitespace-nowrap">
               {d.framework.code} v{d.framework.version}
             </span>
@@ -56,8 +56,8 @@ export default async function OverviewPage() {
 
       <div className="grid grid-cols-2 gap-[22px] min-[1100px]:grid-cols-4">
         {readings.map((r) => (
-          <Link key={r.id} href={r.href} data-testid={`reading-${r.id}`} className="well block no-underline hover:[&_span.v]:text-white">
-            <span className="v block font-engrave text-[56px] leading-none tracking-[-0.02em] [text-shadow:0_-1px_0_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.12)]">{r.value}</span>
+          <Link key={r.id} href={r.href} data-testid={`reading-${r.id}`} className="well block no-underline hover:[&_span.v]:text-velvet">
+            <span className="v block font-engrave text-[56px] leading-none tracking-[-0.02em] [text-shadow:0_-1px_0_rgba(18,58,51,0.19),0_1px_0_rgba(255,255,255,0.12)]">{r.value}</span>
             <span className="mt-2 block text-[14px] text-ink-2">{r.label}</span>
           </Link>
         ))}

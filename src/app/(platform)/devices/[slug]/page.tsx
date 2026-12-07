@@ -41,12 +41,12 @@ const STATUS_TEXT: Record<EvidenceRow["status"], string> = { submitted: "Submitt
 const VERIFIER: Record<NonNullable<EvidenceRow["verifiedBy"]>, string> = { manufacturer: "Verified by manufacturer", lab: "Verified by lab", name_standard: "Verified by Name Standard" };
 
 function EvidenceDot({ status }: { status: EvidenceRow["status"] }) {
-  if (status === "verified") return <span aria-hidden="true" className="metal-silver mt-[5px] size-3 rounded-full shadow-[0_1px_1px_rgba(0,0,0,0.5)]" />;
+  if (status === "verified") return <span aria-hidden="true" className="metal-silver mt-[5px] size-3 rounded-full shadow-[0_0_0_1px_rgba(18,58,51,0.4)]" />;
   if (status === "rejected")
     return (
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className="mt-[5px]">
-        <circle cx="6" cy="6" r="5.2" fill="none" stroke="#D69062" strokeWidth="1.3" />
-        <path d="M3.6 3.6 L8.4 8.4" stroke="#D69062" strokeWidth="1.3" />
+        <circle cx="6" cy="6" r="5.2" fill="none" stroke="#A85F33" strokeWidth="1.3" />
+        <path d="M3.6 3.6 L8.4 8.4" stroke="#A85F33" strokeWidth="1.3" />
       </svg>
     );
   return <span aria-hidden="true" className="mt-[5px] size-3 rounded-full border-[1.5px] border-dashed border-copper" />;
@@ -80,7 +80,7 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
       <div className="grid items-start gap-4 min-[760px]:grid-cols-2 min-[760px]:gap-[22px] min-[1240px]:grid-cols-[330px_minmax(0,1fr)_498px]">
         {/* Specimen */}
         <section className="well max-[759px]:px-4" aria-labelledby="device-name">
-          <p className="m-0 mb-3.5 font-engrave text-[21px] text-ink [text-shadow:0_1px_0_rgba(0,0,0,0.45)]">Specimen</p>
+          <p className="m-0 mb-3.5 font-engrave text-[21px] text-ink [text-shadow:0_1px_0_rgba(18,58,51,0.16)]">Specimen</p>
           <h1 id="device-name" className="mt-0.5 mb-1.5 text-[29px] leading-[1.12]">
             {device.name}
           </h1>
@@ -101,7 +101,7 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
                       {x.demo && <span className="text-ink-3"> · demo evidence</span>}
                     </div>
                     {x.url && (
-                      <a href={x.url} target="_blank" rel="noreferrer" className="text-[12.5px] text-ink-2 underline decoration-[rgba(236,232,222,0.4)] underline-offset-2 hover:text-ink">
+                      <a href={x.url} target="_blank" rel="noreferrer" className="text-[12.5px] text-ink-2 underline decoration-[rgba(18,58,51,0.4)] underline-offset-2 hover:text-ink">
                         Open the source document<span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     )}
@@ -129,7 +129,7 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
           {e ? (
             <>
               <div className="mb-1.5 flex items-end gap-[22px] max-[759px]:flex-col max-[759px]:items-start max-[759px]:gap-2">
-                <p className="m-0 flex-none font-engrave text-[92px] leading-[0.82] tracking-[-0.02em] whitespace-nowrap [text-shadow:0_-1px_0_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.12)] min-[760px]:text-[112px]">
+                <p className="m-0 flex-none font-engrave text-[92px] leading-[0.82] tracking-[-0.02em] whitespace-nowrap [text-shadow:0_-1px_0_rgba(18,58,51,0.19),0_1px_0_rgba(255,255,255,0.12)] min-[760px]:text-[112px]">
                   {e.total.toFixed(1)}
                   <span aria-hidden="true" className="ml-1.5 text-[30px] tracking-normal text-ink-3">
                     / 100

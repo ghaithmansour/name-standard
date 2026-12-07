@@ -12,7 +12,7 @@ import { getActiveFramework } from "@/server/services/frameworks";
 
 function Notice({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="m-0 rounded-md px-4 py-3 text-[14px] text-ink shadow-[inset_0_0_0_1px_rgba(214,144,98,0.6)] [background:rgba(214,144,98,0.08)]">
+    <p role="status" className="m-0 rounded-md px-4 py-3 text-[14px] text-ink shadow-[inset_0_0_0_1px_rgba(168,95,51,0.6)] [background:rgba(168,95,51,0.08)]">
       {children}
     </p>
   );

@@ -28,7 +28,7 @@ async function FrameworkPlaque() {
   const framework = await getActiveFramework(await pageDb());
   const f = framework.definition;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-md px-4 py-3 shadow-[inset_0_0_0_1px_rgba(206,216,211,0.3)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-md px-4 py-3 shadow-[inset_0_0_0_1px_rgba(18,58,51,0.3)]">
       <span className="font-engrave text-[20px]">
         {f.code} v{f.version}
       </span>

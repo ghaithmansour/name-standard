@@ -39,7 +39,7 @@ export function Pipeline({ f }: { f: FrameworkDefinition }) {
         <li key={s.title} className="relative grid grid-cols-[34px_1fr] content-start gap-x-3 before:absolute before:top-[36px] before:bottom-[-16px] before:left-[15px] before:w-px before:bg-pewter last:before:hidden min-[560px]:[&:nth-child(4)]:before:hidden">
           <span
             aria-hidden="true"
-            className="row-span-2 flex size-[30px] items-center justify-center rounded-full font-engrave text-[16px] text-ink shadow-[inset_0_1px_3px_rgba(0,0,0,0.65),0_1px_0_rgba(255,255,255,0.08)]"
+            className="row-span-2 flex size-[30px] items-center justify-center rounded-full font-engrave text-[16px] text-ink shadow-[inset_0_1px_3px_rgba(18,58,51,0.23),0_1px_0_rgba(255,255,255,0.08)]"
           >
             {i + 1}
           </span>

@@ -14,14 +14,14 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
   const alert = state === "revoked" || state === "tampered" || state === "not_found";
   const struck = state === "valid";
   const ringFill = struck && grade ? `url(#metal-${grade})` : alert ? "none" : "url(#metal-standard)";
-  const ringStroke = alert ? "#D69062" : "rgb(0 0 0 / 0.35)";
+  const ringStroke = alert ? "#A85F33" : "rgb(18 58 51 / 0.12)";
   const ringText = state === "not_found" ? "NAME STANDARD · NO RECORD WITH THIS CODE · " : "NAME STANDARD · CERTIFICATE RECORD · SEALED · ";
-  const textInk = alert ? "#D69062" : struck && grade ? SYMBOL_INK[grade] : "#e9edf0";
+  const textInk = alert ? "#A85F33" : struck && grade ? SYMBOL_INK[grade] : "#e9edf0";
   const stamp = STAMP[state];
   const id = `${idPrefix}-${state}`;
 
   return (
-    <svg width={size} height={size} viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={struck ? "drop-shadow-[0_10px_14px_rgba(0,0,0,0.55)]" : ""}>
+    <svg width={size} height={size} viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={struck ? "drop-shadow-[0_10px_14px_rgba(18,58,51,0.19)]" : ""}>
       <defs>
         <path id={`${id}-arc`} d="M100 100 m-80 0 a80 80 0 1 1 160 0 a80 80 0 1 1 -160 0" />
         <radialGradient id={`${id}-well`} cx="50%" cy="40%" r="65%">
@@ -42,7 +42,7 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
       />
       {ringFill !== "none" && <circle cx="100" cy="100" r="96" fill="url(#brush)" />}
       {/* Milled edge */}
-      <circle cx="100" cy="100" r="91" fill="none" stroke={alert ? "rgb(214 144 98 / 0.45)" : "rgb(0 0 0 / 0.28)"} strokeWidth="0.8" strokeDasharray="1.2 2.2" />
+      <circle cx="100" cy="100" r="91" fill="none" stroke={alert ? "rgb(214 144 98 / 0.45)" : "rgb(18 58 51 / 0.1)"} strokeWidth="0.8" strokeDasharray="1.2 2.2" />
 
       {!compact && (
         <text fontFamily="var(--font-marcellus), serif" fontSize="12.2" letterSpacing="2.2" fill={textInk} opacity={struck ? 0.82 : 0.9}>
@@ -53,8 +53,8 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
       )}
 
       {/* Recessed centre */}
-      <circle cx="100" cy="100" r="68" fill={`url(#${id}-well)`} stroke={alert ? "rgb(214 144 98 / 0.5)" : "rgb(0 0 0 / 0.5)"} strokeWidth="1" />
-      <circle cx="100" cy="101.5" r="67" fill="none" stroke="rgb(0 0 0 / 0.45)" strokeWidth="3" opacity="0.55" />
+      <circle cx="100" cy="100" r="68" fill={`url(#${id}-well)`} stroke={alert ? "rgb(214 144 98 / 0.5)" : "rgb(18 58 51 / 0.18)"} strokeWidth="1" />
+      <circle cx="100" cy="101.5" r="67" fill="none" stroke="rgb(18 58 51 / 0.16)" strokeWidth="3" opacity="0.55" />
 
       {/* Grade cartouche */}
       {grade && state !== "not_found" ? (
@@ -62,7 +62,7 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
           <path
             d={CARTOUCHE[grade]}
             fill={struck ? `url(#metal-${grade})` : "none"}
-            stroke={struck ? "rgb(0 0 0 / 0.35)" : "#B3C5BD"}
+            stroke={struck ? "rgb(18 58 51 / 0.12)" : "#B3C5BD"}
             strokeWidth={struck ? 0.4 : 0.7}
             strokeDasharray={struck ? undefined : "2 1.6"}
           />
@@ -73,14 +73,14 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
         </g>
       ) : (
         <g transform="translate(60 72) scale(2)">
-          <path d={CARTOUCHE.silver} fill="none" stroke="#D69062" strokeWidth="0.7" strokeDasharray="2 1.6" />
-          <path d="M14 14 L26 14" stroke="#D69062" strokeWidth="1" strokeLinecap="round" />
+          <path d={CARTOUCHE.silver} fill="none" stroke="#A85F33" strokeWidth="0.7" strokeDasharray="2 1.6" />
+          <path d="M14 14 L26 14" stroke="#A85F33" strokeWidth="1" strokeLinecap="round" />
         </g>
       )}
 
       {struck && <path d="M84 140 L95 151 L117 127" fill="none" stroke="#ECE8DE" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
 
-      {stamp && compact && <path d="M38 150 L162 50" stroke={alert ? "#D69062" : "#C9D6D0"} strokeWidth="12" strokeLinecap="round" />}
+      {stamp && compact && <path d="M38 150 L162 50" stroke={alert ? "#A85F33" : "#C9D6D0"} strokeWidth="12" strokeLinecap="round" />}
       {stamp && !compact && (
         <g transform="rotate(-16 100 100)">
           <rect
@@ -90,11 +90,11 @@ export function StateSeal({ state, grade, size = 188, compact = false, idPrefix 
             height="32"
             rx="3"
             fill={alert ? "rgb(58 36 24 / 0.92)" : "rgb(11 41 36 / 0.9)"}
-            stroke={alert ? "#D69062" : "#9DB5AB"}
+            stroke={alert ? "#A85F33" : "#9DB5AB"}
             strokeWidth="1.6"
           />
           <rect x="26" y="116" width="148" height="24" rx="2" fill="none" stroke={alert ? "rgb(214 144 98 / 0.55)" : "rgb(157 181 171 / 0.5)"} strokeWidth="0.8" />
-          <text x="100" y="134.5" textAnchor="middle" fontFamily="var(--font-marcellus), serif" fontSize="17" letterSpacing="3.2" fill={alert ? "#E8A57A" : "#C9D6D0"}>
+          <text x="100" y="134.5" textAnchor="middle" fontFamily="var(--font-marcellus), serif" fontSize="17" letterSpacing="3.2" fill={alert ? "#A85F33" : "#C9D6D0"}>
             {stamp}
           </text>
         </g>

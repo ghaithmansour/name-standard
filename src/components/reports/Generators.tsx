@@ -97,7 +97,7 @@ function DownloadLink({ href, label, reason }: { href: string | null; label: str
 /** A small paper sheet, the report's specimen tag. */
 function Sheet({ seal = false }: { seal?: boolean }) {
   return (
-    <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" className="shrink-0 drop-shadow-[0_4px_5px_rgba(0,0,0,0.5)]">
+    <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" className="shrink-0 drop-shadow-[0_4px_5px_rgba(18,58,51,0.18)]">
       <path d="M1 1 H21 L29 9 V37 H1 Z" fill="#E9E6DD" />
       <path d="M21 1 V9 H29" fill="#cfcabd" />
       {[15, 20, 25].map((y) => (
@@ -169,7 +169,7 @@ export function ComparisonGenerator({ devices }: { devices: DeviceOption[] }) {
         {selected.length > 0 ? (
           <ul aria-labelledby={`${id}-chosen`} className="m-0 flex list-none flex-wrap gap-2 p-0">
             {selected.map((s, i) => (
-              <li key={s} className="flex items-center gap-1 rounded-[5px] py-1 pr-1 pl-2.5 text-[13.5px] shadow-[inset_0_0_0_1px_rgba(206,216,211,0.32)]">
+              <li key={s} className="flex items-center gap-1 rounded-[5px] py-1 pr-1 pl-2.5 text-[13.5px] shadow-[inset_0_0_0_1px_rgba(18,58,51,0.32)]">
                 {i === 0 && <span className="text-ink-3">Baseline: </span>}
                 {byslug.get(s)!.name}
                 <button
