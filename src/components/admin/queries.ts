@@ -1,7 +1,7 @@
 import "server-only";
-import { desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { activityLog, certificates, devices, frameworks, staffUsers } from "@/server/db/schema";
+import { activityLog, certificates, devices, frameworks, staffUsers, vendors } from "@/server/db/schema";
 import { listEvidenceQueue } from "@/components/certify/queries";
 import type { CertificateFacts } from "@/components/device/HallmarkConsole";
 import { toCertificateView, type CertificateView } from "@/server/services/devices";
@@ -45,3 +45,8 @@ export async function latestCertificate(db: Db, deviceId: string): Promise<Certi
 
 export const certificateFacts = (c: CertificateView | null): CertificateFacts | null =>
   c && { code: c.code, grade: c.grade, score: c.score, issuedAt: c.issuedAt, expiresAt: c.expiresAt, status: c.status, fingerprint: c.fingerprint, framework: c.framework };
+
+/** Makers for the device form's maker select, by name. */
+export async function listVendors(db: Db): Promise<{ id: string; name: string }[]> {
+  return db.select({ id: vendors.id, name: vendors.name }).from(vendors).orderBy(asc(vendors.name));
+}

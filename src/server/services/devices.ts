@@ -64,6 +64,7 @@ export interface DeviceDetail extends DeviceSummary {
   model: string;
   os: string;
   config: string | null;
+  summary: string | null;
   archivedAt: string | null;
   releaseYear: number;
   priceDate: string;
@@ -187,6 +188,7 @@ export async function getDevice(db: Db, slug: string): Promise<DeviceDetail | nu
     model: r.device.model,
     os: r.device.os,
     config: r.device.config,
+    summary: r.device.summary,
     archivedAt: r.device.archivedAt?.toISOString() ?? null,
     releaseYear: r.device.releaseYear,
     priceDate: r.device.priceDate,

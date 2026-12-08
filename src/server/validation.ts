@@ -194,7 +194,7 @@ export const deviceSpecSchema = z.object({
   tcoCertified: nullBool,
   sourceUrls: z.array(webUrl).min(1, "Add at least one source URL for the specifications."),
   confidence: z.enum(["high", "medium", "low"]),
-  confidenceNote: optText(),
+  confidenceNote: optText(1000),
 });
 
 export const deviceInputSchema = z.object({
