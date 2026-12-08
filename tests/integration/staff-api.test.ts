@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, test } from "vitest";
 process.env.PGLITE_DIR = "memory";
 delete process.env.DATABASE_URL;
 
+import { eq } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
+import { staffUsers } from "@/server/db/schema";
 import { SIGN_IN_ERROR } from "@/server/auth/policy";
 import { addStaff } from "../fixtures/staff";
 
@@ -64,6 +66,35 @@ describe("staff auth routes", () => {
     const body = { username: "pw-colleague", displayName: "PW", temporaryPassword: "temporary pass 1" };
     expect((await api.users.POST(json("/api/v1/staff/users", body, { cookie }), ctx())).status).toBe(401);
     expect((await api.users.POST(json("/api/v1/staff/users", body, { cookie: fresh }), ctx())).status).toBe(200);
+  });
+});
+
+describe("an account that must change its password", () => {
+  const forced = async (username: string) => {
+    const db = await getDb();
+    const made = await addStaff(db, { username, password: "correct horse battery" });
+    await db.update(staffUsers).set({ mustChangePassword: true }).where(eq(staffUsers.id, made.staff.id));
+    return made.cookie;
+  };
+
+  test("can change its password, then use guarded routes with the new cookie", async () => {
+    const cookie = await forced("forced-pw");
+    const body = { username: "forced-colleague", displayName: "F", temporaryPassword: "temporary pass 1" };
+    const blocked = await api.users.POST(json("/api/v1/staff/users", body, { cookie }), ctx());
+    expect(blocked.status).toBe(403);
+    expect((await blocked.json()).error.code).toBe("password_change_required");
+
+    const res = await api.password.POST(json("/api/v1/staff/password", { current: "correct horse battery", next: "a brand new passphrase" }, { cookie }), ctx());
+    expect(res.status).toBe(200);
+    const ok = await api.users.POST(json("/api/v1/staff/users", body, { cookie: cookieOf(res) }), ctx());
+    expect(ok.status).toBe(200);
+  });
+
+  test("can sign out", async () => {
+    const cookie = await forced("forced-out");
+    const res = await api.logout.POST(json("/api/v1/staff/logout", {}, { cookie }), ctx());
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
   });
 });
 
