@@ -146,7 +146,8 @@ export const deviceSlugSchema = z
 
 const text = (max = 300) => z.string().trim().min(1).max(max);
 const optText = (max = 300) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
-const optUrl = z.string().trim().max(2000).pipe(z.url()).nullish().transform((v) => v ?? null);
+const webUrl = z.string().trim().max(2000).pipe(z.url({ protocol: /^https?$/, message: "Use a web address starting with http:// or https://." }));
+const optUrl = webUrl.nullish().transform((v) => v ?? null);
 const nullInt = (min = 0, max = 1_000_000) => z.number().int().min(min).max(max).nullish().transform((v) => v ?? null);
 const nullNum = (min = 0, max = 1_000_000) => z.number().min(min).max(max).nullish().transform((v) => v ?? null);
 const nullBool = z.boolean().nullish().transform((v) => v ?? null);
@@ -191,7 +192,7 @@ export const deviceSpecSchema = z.object({
   epeat: nullEnum(["gold", "silver", "bronze", "none"]),
   energyStar: nullBool,
   tcoCertified: nullBool,
-  sourceUrls: z.array(z.string().trim().max(2000).pipe(z.url())).min(1, "Add at least one source URL for the specifications."),
+  sourceUrls: z.array(webUrl).min(1, "Add at least one source URL for the specifications."),
   confidence: z.enum(["high", "medium", "low"]),
   confidenceNote: optText(),
 });
@@ -208,7 +209,7 @@ export const deviceInputSchema = z.object({
   os: text(100),
   config: optText(1000),
   priceUsd: z.number().int().min(0).max(1_000_000),
-  priceDate: z.string().trim().min(1).max(20),
+  priceDate: z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use the month as YYYY-MM, like 2025-06."),
   priceSourceUrl: optUrl,
   priceNote: optText(1000),
   summary: optText(2000),

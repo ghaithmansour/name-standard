@@ -28,8 +28,12 @@ async function resolveVendor(tx: Tx, vendor: DeviceInput["vendor"]): Promise<{ i
   const [created] = await tx
     .insert(vendors)
     .values({ slug, name: vendor.name, country: vendor.country, website: vendor.website })
+    .onConflictDoNothing({ target: vendors.slug })
     .returning({ id: vendors.id, name: vendors.name });
-  return created;
+  if (created) return created;
+  // Another request added the same manufacturer between the check and the insert.
+  const [winner] = await tx.select({ id: vendors.id, name: vendors.name }).from(vendors).where(eq(vendors.slug, slug));
+  return winner;
 }
 
 const deviceColumns = (input: DeviceInput, vendorId: string) => ({
@@ -64,7 +68,13 @@ export async function createDevice(db: Db, actor: Staff, input: DeviceInput & { 
     const [device] = await tx
       .insert(devices)
       .values({ slug, ...deviceColumns(input, vendor.id) })
+      .onConflictDoNothing({ target: devices.slug })
       .returning({ id: devices.id });
+    if (!device) {
+      // Another request took the address between the check and the insert.
+      const [holder] = await tx.select({ name: devices.name }).from(devices).where(eq(devices.slug, slug));
+      throw new ValidationError(`The address ${slug} is already used by ${holder?.name ?? "another device"}.`);
+    }
     await tx.insert(deviceSpecs).values({ deviceId: device.id, ...input.spec });
     await tx.insert(evidence).values({
       deviceId: device.id,

@@ -1,4 +1,4 @@
-import { desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import { roundHalfUp } from "@/engine/round";
 import { GRADE_ORDER, type GradeKey } from "@/engine/types";
 import type { Db } from "../db/client";
@@ -18,8 +18,8 @@ export interface Dashboard {
 
 export async function getDashboard(db: Db): Promise<Dashboard> {
   const [deviceCount, completed, activeCertificates, activity, framework] = await Promise.all([
-    db.$count(devices),
-    db.select({ total: evaluations.totalScore, band: evaluations.scoreBand, grade: evaluations.awardedGrade }).from(evaluations).where(eq(evaluations.status, "completed")),
+    db.$count(devices, isNull(devices.archivedAt)),
+    db.select({ total: evaluations.totalScore, band: evaluations.scoreBand, grade: evaluations.awardedGrade }).from(evaluations).innerJoin(devices, eq(devices.id, evaluations.deviceId)).where(and(eq(evaluations.status, "completed"), isNull(devices.archivedAt))),
     db.$count(certificates, eq(certificates.status, "active")),
     db.select().from(activityLog).where(ne(activityLog.kind, "staff")).orderBy(desc(activityLog.at)).limit(12),
     getActiveFramework(db),

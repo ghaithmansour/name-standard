@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { CompareError } from "@/engine/compare";
 import { scoredFieldsChanged } from "@/engine/spec-fields";
 import { createTestDb, type Db } from "@/server/db/client";
@@ -8,9 +8,10 @@ import { ValidationError } from "@/server/errors";
 import { compareBySlugs } from "@/server/services/analysis";
 import { addEvidence, createDevice, listCatalogue, setDeviceArchived, updateDevice } from "@/server/services/catalogue";
 import { issueCertificate, verifyCertificateByCode } from "@/server/services/certificates";
+import { getDashboard } from "@/server/services/dashboard";
 import { getDevice, listDevices } from "@/server/services/devices";
 import { slugify } from "@/lib/format";
-import { deviceInputSchema } from "@/server/validation";
+import { deviceInputSchema, evidenceInputSchema } from "@/server/validation";
 import { addStaff } from "../fixtures/staff";
 import { deviceInput } from "../fixtures/device-input";
 
@@ -62,6 +63,62 @@ describe("catalogue service", () => {
     );
   });
 
+  test("a slug taken between the check and the insert is the same clear error", async () => {
+    const [{ id: _id, ...template }] = await db.select().from(devices).limit(1);
+    void _id;
+    const real = db.transaction.bind(db);
+    const spy = vi.spyOn(db, "transaction").mockImplementationOnce((fn, cfg) =>
+      real((tx) => {
+        const racing = new Proxy(tx, {
+          get(target, prop, recv) {
+            if (prop !== "insert") return Reflect.get(target, prop, recv);
+            return (table: unknown) => {
+              const builder = (target.insert as (t: unknown) => { values: (v: unknown) => { onConflictDoNothing: (o: unknown) => { returning: () => Promise<unknown> } } })(table);
+              if (table !== devices) return builder;
+              return {
+                values: (v: unknown) => {
+                  const q = builder.values(v);
+                  return {
+                    onConflictDoNothing: (o: unknown) => ({
+                      returning: async () => {
+                        // A rival request takes the address after our check and before our insert.
+                        await target.insert(devices).values({ ...template, slug: "raced-slug", name: "Rival Device" });
+                        return q.onConflictDoNothing(o).returning();
+                      },
+                    }),
+                  };
+                },
+              };
+            };
+          },
+        });
+        return fn(racing as typeof tx);
+      }, cfg),
+    );
+    try {
+      await expect(createDevice(db, actor, { ...deviceInput({ name: "Racer" }), slug: "raced-slug" })).rejects.toThrow(
+        new ValidationError("The address raced-slug is already used by Rival Device."),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test("only http and https links are accepted", () => {
+    expect(() => deviceInput({}, { sourceUrls: ["javascript:alert(1)"] })).toThrow();
+    expect(() => deviceInput({ priceSourceUrl: "data:text/html,hi" })).toThrow();
+    expect(() => deviceInput({ vendor: { name: "X", website: "ftp://x.example" } })).toThrow();
+    expect(() => evidenceInputSchema.parse({ type: "spec_sheet", url: "javascript:alert(1)" })).toThrow();
+    expect(() => evidenceInputSchema.parse({ type: "spec_sheet", url: "data:text/html,hi" })).toThrow();
+    expect(evidenceInputSchema.parse({ type: "spec_sheet", url: "https://ok.example/a" }).url).toBe("https://ok.example/a");
+  });
+
+  test("the price date is a YYYY-MM month", () => {
+    expect(() => deviceInput({ priceDate: "June 2025" })).toThrow();
+    expect(() => deviceInput({ priceDate: "2025-13" })).toThrow();
+    expect(deviceInput({ priceDate: "2025-06" }).priceDate).toBe("2025-06");
+  });
+
   test("a malformed slug is refused", async () => {
     await expect(createDevice(db, actor, { ...deviceInput(), slug: "Bad Slug" })).rejects.toThrow(ValidationError);
   });
@@ -94,7 +151,13 @@ describe("catalogue service", () => {
   test("archived devices leave the catalogue, compare and procurement but their page data and certificates stay", async () => {
     const slug = "hp-elitebook-x-g1a-14";
     const issued = await issueCertificate(db, slug, { actorId: actor.id });
+    const overviewBefore = await getDashboard(db);
     await setDeviceArchived(db, actor, slug, true);
+    const overviewAfter = await getDashboard(db);
+    expect(overviewAfter.deviceCount).toBe(overviewBefore.deviceCount - 1);
+    const total = (o: typeof overviewBefore) => Object.values(o.gradeDistribution).reduce((a, b) => a + b, 0);
+    expect(total(overviewAfter)).toBe(total(overviewBefore) - 1);
+    expect(overviewAfter.evaluatedCount).toBe(overviewBefore.evaluatedCount - 1);
     expect((await listDevices(db)).some((d) => d.slug === slug)).toBe(false);
     expect((await listCatalogue(db, {})).some((d) => d.slug === slug)).toBe(false);
     const all = await listCatalogue(db, { includeArchived: true });
