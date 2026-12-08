@@ -88,3 +88,51 @@ export const staffCreateBody = z.object({
 });
 export const tempPasswordBody = z.object({ temporaryPassword: z.string().min(1).max(500) });
 export const disableBody = z.object({ disabled: z.boolean() });
+
+/**
+ * Structure only: the right shapes and types. The meaning of a framework (field names, weights,
+ * ranges) is checked by validateFramework, so a draft that fails it can still be saved.
+ */
+const normalizerSchema = z.looseObject({
+  kind: z.enum(["linear", "log", "inverse_linear", "boolean", "present", "enum_map", "step"]),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  map: z.record(z.string(), z.number()).optional(),
+  steps: z.array(z.object({ gte: z.number(), score: z.number() })).optional(),
+});
+
+const gateSchema = z.looseObject({
+  kind: z.enum(["dimension_min", "spec_min", "spec_true", "spec_in", "evidence"]),
+  label: z.string(),
+  dimension: z.string().optional(),
+  field: z.string().optional(),
+  min: z.number().optional(),
+  unit: z.string().optional(),
+  values: z.array(z.string()).optional(),
+  types: z.array(z.string()).optional(),
+  minLevel: z.string().optional(),
+});
+
+const criterionSchema = z.looseObject({
+  key: z.string(),
+  label: z.string(),
+  field: z.string(),
+  weight: z.number(),
+  normalizer: normalizerSchema,
+  appliesTo: z.array(z.string()).optional(),
+  unit: z.string().optional(),
+});
+
+export const frameworkDefinitionSchema = z.looseObject({
+  code: z.string(),
+  version: z.string(),
+  name: z.string(),
+  sample: z.boolean(),
+  missingPolicy: z.string(),
+  certificateValidityMonths: z.number(),
+  dimensions: z.array(z.looseObject({ key: z.string(), label: z.string(), weight: z.number(), criteria: z.array(criterionSchema) })),
+  grades: z.array(z.looseObject({ key: z.string(), label: z.string(), minScore: z.number(), certifiable: z.boolean(), gates: z.array(gateSchema) })),
+});
+
+export const saveDraftBody = z.object({ definition: frameworkDefinitionSchema });
+export const publishBody = z.object({ confirmVersion: z.string().max(100) });

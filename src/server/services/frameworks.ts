@@ -8,3 +8,8 @@ export async function getActiveFramework(db: Db) {
   if (!row) throw new NotFoundError("No active evaluation framework is published.");
   return row;
 }
+
+export async function getFrameworkByVersion(db: Db, version: string) {
+  const [row] = await db.select().from(frameworks).where(eq(frameworks.version, version)).limit(1);
+  return row ?? null;
+}
