@@ -43,7 +43,7 @@ flowchart TB
 | API | `src/app/api/v1` | HTTP contract: validation, status codes, staff session and Origin check for writes | services |
 | Database | `src/server/db` | Schema, migrations, driver selection, seed | — |
 
-The UI (pages, built in Plan 2) calls services directly from server components; external systems use the same services through the API. Both paths share one implementation.
+The UI (public pages and the staff admin) calls services directly from server components; external systems use the same services through the API. Both paths share one implementation.
 
 ## Key flows
 
@@ -62,18 +62,19 @@ sequenceDiagram
   A->>E: updateEvidence(id, patch)
   E->>D: update evidence, write activity
   E->>V: runEvaluation(slug)
-  V->>D: load spec, evidence, active framework
+  V->>D: transaction: lock the device row, then load spec, evidence, active framework
   V->>G: evaluateDevice(spec, evidence levels, framework)
   G-->>V: score, dimensions, trace, score band, awarded grade, gates
-  V->>D: transaction: supersede previous evaluation, insert evaluation + dimension scores, supersede active certificate if the grade changed
-  V-->>A: { evaluation, previousGrade, gradeChanged }
+  V->>G: re-judge each active certificate under its own framework version
+  V->>D: supersede previous evaluation, insert evaluation + dimension scores, supersede a certificate only if its grade under its own version changed
+  V-->>A: { evaluation, previousGrade, gradeChanged, supersededCertificates }
   A-->>U: 200 { data }
 ```
 
 ### Certificate issue and verification
 
 1. `issueCertificate` reads the current evaluation. It refuses Basic (409), generates `NS-YYYY-MMDD-XXXX` and builds the payload (device, framework version and checksum, input hash, score, grade and dates).
-2. The fingerprint is `SHA-256(canonical JSON(payload))`. Any earlier active certificate for the device is superseded in the same transaction.
+2. The fingerprint is `SHA-256(canonical JSON(payload))`. Any earlier active certificate for the device is superseded in the same transaction. Replacing one from an older framework version that is still valid needs confirmation (`409 confirm_replace`); an expired one is replaced without asking.
 3. `verifyCertificateByCode` normalises the code, recomputes the fingerprint and reports `tampered` if it differs. Otherwise it reports `revoked`, `superseded`, `expired` or `valid`. Each lookup is logged.
 
 ## Staff admin and sign-in
@@ -144,6 +145,6 @@ Every mode uses the same SQL migrations and the same Drizzle schema. The test su
 
 ## Extending
 
-- **New framework version:** add `src/engine/frameworks/nsf-1.1.ts`, insert it into `frameworks` with status `active` (retire 1.0), and re-run evaluations. Old evaluations keep their own framework checksum.
+- **New framework version:** in staff admin, open Criteria and start a draft (a copy of the active version with the next version label), edit it, preview the grade changes against every non-archived device, then publish by typing the version label. Publishing retires the old version and re-evaluates every non-archived device in one transaction; certificates stay valid under the version they were issued under. Old evaluations keep their own framework checksum. Don't insert framework rows by hand.
 - **New criterion type:** add a `Normalizer` or `GateDef` variant in `types.ts` and handle it in `normalize.ts` or `grading.ts`, with tests.
 - **New device:** add it to `data/devices-research.json` with sources, run `npx tsx scripts/import-devices.ts`, then reseed.

@@ -17,7 +17,7 @@
 |---|---|---|
 | `DATABASE_URL` | Production | Postgres connection string. For Supabase, use the **Transaction pooler** string (port 6543); the client sets `prepare: false` and `max_pipeline: 1` for the pooler (see Troubleshooting). |
 | `PGLITE_DIR` | No | Embedded database folder (default `./.data/pglite`); `memory` gives an in-memory database |
-| `ADMIN_USERNAME` | First deploy | Username of the first staff account. Used only while no staff account exists |
+| `ADMIN_USERNAME` | First deploy | Username of the first staff account. Used only while no staff account exists. 3–40 characters: letters, digits, dot, dash or underscore (no `@`, so not an email address); compared in lower case. An invalid value is reported in the server log at the first sign-in attempt |
 | `ADMIN_INITIAL_PASSWORD` | First deploy | Its starting password (12 or more characters). The account must change it at first sign-in |
 | `ALLOW_DEMO_RESET` | No | `1` shows Reset demo data in admin and allows `POST /api/v1/demo/reset`. Keep it unset in production |
 | `PUBLIC_BASE_URL` | No | Base URL encoded in certificate QR codes, e.g. `https://name-standard.vercel.app`. On Vercel it defaults to the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`); set it only for a custom domain. Never set it to a per-deployment `*-<hash>.vercel.app` address: those are frozen builds behind Vercel login, so scans would open an old version or a login page. A bare host gets `https://` added. |
@@ -62,7 +62,9 @@ Notes:
 | `prepared statement "…" already exists` | Using the pooler with prepared statements. Use the Transaction pooler URL; the client already sets `prepare: false`. |
 | Pages show their frame but the data never arrives; the database lists sessions `active` with wait event `ClientRead` | The transaction pooler stalls on pipelined queries, which the driver sends when a page runs more queries at once than it has connections. The client sets `max_pipeline: 1`; keep it. Stuck sessions clear after the statement timeout (2 minutes). |
 | Health shows `pglite-memory` on Vercel | `DATABASE_URL` is not set for that environment (Production, Preview or Development). |
-| `/admin` says no staff account exists | `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD` are not set for this environment, or the migration has not run. Set them, redeploy, and sign in. |
+| `/admin` says no staff account exists | `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD` are not set for this environment. Set them, redeploy, and sign in. |
+| The first sign-in keeps failing with "Username or password is not right…"; the server log says `ADMIN_USERNAME is not a valid username` | The value breaks the username rule (3–40 characters: letters, digits, dot, dash or underscore; an email address is refused). Change `ADMIN_USERNAME`, redeploy, and sign in with the new value. |
+| `/admin` or sign-in fails with a server error; the server log says `relation "staff_users" does not exist` | Migration 0002 has not run against this database. Run `npm run db:migrate`, then sign in again. |
 | Locked out of admin | Five wrong passwords lock a username for 15 minutes. Wait, or ask a colleague to reset your password under Staff. |
 | Empty catalogue on Supabase | Migrations ran but the seed did not: `npm run db:seed`. |
 | PDFs fail with a font error | `assets/fonts/` missing from the deployment; check `outputFileTracingIncludes` in `next.config.ts`. |

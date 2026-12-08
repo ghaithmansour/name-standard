@@ -180,7 +180,7 @@ erDiagram
 | `procurement_requests` | Each procurement analysis: inputs and the full result | Used to regenerate PDFs |
 | `recommendation_runs` | Each decision-engine run: profile and result | Audit of recommendations |
 | `report_log` | Every generated PDF, with the SHA-256 of its bytes | Report integrity trail |
-| `activity_log` | Human-readable audit trail shown on the dashboard and in admin | Index on `at desc`; `actor_id` names the staff member (set null if the account is removed), null for the system or seed |
+| `activity_log` | Human-readable audit trail shown on the dashboard and in admin | Index on `at desc`; `actor_id` names the staff member (set null if the account is removed), null for the system or seed. The text never names the staff member. The public overview leaves out kinds `staff` and `framework_draft` (draft started or discarded) |
 | `staff_users` | Staff accounts: scrypt password hash, must-change flag, disabled flag, failed-login count and lockout time | `username` unique, stored lower-case; `created_by` references the staff member who added it |
 | `staff_sessions` | Sign-in sessions | `token_hash` is the SHA-256 of the cookie token, which is never stored; unique; cascades with the user |
 
@@ -201,11 +201,11 @@ erDiagram
 ## Integrity rules
 
 - Deleting a device cascades to its specs, evidence, evaluations, dimension scores, certificates and activity. Vendors and frameworks are referenced without cascade.
-- Each device has at most one `completed` evaluation and at most one `active` certificate, and only one framework is `active`. Partial unique indexes enforce this (`evaluations_one_completed_per_device`, `certificates_one_active_per_device`, `frameworks_one_active`). `runEvaluation` and `issueCertificate` lock the device row (`SELECT … FOR UPDATE`), so concurrent requests queue rather than collide.
-- When a re-evaluation changes the awarded grade, any `active` certificate for the device becomes `superseded`, with a `certificate_events` record.
+- Each device has at most one `completed` evaluation and at most one `active` certificate, and only one framework is `active`. Partial unique indexes enforce this (`evaluations_one_completed_per_device`, `certificates_one_active_per_device`, `frameworks_one_active`). `runEvaluation` and `issueCertificate` lock the device row (`SELECT … FOR UPDATE`), so concurrent requests queue rather than collide. `runEvaluation` reads the active framework after taking that lock, so an evaluation that queued behind a publish uses the version just published. Creating a device and restoring an archived one hold a share lock on the active framework row (`FOR SHARE`), so a publish in flight and that write wait for each other instead of missing each other.
+- On a re-evaluation, each `active` certificate for the device is re-judged under its own framework version with the device's new inputs. It becomes `superseded`, with a `certificate_events` record, only if its grade under that version changed; a grade change under the active version alone supersedes nothing.
 - Issuing a certificate supersedes the device's previous active certificate in the same transaction.
 - The certificate columns `code`, `grade`, `score`, `issued_at` and `expires_at` are indexed copies of the sealed payload. Verification reports `tampered` if any copy disagrees with the payload, and the displayed values always come from the payload.
-- A device is archived (`archived_at`), never deleted through the product. Its evaluations and certificates remain, so certificates stay verifiable.
+- A device is archived (`archived_at`), never deleted through the product. Its evaluations and certificates remain, so certificates stay verifiable. Restoring a device whose evaluation is under an older framework version re-evaluates it under the active version in the same transaction.
 - `frameworks_one_draft` allows at most one `draft` framework. A draft has no `published_at`; publishing sets it. Published and retired definitions are never edited.
 - A certificate is judged under the framework version it was issued under. Re-evaluating a device after its own data changes supersedes a certificate only if its grade under that certificate's own version would change; publishing a new version never supersedes.
 - `staff_users` and `staff_sessions` are never touched by the demo reset.

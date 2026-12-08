@@ -18,6 +18,7 @@ JSON over HTTPS. All keys are camelCase; money is whole US dollars; dates are `Y
 | 403 | `demo_reset_disabled` | `POST /demo/reset` called while `ALLOW_DEMO_RESET` is not `1` |
 | 404 | `not_found` | Unknown device, evaluation, evidence, certificate, procurement analysis or report kind |
 | 409 | `not_certifiable` | Certificate requested for a device graded Basic |
+| 409 | `draft_exists` | `POST /frameworks/draft` while a draft already exists. Message: `A draft already exists. Open it or discard it first.` |
 | 409 | `confirm_replace` | Issuing would replace a valid certificate from an older framework version; `details` is `{ code, grade, framework, expiresAt }`. Repeat the request with `replace` set to that certificate's code |
 | 500 | `internal` | Unexpected server error (details are logged, not returned) |
 
@@ -134,21 +135,21 @@ Bodies for `POST /devices` and `PATCH /devices/{slug}` share one shape: `vendor`
 
 There is at most one draft. Published and retired versions are read-only.
 
-- `POST /frameworks/draft` copies the active definition into a draft with the next version label and returns `{ id, definition }`. A second draft is refused.
+- `POST /frameworks/draft` copies the active definition into a draft with the next version label and returns `{ id, definition }`. A second draft, including one started at the same moment, is refused with `409 draft_exists`.
 - `PUT /frameworks/draft` takes `{ "definition": <FrameworkDefinition> }` and returns `{ issues }`. A draft with issues can be saved but not previewed or published. `sample` is forced to `true` on every save.
-- `DELETE /frameworks/draft` discards the draft.
+- `DELETE /frameworks/draft` discards the draft and returns `{ "discarded": true }`.
 - `POST /frameworks/draft/publish` takes `{ "confirmVersion": "<draft version label>" }`, which must match. In one transaction the draft becomes active, the old active version becomes retired and every non-archived device is re-evaluated. It returns `{ version, reevaluated, counts }`. Publishing never supersedes a certificate: each stays valid until it expires, under the version it was issued under.
 
 ### Staff accounts — *write*
 
 - `POST /staff/users` takes `{ username, displayName, temporaryPassword }` and returns the new account, which must change its password at first sign-in.
-- `POST /staff/users/{id}/reset-password` takes `{ temporaryPassword }`, ends that account's sessions and requires a change at next sign-in.
-- `POST /staff/users/{id}/disable` takes `{ "disabled": boolean }`. You cannot disable your own account or the last enabled one.
+- `POST /staff/users/{id}/reset-password` takes `{ temporaryPassword }`, ends that account's sessions, requires a change at next sign-in and returns `{ "reset": true }`.
+- `POST /staff/users/{id}/disable` takes `{ "disabled": boolean }` and returns `{ "disabled": boolean }`. You cannot disable your own account or the last enabled one (`400`), even when two people disable each other at the same moment.
 - `POST /staff/password` takes `{ current, next }`, ends other sessions and sets a fresh cookie.
 
 ### POST /evaluations — *write*
 
-Body `{ "slug": "dell-latitude-7455" }`. Returns `{ evaluation, previousGrade, gradeChanged }`.
+Body `{ "slug": "dell-latitude-7455" }`. Returns `{ evaluation, previousGrade, gradeChanged, supersededCertificates }`. `gradeChanged` compares the new grade with the previous evaluation's. `supersededCertificates` lists the codes of certificates this run superseded: each active certificate is re-judged under its own framework version, so it can differ from `gradeChanged` after a publish.
 
 ### PATCH /evidence/{id} — *write*
 
@@ -158,13 +159,13 @@ Body: `{ "status": "submitted" | "pending" | "verified" | "rejected", "verifiedB
 PATCH /api/v1/evidence/cbce9146-…   { "status": "verified", "verifiedBy": "lab" }
 { "data": {
   "evidence": { "id": "cbce9146-…", "status": "verified", "verifiedBy": "lab", "level": "lab", … },
-  "reevaluation": { "previousGrade": "silver", "gradeChanged": true,
+  "reevaluation": { "previousGrade": "silver", "gradeChanged": true, "supersededCertificates": [],
     "evaluation": { "total": 84.2, "scoreBand": "gold", "awardedGrade": "gold", … } } } }
 ```
 
 ### POST /certificates — *write*
 
-Body `{ "slug": "hp-elitebook-x-g1a-14", "replace"?: "<code>" }`. Issues a certificate for the current evaluation and supersedes any active one. If the active certificate belongs to an older framework version, the request returns `409 confirm_replace` until `replace` names that certificate's code. Every certificate remains a specimen (`specimen: true`).
+Body `{ "slug": "hp-elitebook-x-g1a-14", "replace"?: "<code>" }`. Issues a certificate for the current evaluation and supersedes any active one. If the active certificate belongs to an older framework version and has not expired, the request returns `409 confirm_replace` until `replace` names that certificate's code. An expired one is replaced without asking. Every certificate remains a specimen (`specimen: true`).
 
 ```json
 { "data": { "code": "NS-2026-1204-D60C", "grade": "gold", "score": 84.2, "issuedAt": "2026-12-04",
