@@ -88,7 +88,7 @@ describe("certificates", () => {
   });
 
   test("issues a certificate that verifies as valid, whatever the code's case or spacing", async () => {
-    const c = await issueCertificate(db, STORY, "2026-12-04");
+    const c = await issueCertificate(db, STORY, { today: "2026-12-04" });
     expect(c.code).toMatch(CODE);
     expect(c).toMatchObject({ grade: "silver", score: 84.2, issuedAt: "2026-12-04", expiresAt: "2028-12-04", status: "active" });
     expect((await verifyCertificateByCode(db, c.code, "2027-01-01")).state).toBe("valid");
@@ -101,7 +101,7 @@ describe("certificates", () => {
   });
 
   test("rejecting evidence after issue supersedes the certificate", async () => {
-    const c = await issueCertificate(db, "lenovo-thinkpad-p14s-gen6-amd", "2026-12-04");
+    const c = await issueCertificate(db, "lenovo-thinkpad-p14s-gen6-amd", { today: "2026-12-04" });
     const d = (await getDevice(db, "lenovo-thinkpad-p14s-gen6-amd"))!;
     const sheet = d.evidence.find((e) => e.type === "spec_sheet")!;
     const r = await updateEvidence(db, sheet.id, { status: "rejected" });
@@ -110,13 +110,13 @@ describe("certificates", () => {
   });
 
   test("a stored payload edited outside the platform is reported as tampered", async () => {
-    const c = await issueCertificate(db, "hp-zbook-ultra-g1a-14", "2026-12-04");
+    const c = await issueCertificate(db, "hp-zbook-ultra-g1a-14", { today: "2026-12-04" });
     await db.update(schema.certificates).set({ payload: { ...c.payload, score: 99 } }).where(eq(schema.certificates.code, c.code));
     expect((await verifyCertificateByCode(db, c.code, "2027-01-01")).state).toBe("tampered");
   });
 
   test("a certificate column edited outside the platform is reported as tampered, and the view shows the sealed values", async () => {
-    const c = await issueCertificate(db, "asus-expertbook-p5-p5405csa", "2026-12-04");
+    const c = await issueCertificate(db, "asus-expertbook-p5-p5405csa", { today: "2026-12-04" });
     await db.update(schema.certificates).set({ grade: "platinum", score: 99.9 }).where(eq(schema.certificates.code, c.code));
     const v = await verifyCertificateByCode(db, c.code, "2027-01-01");
     expect(v.state).toBe("tampered");
@@ -124,8 +124,8 @@ describe("certificates", () => {
   });
 
   test("re-issuing supersedes the previous certificate; revoking is reported", async () => {
-    const first = await issueCertificate(db, "dell-latitude-7455", "2026-12-04");
-    const second = await issueCertificate(db, "dell-latitude-7455", "2026-12-05");
+    const first = await issueCertificate(db, "dell-latitude-7455", { today: "2026-12-04" });
+    const second = await issueCertificate(db, "dell-latitude-7455", { today: "2026-12-05" });
     expect(second.code).not.toBe(first.code);
     expect((await verifyCertificateByCode(db, first.code, "2027-01-01")).state).toBe("superseded");
     await revokeCertificate(db, second.code, "Demo revocation");
@@ -143,7 +143,7 @@ describe("integrity constraints", () => {
     const [ev] = await db.select().from(schema.evaluations).where(eq(schema.evaluations.status, "completed")).limit(1);
     const { id: _id, createdAt: _c, ...copy } = ev;
     await expect(db.insert(schema.evaluations).values(copy)).rejects.toThrow();
-    const cert = await issueCertificate(db, "lenovo-thinkpad-p14s-gen6-amd", "2026-12-04");
+    const cert = await issueCertificate(db, "lenovo-thinkpad-p14s-gen6-amd", { today: "2026-12-04" });
     const [row] = await db.select().from(schema.certificates).where(eq(schema.certificates.code, cert.code));
     const { id: _cid, createdAt: _cc, ...certCopy } = row;
     await expect(db.insert(schema.certificates).values({ ...certCopy, code: "NS-2026-1204-DUPE" })).rejects.toThrow();

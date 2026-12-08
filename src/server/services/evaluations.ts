@@ -3,7 +3,7 @@ import { evaluateDevice } from "@/engine/evaluate";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { EvaluationResult, GradeKey } from "@/engine/types";
 import type { Db } from "../db/client";
-import { activityLog, certificateEvents, certificates, devices, deviceSpecs, dimensionScores, evaluations, evidence } from "../db/schema";
+import { activityLog, certificateEvents, certificates, devices, deviceSpecs, dimensionScores, evaluations, evidence, frameworks } from "../db/schema";
 import { NotFoundError } from "../errors";
 import { getActiveFramework } from "./frameworks";
 import { toEvidenceLevels, toSpecSnapshot } from "./mappers";
@@ -12,12 +12,13 @@ export type StoredEvaluation = EvaluationResult & { id: string; deviceSlug: stri
 
 /**
  * Evaluate a device against the active framework using its current specs and evidence.
- * Supersedes the previous evaluation; if the awarded grade changed, the active certificate
- * no longer reflects the device and is marked superseded.
+ * Supersedes the previous evaluation. Each active certificate is then re-judged under its own
+ * framework version (never the new one); it is superseded only if its grade under that version changed.
  */
 export async function runEvaluation(
   db: Db,
   slug: string,
+  opts: { actorId?: string } = {},
 ): Promise<{ evaluation: EvaluationResult & { id: string }; previousGrade: GradeKey | null; gradeChanged: boolean }> {
   const [found] = await db.select({ id: devices.id }).from(devices).where(eq(devices.slug, slug)).limit(1);
   if (!found) throw new NotFoundError(`Device ${slug} was not found.`);
@@ -65,19 +66,22 @@ export async function runEvaluation(
     const previousGrade = previous?.awardedGrade ?? null;
     const gradeChanged = previousGrade !== null && previousGrade !== result.awardedGrade;
 
-    if (gradeChanged) {
-      const active = await tx
-        .select({ id: certificates.id, code: certificates.code })
-        .from(certificates)
-        .where(and(eq(certificates.deviceId, device.id), eq(certificates.status, "active")));
-      for (const c of active) {
-        await tx.update(certificates).set({ status: "superseded" }).where(eq(certificates.id, c.id));
-        await tx.insert(certificateEvents).values({
-          certificateId: c.id,
-          kind: "superseded",
-          detail: `Grade changed from ${GRADE_LABEL[previousGrade!]} to ${GRADE_LABEL[result.awardedGrade]} on re-evaluation`,
-        });
-      }
+    const active = await tx
+      .select({ id: certificates.id, payload: certificates.payload, definition: frameworks.definition })
+      .from(certificates)
+      .innerJoin(evaluations, eq(evaluations.id, certificates.evaluationId))
+      .innerJoin(frameworks, eq(frameworks.id, evaluations.frameworkId))
+      .where(and(eq(certificates.deviceId, device.id), eq(certificates.status, "active")));
+    for (const c of active) {
+      const own = evaluateDevice(input, c.definition).awardedGrade;
+      if (own === c.payload.grade) continue;
+      await tx.update(certificates).set({ status: "superseded" }).where(eq(certificates.id, c.id));
+      await tx.insert(certificateEvents).values({
+        certificateId: c.id,
+        kind: "superseded",
+        detail: `Grade under ${c.definition.code} ${c.definition.version} changed from ${GRADE_LABEL[c.payload.grade]} to ${GRADE_LABEL[own]} on re-evaluation`,
+        actorId: opts.actorId,
+      });
     }
 
     const band = result.scoreBand !== result.awardedGrade ? ` (score in the ${GRADE_LABEL[result.scoreBand]} range)` : "";
@@ -87,6 +91,7 @@ export async function runEvaluation(
       text: gradeChanged
         ? `${device.name} re-evaluated: ${GRADE_LABEL[previousGrade!]} → ${GRADE_LABEL[result.awardedGrade]}, score ${result.total.toFixed(1)}`
         : `${device.name} evaluated: ${result.total.toFixed(1)}, ${GRADE_LABEL[result.awardedGrade]}${band}`,
+      actorId: opts.actorId,
     });
 
     return { evaluation: { ...result, id: row.id }, previousGrade, gradeChanged };

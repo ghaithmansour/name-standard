@@ -50,6 +50,8 @@ export interface CertificateView {
   expiresAt: string;
   status: "active" | "superseded" | "revoked";
   fingerprint: string;
+  /** The framework version this certificate was judged under, e.g. "NSF 1.0". */
+  framework: string;
   payload: CertificatePayload;
 }
 
@@ -81,6 +83,7 @@ export function toCertificateView(c: typeof certificates.$inferSelect): Certific
     expiresAt: c.payload.expiresAt,
     status: c.status,
     fingerprint: c.fingerprint,
+    framework: `${c.payload.frameworkCode} ${c.payload.frameworkVersion}`,
     payload: c.payload,
   };
 }

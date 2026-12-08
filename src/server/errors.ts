@@ -20,3 +20,14 @@ export class NotCertifiableError extends Error {
     this.name = "NotCertifiableError";
   }
 }
+
+/** Issuing would replace a certificate from an older framework version; staff must confirm. */
+export class ConfirmReplaceError extends Error {
+  constructor(
+    message: string,
+    public details: { code: string; grade: string; framework: string; expiresAt: string },
+  ) {
+    super(message);
+    this.name = "ConfirmReplaceError";
+  }
+}

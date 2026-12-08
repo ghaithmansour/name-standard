@@ -16,6 +16,8 @@ export const deviceListQuery = z.object({
 
 export const slugBody = z.object({ slug });
 
+export const certificateBody = slugBody.extend({ replace: z.string().trim().max(40).optional() });
+
 export const compareBody = z.object({
   slugs: z
     .array(slug)

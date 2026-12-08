@@ -15,7 +15,7 @@ export interface EvidencePatch {
 const STATUS_TEXT = { submitted: "submitted", pending: "pending review", rejected: "rejected" } as const;
 
 /** Change an evidence item's status, then re-evaluate the device so its grade reflects the evidence. */
-export async function updateEvidence(db: Db, id: string, patch: EvidencePatch): Promise<{ evidence: EvidenceRow; reevaluation: Awaited<ReturnType<typeof runEvaluation>> }> {
+export async function updateEvidence(db: Db, id: string, patch: EvidencePatch, actorId?: string): Promise<{ evidence: EvidenceRow; reevaluation: Awaited<ReturnType<typeof runEvaluation>> }> {
   if (patch.status === "verified" && !patch.verifiedBy) throw new ValidationError("Say who verified the evidence: manufacturer, lab or name_standard.");
 
   const [row] = await db
@@ -38,8 +38,9 @@ export async function updateEvidence(db: Db, id: string, patch: EvidencePatch): 
     kind: "evidence",
     deviceId: updated.deviceId,
     text: `${row.deviceName}: ${updated.title.replace(/^Demo evidence — /, "")} ${what}`,
+    actorId,
   });
 
-  const reevaluation = await runEvaluation(db, row.deviceSlug);
+  const reevaluation = await runEvaluation(db, row.deviceSlug, { actorId });
   return { evidence: toEvidenceRow(updated), reevaluation };
 }

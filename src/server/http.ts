@@ -4,7 +4,7 @@ import { CompareError } from "@/engine/compare";
 import { readSessionToken, sameOrigin } from "./auth/cookies";
 import { getStaffBySession, type Staff } from "./auth/staff";
 import { getDb } from "./db/client";
-import { NotCertifiableError, NotFoundError, ValidationError } from "./errors";
+import { ConfirmReplaceError, NotCertifiableError, NotFoundError, ValidationError } from "./errors";
 
 /** An error with an explicit HTTP status and machine-readable code. */
 export class ApiError extends Error {
@@ -31,6 +31,7 @@ export function errorResponse(err: unknown): Response {
     return Response.json(errorBody("invalid_request", err.message), { status: 400 });
   }
   if (err instanceof NotFoundError) return Response.json(errorBody("not_found", err.message), { status: 404 });
+  if (err instanceof ConfirmReplaceError) return Response.json(errorBody("confirm_replace", err.message, err.details), { status: 409 });
   if (err instanceof NotCertifiableError) return Response.json(errorBody("not_certifiable", err.message), { status: 409 });
   console.error("[api] unhandled error", err);
   return Response.json(errorBody("internal", "Something went wrong on the server. Try again, and check the server log if it persists."), { status: 500 });
