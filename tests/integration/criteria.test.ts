@@ -5,6 +5,7 @@ import * as schema from "@/server/db/schema";
 import { NotFoundError, ValidationError } from "@/server/errors";
 import { getDevice } from "@/server/services/devices";
 import { updateEvidence } from "@/server/services/evidence";
+import * as frameworksModule from "@/server/services/frameworks";
 import * as evaluationsModule from "@/server/services/evaluations";
 import { issueCertificate } from "@/server/services/certificates";
 import { createDraft, discardDraft, getDraft, gradeChangeSummary, listFrameworks, previewDraft, publishDraft, saveDraft } from "@/server/services/criteria";
@@ -162,6 +163,52 @@ describe("criteria drafts", () => {
     expect((await db.select({ n: count() }).from(schema.evaluations).where(eq(schema.evaluations.frameworkId, id)))[0].n).toBe(0);
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
     expect(logs.some((l) => l.text.includes("published"))).toBe(false);
+  });
+});
+
+/** Simulates a publish landing between a save/discard finding the draft and acting on it. */
+async function publishBehindTheirBack() {
+  await db.update(schema.frameworks).set({ status: "retired" }).where(eq(schema.frameworks.status, "active"));
+  await db.update(schema.frameworks).set({ status: "active", publishedAt: new Date() }).where(eq(schema.frameworks.status, "draft"));
+}
+
+describe("a draft that was published meanwhile", () => {
+  test("saving never rewrites the row that just became active", async () => {
+    const { id, definition } = await createDraft(db, actor);
+    const [before] = await db.select().from(schema.frameworks).where(eq(schema.frameworks.id, id));
+    const real = frameworksModule.getActiveFramework;
+    const spy = vi.spyOn(frameworksModule, "getActiveFramework").mockImplementationOnce(async (d) => {
+      await publishBehindTheirBack();
+      return real(d);
+    });
+    try {
+      await expect(saveDraft(db, actor, { ...structuredClone(definition), name: "Rewritten", version: "9.9" })).rejects.toBeInstanceOf(NotFoundError);
+    } finally {
+      spy.mockRestore();
+    }
+    const [after] = await db.select().from(schema.frameworks).where(eq(schema.frameworks.id, id));
+    expect(after.status).toBe("active");
+    expect(after.checksum).toBe(before.checksum);
+    expect(after.version).toBe("1.1");
+    expect(after.definition).toEqual(before.definition);
+  });
+
+  test("discarding never deletes the row that just became active", async () => {
+    const { id } = await createDraft(db, actor);
+    const real = db.transaction.bind(db);
+    const spy = vi.spyOn(db, "transaction").mockImplementationOnce(async (fn, cfg) => {
+      await publishBehindTheirBack();
+      return real(fn, cfg);
+    });
+    try {
+      await expect(discardDraft(db, actor)).rejects.toBeInstanceOf(NotFoundError);
+    } finally {
+      spy.mockRestore();
+    }
+    const [row] = await db.select().from(schema.frameworks).where(eq(schema.frameworks.id, id));
+    expect(row.status).toBe("active");
+    const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
+    expect(logs.some((l) => l.text.includes("discarded"))).toBe(false);
   });
 });
 

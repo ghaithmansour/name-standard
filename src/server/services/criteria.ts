@@ -89,17 +89,21 @@ export async function saveDraft(db: Db, actor: Staff, input: FrameworkDefinition
     .where(and(eq(frameworks.code, definition.code), eq(frameworks.version, definition.version), ne(frameworks.id, draft.id)))
     .limit(1);
   if (clash) throw new ValidationError(`Version ${definition.version} is already published. Choose a new version.`);
-  await db
+  // Only a row that is still a draft may be written: a publish can land between the lookup and here.
+  const saved = await db
     .update(frameworks)
     .set({ code: definition.code, version: definition.version, name: definition.name, definition, checksum: frameworkChecksum(definition) })
-    .where(eq(frameworks.id, draft.id));
+    .where(and(eq(frameworks.id, draft.id), eq(frameworks.status, "draft")))
+    .returning({ id: frameworks.id });
+  if (saved.length === 0) throw new NotFoundError(NO_DRAFT);
   return { issues: await issuesFor(db, definition, draft.id) };
 }
 
 export async function discardDraft(db: Db, actor: Staff): Promise<void> {
   const draft = await requireDraft(db);
   await db.transaction(async (tx) => {
-    await tx.delete(frameworks).where(eq(frameworks.id, draft.id));
+    const removed = await tx.delete(frameworks).where(and(eq(frameworks.id, draft.id), eq(frameworks.status, "draft"))).returning({ id: frameworks.id });
+    if (removed.length === 0) throw new NotFoundError(NO_DRAFT);
     await tx.insert(activityLog).values({ kind: "framework", text: `${actor.displayName} discarded draft v${draft.version}`, actorId: actor.id });
   });
 }
