@@ -109,3 +109,25 @@ test("after a new criteria version, issuing asks before replacing the older-vers
     await resetDemo();
   }
 });
+
+test("staff re-run an evaluation from the device page", async ({ page }) => {
+  await page.goto(`/admin/devices/${SLUG}`);
+  const hallmark = page.getByRole("region", { name: /Hallmark/ });
+  await hallmark.getByRole("button", { name: "Re-run evaluation" }).click();
+  await expect(page.getByText(/Evaluation re-run: score 84\.2, Silver\. Nothing changed\./)).toBeVisible();
+  await expect(hallmark.getByTestId("awarded-grade")).toHaveText("Silver");
+});
+
+test("staff reset the demo data after confirming, which undoes their changes", async ({ page }) => {
+  await page.goto("/admin/certificates");
+  await page.getByRole("region", { name: "Evidence queue" }).getByRole("listitem").filter({ hasText: "HP EliteBook X G1a" }).getByRole("button", { name: "Verify by lab" }).click();
+  await expect(page.getByText(/Silver → Gold/)).toBeVisible();
+  const grade = async () => (await (await page.request.get(`/api/v1/devices/${SLUG}`)).json()).data.awardedGrade;
+  expect(await grade()).toBe("gold");
+
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Reset demo data" }).click();
+  await page.getByRole("dialog", { name: "Reset the demo data?" }).getByRole("button", { name: "Reset demo data" }).click();
+  await expect(page.getByText("Demo data restored. Staff accounts are unchanged.")).toBeVisible();
+  expect(await grade()).toBe("silver");
+});
