@@ -5,6 +5,8 @@ import type { FrameworkDefinition, GateDef, Normalizer } from "../types";
 export type FrameworkIssue = { path: string; message: string };
 
 const KEY_PATTERN = /^[a-z0-9_]+$/;
+const specField = (name: unknown) =>
+  typeof name === "string" && Object.hasOwn(SPEC_FIELDS, name) ? SPEC_FIELDS[name as keyof typeof SPEC_FIELDS] : undefined;
 const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n);
 const isNum = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const inScoreRange = (n: unknown) => isNum(n) && n >= 0 && n <= 100;
@@ -42,14 +44,14 @@ function checkGate(g: GateDef, path: string, out: FrameworkIssue[]) {
       if (!inScoreRange(g.min)) add("min", "The minimum must be between 0 and 100.");
       break;
     case "spec_min":
-      if (SPEC_FIELDS[g.field]?.kind !== "number") add("field", "A minimum gate needs a numeric spec field.");
+      if (specField(g.field)?.kind !== "number") add("field", "A minimum gate needs a numeric spec field.");
       if (!isNum(g.min)) add("min", "Enter a minimum value.");
       break;
     case "spec_true":
-      if (SPEC_FIELDS[g.field]?.kind !== "boolean") add("field", "A must-be-true gate needs a yes/no spec field.");
+      if (specField(g.field)?.kind !== "boolean") add("field", "A must-be-true gate needs a yes/no spec field.");
       break;
     case "spec_in": {
-      const kind = SPEC_FIELDS[g.field]?.kind;
+      const kind = specField(g.field)?.kind;
       if (kind !== "enum" && kind !== "text") add("field", "An allowed-values gate needs a choice or text spec field.");
       if (!Array.isArray(g.values) || g.values.length === 0) add("values", "Pick at least one allowed value.");
       break;
@@ -101,12 +103,12 @@ export function validateFramework(def: FrameworkDefinition, ctx: { publishedVers
       else seenKeys.add(c.key);
       if (typeof c.label !== "string" || c.label.trim() === "") add(`${p}.label`, "Give this criterion a label.");
       if (!isInt(c.weight) || c.weight < 0) add(`${p}.weight`, "Criterion weight must be a whole number, 0 or more.");
-      const field = SPEC_FIELDS[c.field];
+      const field = specField(c.field);
       if (!field) add(`${p}.field`, "Choose a spec field from the list.");
       else if (!NORMALIZERS_FOR[field.kind].includes(c.normalizer?.kind))
         add(`${p}.normalizer.kind`, `"${c.normalizer?.kind}" does not suit the ${field.label} field. Choose ${NORMALIZERS_FOR[field.kind].join(", ")}.`);
       if (c.normalizer) checkNormalizer(c.normalizer, `${p}.normalizer`, out);
-      if (c.appliesTo !== undefined && c.appliesTo.length === 0)
+      if (c.appliesTo != null && c.appliesTo.length === 0)
         add(`${p}.appliesTo`, "Pick at least one category, or leave this criterion applying to all.");
     });
   });

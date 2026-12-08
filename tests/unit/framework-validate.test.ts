@@ -40,6 +40,32 @@ describe("validateFramework", () => {
     expect(paths(d)).toContain("dimensions.0.criteria.0.field");
   });
 
+  it("flags a field named after an inherited property", () => {
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      const d = clone();
+      (d.dimensions[0].criteria[0] as { field: string }).field = name;
+      expect(paths(d)).toContain("dimensions.0.criteria.0.field");
+    }
+  });
+
+  it("returns issues and never throws on malformed drafts", () => {
+    const mutations: ((d: FrameworkDefinition) => void)[] = [
+      (d) => { d.dimensions = []; },
+      (d) => { d.grades = []; },
+      (d) => { (d.dimensions[0].criteria[0].normalizer as { kind: string }).kind = "bogus"; },
+      (d) => { d.dimensions[0].criteria[0].weight = NaN; },
+      (d) => { d.dimensions[0].criteria[0].weight = 2.5; },
+      (d) => { (d.dimensions[0].criteria[0] as unknown as { appliesTo: null }).appliesTo = null; },
+    ];
+    for (const m of mutations) {
+      const d = clone();
+      m(d);
+      let issues: unknown[] = [];
+      expect(() => { issues = validateFramework(d, ctx); }).not.toThrow();
+      if (m !== mutations[5]) expect(issues.length).toBeGreaterThan(0);
+    }
+  });
+
   it("flags a boolean field with a log normaliser", () => {
     const d = clone();
     d.dimensions[2].criteria[1].normalizer = { kind: "log", min: 1, max: 10 };
