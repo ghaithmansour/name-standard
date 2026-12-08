@@ -1,6 +1,6 @@
 # Staff admin: login, device catalogue and scoring criteria — design
 
-Date: 2026-12-08 · Status: for approval · Builds on `2026-12-04-name-standard-platform-design.md`
+Date: 2026-12-08 · Status: approved 2026-12-08 · Builds on `2026-12-04-name-standard-platform-design.md`
 
 ## 1. Intent
 
@@ -147,8 +147,8 @@ Page layouts and component breakdown inside admin; server actions vs. API routes
 2. Demo reset only when `ALLOW_DEMO_RESET=1`, off in production by default.
 3. Staff can add evidence items (not only decide them), since running the catalogue day to day needs it.
 4. Slug set on the create form and fixed once the device exists.
-8. Issuing over a valid older-version certificate is allowed after a confirmation naming what it replaces (one active certificate per device stays).
-9. The "sample criteria" flag is locked on in the criteria editor, so criteria and certificates never disagree about being samples.
 5. Lockout after 5 failures for 15 minutes; sessions 12 h idle / 7 days absolute; passwords ≥ 12 characters.
 6. First account from `ADMIN_USERNAME` / `ADMIN_INITIAL_PASSWORD`, must change password at first sign-in.
 7. Publishing re-evaluates all non-archived devices inside the publish transaction (17 devices today; revisit if the catalogue grows into the thousands).
+8. Issuing over a valid older-version certificate is allowed after a confirmation naming what it replaces (one active certificate per device stays).
+9. The "sample criteria" flag is locked on in the criteria editor, so criteria and certificates never disagree about being samples.
