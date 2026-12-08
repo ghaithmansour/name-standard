@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { and, asc, count, eq, isNull, ne } from "drizzle-orm";
+import { and, asc, count, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { sha256Hex } from "@/engine/canonical";
 import type { Db } from "../db/client";
 import { activityLog, staffSessions, staffUsers } from "../db/schema";
@@ -152,16 +152,25 @@ export async function signIn(
   if (user.lockedUntil && user.lockedUntil > now) return null;
 
   if (!passwordOk) {
-    const failed = user.failedLogins + 1;
-    const lock = failed >= LOCKOUT_ATTEMPTS;
+    // Counted in SQL so parallel wrong attempts cannot overwrite each other's increments.
+    const lockedUntil = new Date(now.getTime() + LOCKOUT_MS);
     await db
       .update(staffUsers)
-      .set({ failedLogins: lock ? 0 : failed, lockedUntil: lock ? new Date(now.getTime() + LOCKOUT_MS) : user.lockedUntil })
+      .set({
+        failedLogins: sql`CASE WHEN ${staffUsers.failedLogins} + 1 >= ${LOCKOUT_ATTEMPTS} THEN 0 ELSE ${staffUsers.failedLogins} + 1 END`,
+        lockedUntil: sql`CASE WHEN ${staffUsers.failedLogins} + 1 >= ${LOCKOUT_ATTEMPTS} THEN ${lockedUntil.toISOString()}::timestamptz ELSE ${staffUsers.lockedUntil} END`,
+      })
       .where(eq(staffUsers.id, user.id));
     return null;
   }
 
-  await db.update(staffUsers).set({ failedLogins: 0, lockedUntil: null, lastLoginAt: now }).where(eq(staffUsers.id, user.id));
+  // Refuse if a lock was set while the password was being checked.
+  const updated = await db
+    .update(staffUsers)
+    .set({ failedLogins: 0, lockedUntil: null, lastLoginAt: now })
+    .where(and(eq(staffUsers.id, user.id), or(isNull(staffUsers.lockedUntil), lte(staffUsers.lockedUntil, now))))
+    .returning({ id: staffUsers.id });
+  if (updated.length === 0) return null;
   const token = await startSession(db, user.id, now);
   await log(db, user.id, `${user.displayName} signed in`);
   return { staff: toStaff(user), token };

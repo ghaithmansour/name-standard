@@ -59,6 +59,14 @@ describe("sign-in and sessions", () => {
     expect(await signIn(db, "ada", PW, after(16 * MIN))).not.toBeNull();
   });
 
+  test("parallel wrong attempts still lock the account", async () => {
+    const db = await createTestDb();
+    await addStaff(db);
+    await Promise.all(Array.from({ length: 10 }, () => signIn(db, "ada", "wrong password here", T0)));
+    expect(await signIn(db, "ada", PW, after(MIN))).toBeNull();
+    expect(await signIn(db, "ada", PW, after(16 * MIN))).not.toBeNull();
+  });
+
   test("a session ends after 12 hours idle and after 7 days even when active", async () => {
     const db = await createTestDb();
     await addStaff(db);
@@ -67,8 +75,10 @@ describe("sign-in and sessions", () => {
     expect(await getStaffBySession(db, idle.token, after(11 * HOUR + 13 * HOUR))).toBeNull();
 
     const active = (await signIn(db, "ada", PW, T0))!;
-    for (let h = 11; h <= 6 * 24 + 11; h += 11) expect(await getStaffBySession(db, active.token, after(h * HOUR))).not.toBeNull();
-    // still within 12 hours of the last touch, but past 7 days from sign-in
+    for (let h = 11; h <= 7 * 24 - 2; h += 11) expect(await getStaffBySession(db, active.token, after(h * HOUR))).not.toBeNull();
+    expect(await getStaffBySession(db, active.token, after(7 * DAY - HOUR))).not.toBeNull();
+    expect(await getStaffBySession(db, active.token, after(7 * DAY - MIN))).not.toBeNull();
+    // only 1 h 2 min since the last touch, so only the 7-day absolute limit can end it
     expect(await getStaffBySession(db, active.token, after(7 * DAY + MIN))).toBeNull();
   });
 });
