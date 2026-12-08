@@ -129,3 +129,24 @@ describe("SPEC_FIELDS", () => {
     expect(Object.keys(SPEC_FIELDS)).toHaveLength(28);
   });
 });
+
+describe("accepted values of an allowed-values gate", () => {
+  const withValues = (values: string[]) => {
+    const d = clone();
+    const k = d.grades[1].gates.findIndex((g) => g.kind === "spec_in");
+    (d.grades[1].gates[k] as { values: string[] }).values = values;
+    return { d, path: `grades.1.gates.${k}.values` };
+  };
+
+  it("rejects blank, untrimmed and empty value lists", () => {
+    for (const values of [["pluton", ""], ["pluton "], [" pluton"], []]) {
+      const { d, path } = withValues(values);
+      expect(paths(d)).toContain(path);
+    }
+  });
+
+  it("accepts clean values", () => {
+    const { d } = withValues(["pluton", "dtpm2"]);
+    expect(validateFramework(d, ctx)).toEqual([]);
+  });
+});

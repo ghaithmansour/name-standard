@@ -109,3 +109,8 @@ export function addGate(def: FrameworkDefinition, gradeIndex: number, kind: Gate
 export function removeGate(def: FrameworkDefinition, gradeIndex: number, gateIndex: number): FrameworkDefinition {
   return { ...def, grades: def.grades.map((g, i) => (i === gradeIndex ? { ...g, gates: g.gates.filter((_, k) => k !== gateIndex) } : g)) };
 }
+
+/** "a, b ,," -> ["a", "b"]: each value trimmed, empty ones dropped. */
+export function parseValueList(text: string): string[] {
+  return text.split(",").map((s) => s.trim()).filter((s) => s !== "");
+}

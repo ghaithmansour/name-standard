@@ -54,6 +54,8 @@ function checkGate(g: GateDef, path: string, out: FrameworkIssue[]) {
       const kind = specField(g.field)?.kind;
       if (kind !== "enum" && kind !== "text") add("field", "An allowed-values gate needs a choice or text spec field.");
       if (!Array.isArray(g.values) || g.values.length === 0) add("values", "Pick at least one allowed value.");
+      else if (g.values.some((x) => typeof x !== "string" || x.trim() === "" || x !== x.trim()))
+        add("values", "Remove blank values and spaces around values. A value with extra spaces matches no device.");
       break;
     }
     case "evidence":

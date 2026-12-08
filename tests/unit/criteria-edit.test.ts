@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addCriterion, addGate, changeField, moveCriterion, setAt } from "@/components/admin/criteria/edit";
+import { addCriterion, addGate, changeField, moveCriterion, parseValueList, setAt } from "@/components/admin/criteria/edit";
 import { NSF_1_0 } from "@/engine/frameworks/nsf-1.0";
 
 const clone = () => structuredClone(NSF_1_0);
@@ -40,5 +40,13 @@ describe("criteria edit helpers", () => {
     expect(added[0]).toMatchObject({ weight: 0, field: "cpuCores", normalizer: { kind: "linear", min: 0, max: 1 } });
     const g = addGate(def, 2, "spec_true");
     expect(g.grades[2].gates.length).toBe(def.grades[2].gates.length + 1);
+  });
+});
+
+describe("parseValueList", () => {
+  it("trims each value and drops empty ones", () => {
+    expect(parseValueList("LPDDR5x ,LPDDR5")).toEqual(["LPDDR5x", "LPDDR5"]);
+    expect(parseValueList(",")).toEqual([]);
+    expect(parseValueList(" a, ,b ,")).toEqual(["a", "b"]);
   });
 });

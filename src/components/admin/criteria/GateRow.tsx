@@ -4,6 +4,8 @@ import { CheckChips, TextField } from "@/components/hallmark/fields";
 import { EVIDENCE_LEVEL_LABEL, EVIDENCE_TYPE_LABEL } from "@/engine/labels";
 import { SPEC_FIELDS, type FieldKind } from "@/engine/spec-fields";
 import { DIMENSION_ORDER, EVIDENCE_TYPES, type EvidenceType, type GateDef, type SpecSnapshot } from "@/engine/types";
+import { useState } from "react";
+import { parseValueList } from "./edit";
 import { fieldId, Group, NumField, SelectField, type Errors } from "./inputs";
 
 export const GATE_KIND_LABEL: Record<GateDef["kind"], string> = {
@@ -80,7 +82,7 @@ export function GateRow({ path, gate, number, errors, onChange, onRemove }: { pa
               onChange={(values) => onChange({ ...gate, values })}
             />
           ) : (
-            <TextField id={fieldId(`${path}.values-text`)} label="Accepted values" value={gate.values.join(", ")} hint="Separate values with commas." onChange={(v) => onChange({ ...gate, values: v.split(",").map((s) => s.trimStart()) })} />
+            <ValuesText path={`${path}.values-text`} values={gate.values} onChange={(values) => onChange({ ...gate, values })} />
           )}
         </Group>
       )}
@@ -99,3 +101,20 @@ export function GateRow({ path, gate, number, errors, onChange, onRemove }: { pa
   );
 }
 
+
+/** Comma-separated values. The raw text stays as typed; the gate stores each value trimmed, without empties. */
+function ValuesText({ path, values, onChange }: { path: string; values: string[]; onChange: (v: string[]) => void }) {
+  const [text, setText] = useState(values.join(", "));
+  return (
+    <TextField
+      id={fieldId(path)}
+      label="Accepted values"
+      value={text}
+      hint="Separate values with commas. Spaces around a value are ignored."
+      onChange={(t) => {
+        setText(t);
+        onChange(parseValueList(t));
+      }}
+    />
+  );
+}
