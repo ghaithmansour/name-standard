@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { SYMBOL } from "@/components/hallmark/marks";
 import { notify } from "@/components/shell/Notices";
 import { GRADE_LABEL } from "@/engine/labels";
@@ -19,7 +20,15 @@ export interface CertificateFacts {
   expiresAt: string;
   status: "active" | "superseded" | "revoked";
   fingerprint: string;
+  /** The framework version the certificate was judged under, e.g. "NSF 1.0". */
+  framework: string;
 }
+
+interface ReplaceDetails {
+  code: string;
+}
+
+const isReplaceDetails = (d: unknown): d is ReplaceDetails => typeof d === "object" && d !== null && typeof (d as ReplaceDetails).code === "string";
 
 interface EvaluationReply {
   evaluation: { awardedGrade: GradeKey; total: number };
@@ -33,10 +42,13 @@ const failure = (e: unknown, what: string) => (e instanceof ApiClientError ? e.m
  * The Hallmark column's working parts: the strip, the certificate panel and the actions.
  * Issuing a certificate strikes the grade into the strip (punch drop, recoil, flash) unless the
  * visitor prefers reduced motion. Keyed by evaluation on the page, so a re-grade resets it.
+ * In "public" mode the actions are absent; only the download links remain.
  */
 export function HallmarkConsole({
+  mode,
   slug,
   grade,
+  evaluationFramework,
   certifiable,
   notCertifiableReason,
   maker,
@@ -48,8 +60,10 @@ export function HallmarkConsole({
   specimenNotice,
   children,
 }: {
+  mode: "public" | "staff";
   slug: string;
   grade: GradeKey;
+  evaluationFramework: string;
   certifiable: boolean;
   notCertifiableReason: string | null;
   maker: string;
@@ -66,6 +80,7 @@ export function HallmarkConsole({
   const [busy, setBusy] = useState<"issue" | "rerun" | null>(null);
   const [issued, setIssued] = useState<CertificateFacts | null>(null);
   const [animating, setAnimating] = useState(false);
+  const [replacing, setReplacing] = useState<{ message: string; code: string } | null>(null);
   const stripRef = useRef<SVGSVGElement>(null);
   const struckRef = useRef<SVGGElement>(null);
   const flashRef = useRef<SVGCircleElement>(null);
@@ -73,7 +88,9 @@ export function HallmarkConsole({
 
   const cert = certificate ?? issued;
   const expired = cert ? cert.expiresAt < today : false;
-  const valid = cert !== null && cert.status === "active" && !expired && cert.grade === grade;
+  const valid = cert !== null && cert.status === "active" && !expired;
+  const olderVersion = valid && cert.framework !== evaluationFramework;
+  const staff = mode === "staff";
   const shown = cert ?? lastCertificate;
   const state: StripState = !certifiable ? "assessment" : valid ? "struck" : "ready";
   const year = Number((valid && cert ? cert.issuedAt : today).slice(0, 4));
@@ -98,15 +115,21 @@ export function HallmarkConsole({
     setAnimating(false);
   }
 
-  async function issue() {
+  async function issue(replace?: string) {
     setBusy("issue");
     try {
-      const next = await apiFetch<CertificateFacts>("/api/v1/certificates", { method: "POST", body: JSON.stringify({ slug }) });
+      const next = await apiFetch<CertificateFacts>("/api/v1/certificates", { method: "POST", body: JSON.stringify(replace ? { slug, replace } : { slug }) });
+      setReplacing(null);
       await strike(next);
       notify(`${GRADE_LABEL[next.grade]} certificate ${next.code} issued.`);
       startTransition(() => router.refresh());
     } catch (e) {
-      notify(failure(e, "Issuing the certificate"), "warn");
+      if (e instanceof ApiClientError && e.status === 409 && e.code === "confirm_replace" && isReplaceDetails(e.details)) {
+        setReplacing({ message: e.message, code: e.details.code });
+      } else {
+        setReplacing(null);
+        notify(failure(e, "Issuing the certificate"), "warn");
+      }
     } finally {
       setBusy(null);
     }
@@ -136,7 +159,7 @@ export function HallmarkConsole({
       : "Not available"
     : shown.status === "revoked"
       ? "Revoked"
-      : shown.status === "superseded" || (shown.status === "active" && shown.grade !== grade)
+      : shown.status === "superseded"
         ? "Superseded"
         : expired
           ? "Expired"
@@ -161,8 +184,13 @@ export function HallmarkConsole({
               />
             </div>
           )}
-          <HallmarkStrip grade={grade} maker={maker} vendor={vendor} year={year} state={state} stripRef={stripRef} struckRef={struckRef} flashRef={flashRef} />
+          <HallmarkStrip grade={valid && cert ? cert.grade : grade} maker={maker} vendor={vendor} year={year} state={state} stripRef={stripRef} struckRef={struckRef} flashRef={flashRef} />
         </div>
+        {olderVersion && cert && (
+          <p className="mt-3 mb-0 text-[13px] text-ink-2" data-testid="cross-version">
+            Certified {GRADE_LABEL[cert.grade]} under {cert.framework} · scores {GRADE_LABEL[grade]} under {evaluationFramework}
+          </p>
+        )}
         {children}
       </div>
 
@@ -208,24 +236,31 @@ export function HallmarkConsole({
             </a>
           </p>
         )}
-        {lapsed && certifiable && <p className="mt-0 mb-3 text-[13px] text-copper">This certificate no longer stands for the device. Issue a new one for its current {GRADE_LABEL[grade]} grade.</p>}
+        {lapsed && certifiable && (
+          <p className="mt-0 mb-3 text-[13px] text-copper">
+            This certificate no longer stands for the device.{staff && ` Issue a new one for its current ${GRADE_LABEL[grade]} grade.`}
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2.5 max-[559px]:*:flex-[1_1_100%]">
-          {valid ? (
+          {valid && (
             <a href={`/api/v1/reports/certificate?code=${encodeURIComponent(cert!.code)}`} download className="btn btn-plate">
               Download certificate PDF
             </a>
-          ) : (
-            <button type="button" className="btn btn-plate" onClick={issue} disabled={!certifiable || busy !== null} aria-describedby={!certifiable ? "issue-reason" : undefined}>
+          )}
+          {staff && (!valid || olderVersion) && (
+            <button type="button" className={`btn ${valid ? "btn-line" : "btn-plate"}`} onClick={() => issue()} disabled={!certifiable || busy !== null} aria-describedby={!certifiable ? "issue-reason" : undefined}>
               {busy === "issue" ? "Issuing…" : "Issue certificate"}
             </button>
           )}
           <a href={`/api/v1/reports/evaluation?slug=${encodeURIComponent(slug)}`} download className="btn btn-line">
             Download evaluation PDF
           </a>
-          <button type="button" className="btn btn-line" onClick={rerun} disabled={busy !== null}>
-            {busy === "rerun" ? "Re-running…" : "Re-run evaluation"}
-          </button>
+          {staff && (
+            <button type="button" className="btn btn-line" onClick={rerun} disabled={busy !== null}>
+              {busy === "rerun" ? "Re-running…" : "Re-run evaluation"}
+            </button>
+          )}
         </div>
         {!certifiable && notCertifiableReason && (
           <p id="issue-reason" className="mt-2.5 mb-0 text-[13.5px] text-ink-2">
@@ -234,6 +269,17 @@ export function HallmarkConsole({
         )}
         {shown && <p className="mt-3 mb-0 text-[12.5px] leading-snug text-ink-3">{specimenNotice}</p>}
       </div>
+      {staff && (
+        <ConfirmDialog
+          open={replacing !== null}
+          title="Replace the current certificate?"
+          body={<p>{replacing?.message}</p>}
+          confirmLabel="Issue and replace"
+          busy={busy === "issue"}
+          onConfirm={() => replacing && issue(replacing.code)}
+          onCancel={() => setReplacing(null)}
+        />
+      )}
     </div>
   );
 }

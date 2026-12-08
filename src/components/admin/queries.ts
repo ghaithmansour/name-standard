@@ -3,6 +3,8 @@ import { desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { activityLog, certificates, devices, frameworks, staffUsers } from "@/server/db/schema";
 import { listEvidenceQueue } from "@/components/certify/queries";
+import type { CertificateFacts } from "@/components/device/HallmarkConsole";
+import { toCertificateView, type CertificateView } from "@/server/services/devices";
 
 /** Reads for the staff admin overview and activity pages. */
 
@@ -34,3 +36,12 @@ export async function getOverviewCounts(db: Db) {
   ]);
   return { inCatalogue, archived, awaitingDecision: queue.length, activeCertificates, hasDraft: drafts > 0 };
 }
+
+/** The most recent certificate of any status, to explain a superseded or revoked one when none is active. */
+export async function latestCertificate(db: Db, deviceId: string): Promise<CertificateView | null> {
+  const [row] = await db.select().from(certificates).where(eq(certificates.deviceId, deviceId)).orderBy(desc(certificates.createdAt)).limit(1);
+  return row ? toCertificateView(row) : null;
+}
+
+export const certificateFacts = (c: CertificateView | null): CertificateFacts | null =>
+  c && { code: c.code, grade: c.grade, score: c.score, issuedAt: c.issuedAt, expiresAt: c.expiresAt, status: c.status, fingerprint: c.fingerprint, framework: c.framework };

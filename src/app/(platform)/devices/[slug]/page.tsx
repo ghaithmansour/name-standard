@@ -1,4 +1,3 @@
-import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +6,8 @@ import { CriteriaTrace, DimensionLedger } from "@/components/device/AssayLedger"
 import { makerMark } from "@/components/device/bands";
 import { EvidenceActions } from "@/components/device/EvidenceActions";
 import { GradePath } from "@/components/device/GradePath";
-import { HallmarkConsole, type CertificateFacts } from "@/components/device/HallmarkConsole";
+import { certificateFacts as facts, latestCertificate } from "@/components/admin/queries";
+import { HallmarkConsole } from "@/components/device/HallmarkConsole";
 import { RerunEvaluation } from "@/components/device/RerunEvaluation";
 import { SpecimenTicket } from "@/components/device/SpecimenTicket";
 import { ScoreScale } from "@/components/hallmark/ScoreScale";
@@ -15,22 +15,11 @@ import { AddToCompare } from "@/components/shell/CompareTray";
 import { SPECIMEN_NOTICE } from "@/engine/certificate";
 import { EVIDENCE_TYPE_LABEL, GRADE_LABEL } from "@/engine/labels";
 import { bandRange, fmtDate } from "@/lib/format";
-import type { Db } from "@/server/db/client";
-import { certificates } from "@/server/db/schema";
 import { gradeBands, pageDb } from "@/server/page-data";
 import { todayIso } from "@/server/services/certificates";
-import { getDevice, toCertificateView, type CertificateView, type EvidenceRow } from "@/server/services/devices";
+import { getDevice, type EvidenceRow } from "@/server/services/devices";
 
 const loadDevice = cache(async (slug: string) => getDevice(await pageDb(), slug));
-
-/** The most recent certificate of any status, to explain a superseded or revoked one when none is active. */
-async function latestCertificate(db: Db, deviceId: string): Promise<CertificateView | null> {
-  const [row] = await db.select().from(certificates).where(eq(certificates.deviceId, deviceId)).orderBy(desc(certificates.createdAt)).limit(1);
-  return row ? toCertificateView(row) : null;
-}
-
-const facts = (c: CertificateView | null): CertificateFacts | null =>
-  c && { code: c.code, grade: c.grade, score: c.score, issuedAt: c.issuedAt, expiresAt: c.expiresAt, status: c.status, fingerprint: c.fingerprint };
 
 export async function generateMetadata({ params }: PageProps<"/devices/[slug]">): Promise<Metadata> {
   const device = await loadDevice((await params).slug);
@@ -168,6 +157,8 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
           {e ? (
             <HallmarkConsole
               key={e.id}
+              mode="public"
+              evaluationFramework={`${e.frameworkCode} ${e.frameworkVersion}`}
               slug={device.slug}
               grade={e.awardedGrade}
               certifiable={e.certifiable}
