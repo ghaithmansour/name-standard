@@ -11,9 +11,14 @@ JSON over HTTPS. All keys are camelCase; money is whole US dollars; dates are `Y
 | HTTP | `code` | When |
 |---|---|---|
 | 400 | `invalid_request` | Body or query failed validation, malformed JSON, invalid comparison (fewer than 2, more than 4, duplicates or an unknown device), or out-of-range procurement values |
-| 401 | `passcode_required` | `DEMO_PASSCODE` is set and a write request lacks a matching `x-demo-passcode` header |
+| 401 | `staff_session_required` | A *write* request has no valid staff session. Message: `Sign in to staff admin to do this.` |
+| 401 | `sign_in_failed` | Sign-in failed. One message for an unknown username, a wrong password, a disabled account and a locked account |
+| 403 | `password_change_required` | The account must change its temporary password first; only password change and sign-out are allowed |
+| 403 | `cross_site_request` | `Origin` is present and differs from the request host |
+| 403 | `demo_reset_disabled` | `POST /demo/reset` called while `ALLOW_DEMO_RESET` is not `1` |
 | 404 | `not_found` | Unknown device, evaluation, evidence, certificate, procurement analysis or report kind |
 | 409 | `not_certifiable` | Certificate requested for a device graded Basic |
+| 409 | `confirm_replace` | Issuing would replace a valid certificate from an older framework version; `details` is `{ code, grade, framework, expiresAt }`. Repeat the request with `replace` set to that certificate's code |
 | 500 | `internal` | Unexpected server error (details are logged, not returned) |
 
 Validation errors list each problem in `details`:
@@ -23,17 +28,41 @@ Validation errors list each problem in `details`:
   "details": [{ "path": "slugs", "message": "Choose at least 2 devices to compare." }] } }
 ```
 
-**Write protection:** endpoints marked *write* require the header `x-demo-passcode: <DEMO_PASSCODE>` when that environment variable is set.
+## Staff session
+
+Every endpoint marked *write* needs a signed-in staff session. The old shared demo passcode (`DEMO_PASSCODE`, header `x-demo-passcode`) has been removed and is ignored.
+
+- `POST /staff/login` with `{ "username", "password" }` sets the cookie `ns_staff` (`HttpOnly`, `Path=/`, `SameSite=Lax`, `Max-Age=604800`, plus `Secure` in production) and returns `{ "data": { "mustChangePassword": boolean } }`. The cookie holds a random token; the database stores only its SHA-256 hash.
+- Sessions end after 12 hours idle or 7 days absolute, on sign-out, when the account is disabled, and when its password changes or is reset.
+- Five failed attempts on a username lock it for 15 minutes. Every failure returns the same `401 sign_in_failed`: `Username or password is not right, or the account is locked. Try again in 15 minutes or ask a colleague.`
+- Passwords are at least 12 characters.
+- On a write request, if `Origin` is present it must match the request host, otherwise `403 cross_site_request`. Requests without `Origin` (scripts, `curl`) pass this check but still need the cookie.
+- An account flagged `must_change_password` (a new account, a reset, or the bootstrap account) gets `403 password_change_required` on everything except `POST /staff/password` and `POST /staff/logout`.
+- First account: while `staff_users` is empty and `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD` are set, signing in with those values creates the account with `must_change_password`. Afterwards the variables are ignored.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Liveness, database mode and active framework |
-| GET | `/devices` | Device catalogue with current score and grade |
+| GET | `/devices` | Device catalogue with current score and grade (archived devices are not listed) |
+| POST | `/devices` | *write.* Create a device and evaluate it |
 | GET | `/devices/{slug}` | Device detail: specs, evidence, evaluation trace, certificate |
+| PATCH | `/devices/{slug}` | *write.* Edit a device; re-scores it when a scored field changes |
+| POST | `/devices/{slug}/archive` | *write.* Archive or restore a device |
 | GET | `/devices/{slug}/evidence` | Evidence items for a device |
+| POST | `/devices/{slug}/evidence` | *write.* Add an evidence item (status Submitted) |
 | GET | `/frameworks/active` | Active framework, including its full definition and checksum |
+| POST | `/frameworks/draft` | *write.* Create the draft from the active version |
+| PUT | `/frameworks/draft` | *write.* Save the draft; returns validation `issues` |
+| DELETE | `/frameworks/draft` | *write.* Discard the draft |
+| POST | `/frameworks/draft/publish` | *write.* Publish the draft |
+| POST | `/staff/login` | Sign in (sets the session cookie) |
+| POST | `/staff/logout` | *write.* Sign out |
+| POST | `/staff/password` | *write.* Change your own password |
+| POST | `/staff/users` | *write.* Add a staff account |
+| POST | `/staff/users/{id}/disable` | *write.* Disable or re-enable an account |
+| POST | `/staff/users/{id}/reset-password` | *write.* Set a temporary password |
 | POST | `/evaluations` | *write.* Re-run the evaluation for a device |
 | GET | `/evaluations/{id}` | A stored evaluation |
 | PATCH | `/evidence/{id}` | *write.* Change evidence status; the device is re-graded |
@@ -44,7 +73,7 @@ Validation errors list each problem in `details`:
 | POST | `/recommendations` | Decision engine: ranked shortlist for a profile (sample rules) |
 | POST | `/procurement/analyze` | Budget fit and cost of ownership for a purchase; stored for reporting |
 | GET | `/reports/{kind}` | PDF: `evaluation?slug=`, `comparison?slugs=a,b,c`, `procurement?id=`, `certificate?code=` |
-| POST | `/demo/reset` | *write.* Restore the seed data |
+| POST | `/demo/reset` | *write.* Restore the seed data; only when `ALLOW_DEMO_RESET=1` |
 
 ### GET /health
 
@@ -75,6 +104,7 @@ Returns the summary fields above, plus:
 - `model`, `os`, `config` and `releaseYear`
 - the price, with `priceDate`, `priceSourceUrl` and `priceNote`
 - `spec`: every specification value, with `sourceUrls` and `confidence`
+- `summary`: the device's descriptive summary, or `null`
 - `evidence[]`
 - `evaluation`: the full trace, described below
 - `certificate`: the active certificate, or `null`
@@ -91,13 +121,38 @@ The `evaluation` object contains:
 | `dataGaps[]` | Criteria with missing data |
 | Identity fields | `frameworkCode`, `frameworkVersion`, `frameworkChecksum`, `inputHash` |
 
+### Catalogue (devices) — *write*
+
+Bodies for `POST /devices` and `PATCH /devices/{slug}` share one shape: `vendor` (`{ id }` of an existing vendor, or `{ name, website?, country? }` to add one), `name`, `model`, `category`, `releaseYear`, `os`, `config?`, `priceUsd`, `priceDate` (`YYYY-MM`), `priceSourceUrl?`, `priceNote?`, `summary?` and `spec` (every specification value, with at least one source URL and a confidence). `POST` also takes `slug`, which is set once and never changes: a `slug` in a `PATCH` body is a 400. Links must be `http` or `https`.
+
+- `POST /devices` returns `{ slug, evaluation }`; the new device is evaluated under the active framework in the same transaction.
+- `PATCH /devices/{slug}` returns `{ scoredChange, before, after }`. `scoredChange` is true when a scored field or the category changed; the device is then re-evaluated in the same transaction, and `before` and `after` are each `{ score, grade }` (`before` is `null` if the device had no evaluation). When nothing scored changed, `before` and `after` are `null` and no evaluation runs.
+- `POST /devices/{slug}/archive` takes `{ "archived": true | false }` and returns `{ slug, archived }`. Devices are archived, never deleted: an archived device leaves the catalogue, compare, decide and procure, but keeps its evaluations, and its certificates stay verifiable until they expire or are revoked.
+- `POST /devices/{slug}/evidence` takes `{ type, title?, issuer?, url?, sha256?, notes? }` and returns `{ evidence, reevaluation }`.
+
+### Criteria drafts — *write*
+
+There is at most one draft. Published and retired versions are read-only.
+
+- `POST /frameworks/draft` copies the active definition into a draft with the next version label and returns `{ id, definition }`. A second draft is refused.
+- `PUT /frameworks/draft` takes `{ "definition": <FrameworkDefinition> }` and returns `{ issues }`. A draft with issues can be saved but not previewed or published. `sample` is forced to `true` on every save.
+- `DELETE /frameworks/draft` discards the draft.
+- `POST /frameworks/draft/publish` takes `{ "confirmVersion": "<draft version label>" }`, which must match. In one transaction the draft becomes active, the old active version becomes retired and every non-archived device is re-evaluated. It returns `{ version, reevaluated, counts }`. Publishing never supersedes a certificate: each stays valid until it expires, under the version it was issued under.
+
+### Staff accounts — *write*
+
+- `POST /staff/users` takes `{ username, displayName, temporaryPassword }` and returns the new account, which must change its password at first sign-in.
+- `POST /staff/users/{id}/reset-password` takes `{ temporaryPassword }`, ends that account's sessions and requires a change at next sign-in.
+- `POST /staff/users/{id}/disable` takes `{ "disabled": boolean }`. You cannot disable your own account or the last enabled one.
+- `POST /staff/password` takes `{ current, next }`, ends other sessions and sets a fresh cookie.
+
 ### POST /evaluations — *write*
 
 Body `{ "slug": "dell-latitude-7455" }`. Returns `{ evaluation, previousGrade, gradeChanged }`.
 
 ### PATCH /evidence/{id} — *write*
 
-Body: `{ "status": "submitted" | "pending" | "verified" | "rejected", "verifiedBy"?: "manufacturer" | "lab" | "name_standard" }`. A `verifiedBy` value is required when `status` is `verified`. The device is re-evaluated immediately. If its grade changes, any active certificate becomes `superseded`.
+Body: `{ "status": "submitted" | "pending" | "verified" | "rejected", "verifiedBy"?: "manufacturer" | "lab" | "name_standard" }`. A `verifiedBy` value is required when `status` is `verified`. The device is re-evaluated immediately. Each active certificate is checked against its own framework version's criteria; it becomes `superseded` only if its grade under that version would now differ.
 
 ```json
 PATCH /api/v1/evidence/cbce9146-…   { "status": "verified", "verifiedBy": "lab" }
@@ -109,7 +164,7 @@ PATCH /api/v1/evidence/cbce9146-…   { "status": "verified", "verifiedBy": "lab
 
 ### POST /certificates — *write*
 
-Body `{ "slug": "hp-elitebook-x-g1a-14" }`. Issues a certificate for the current evaluation and supersedes any active one.
+Body `{ "slug": "hp-elitebook-x-g1a-14", "replace"?: "<code>" }`. Issues a certificate for the current evaluation and supersedes any active one. If the active certificate belongs to an older framework version, the request returns `409 confirm_replace` until `replace` names that certificate's code. Every certificate remains a specimen (`specimen: true`).
 
 ```json
 { "data": { "code": "NS-2026-1204-D60C", "grade": "gold", "score": 84.2, "issuedAt": "2026-12-04",
@@ -209,4 +264,4 @@ Returns `application/pdf` with `content-disposition: attachment; filename="name-
 
 ### POST /demo/reset — *write*
 
-Truncates all tables and reloads the seed. Returns `{ "data": { "reset": true } }`.
+Truncates the catalogue tables and reloads the seed. Staff accounts and sessions are never touched. Returns `{ "data": { "reset": true } }`, or `403 demo_reset_disabled` unless `ALLOW_DEMO_RESET=1`.

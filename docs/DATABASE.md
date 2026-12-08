@@ -16,6 +16,9 @@ erDiagram
   devices ||--o{ certificates : "holds"
   certificates ||--o{ certificate_events : "history"
   devices ||--o{ activity_log : "appears in"
+  staff_users ||--o{ staff_sessions : "signs in with"
+  staff_users ||--o{ activity_log : "acts in"
+  staff_users ||--o{ certificate_events : "acts in"
 
   vendors {
     uuid id PK
@@ -36,6 +39,7 @@ erDiagram
     int price_usd
     text price_date
     text price_source_url
+    timestamptz archived_at
   }
   device_specs {
     uuid device_id PK,FK
@@ -58,6 +62,7 @@ erDiagram
     framework_status status
     jsonb definition
     text checksum
+    timestamptz published_at "null while a draft"
   }
   evidence {
     uuid id PK
@@ -107,6 +112,7 @@ erDiagram
     text kind
     timestamptz at
     text detail
+    uuid actor_id FK
   }
   procurement_requests {
     uuid id PK
@@ -135,6 +141,26 @@ erDiagram
     text kind
     text text
     uuid device_id FK
+    uuid actor_id FK
+  }
+  staff_users {
+    uuid id PK
+    text username UK
+    text display_name
+    text password_hash
+    bool must_change_password
+    timestamptz disabled_at
+    int failed_logins
+    timestamptz locked_until
+    timestamptz last_login_at
+    uuid created_by FK
+  }
+  staff_sessions {
+    uuid id PK
+    text token_hash UK
+    uuid user_id FK
+    timestamptz expires_at
+    timestamptz last_seen_at
   }
 ```
 
@@ -143,18 +169,20 @@ erDiagram
 | Table | Purpose | Notes |
 |---|---|---|
 | `vendors` | Manufacturers | `slug` unique |
-| `devices` | Catalogue entry: model, category, OS, indicative price with date and source | `slug` unique; index on `category` |
+| `devices` | Catalogue entry: model, category, OS, indicative price with date and source | `slug` unique; index on `category`; `archived_at` is set for archived devices (never deleted) |
 | `device_specs` | One row per device. Typed columns for every value the framework scores, plus descriptive fields (SoC, GPU, display, battery test) | `source_urls text[]` is required; `confidence` high, medium or low |
-| `frameworks` | Versioned evaluation frameworks; `definition` holds the full rules as JSON | Unique `(code, version)`; exactly one `active` |
+| `frameworks` | Versioned evaluation frameworks; `definition` holds the full rules as JSON | Unique `(code, version)`; exactly one `active` and at most one `draft`; `published_at` is null until published |
 | `evidence` | Spec sheets, security attestations and NPU benchmarks per device, with status and verifier | `demo = true` marks illustrative records |
 | `evaluations` | Every evaluation run: input snapshot, input hash, full result trace, score band and awarded grade | Status `completed` or `superseded`; index `(device_id, created_at desc)` |
 | `dimension_scores` | Normalised per-dimension results for querying and analytics | PK `(evaluation_id, dimension_key)` |
 | `certificates` | Issued certificates with payload and SHA-256 fingerprint | `code` unique; status `active`, `superseded` or `revoked` |
-| `certificate_events` | Certificate history: issued, superseded, revoked, verified_lookup | Cascades with the certificate |
+| `certificate_events` | Certificate history: issued, superseded, revoked, verified_lookup | Cascades with the certificate; `actor_id` names the staff member, null for the system |
 | `procurement_requests` | Each procurement analysis: inputs and the full result | Used to regenerate PDFs |
 | `recommendation_runs` | Each decision-engine run: profile and result | Audit of recommendations |
 | `report_log` | Every generated PDF, with the SHA-256 of its bytes | Report integrity trail |
-| `activity_log` | Human-readable audit trail shown on the dashboard | Index on `at desc` |
+| `activity_log` | Human-readable audit trail shown on the dashboard and in admin | Index on `at desc`; `actor_id` names the staff member (set null if the account is removed), null for the system or seed |
+| `staff_users` | Staff accounts: scrypt password hash, must-change flag, disabled flag, failed-login count and lockout time | `username` unique, stored lower-case; `created_by` references the staff member who added it |
+| `staff_sessions` | Sign-in sessions | `token_hash` is the SHA-256 of the cookie token, which is never stored; unique; cascades with the user |
 
 ## Enumerations
 
@@ -177,6 +205,10 @@ erDiagram
 - When a re-evaluation changes the awarded grade, any `active` certificate for the device becomes `superseded`, with a `certificate_events` record.
 - Issuing a certificate supersedes the device's previous active certificate in the same transaction.
 - The certificate columns `code`, `grade`, `score`, `issued_at` and `expires_at` are indexed copies of the sealed payload. Verification reports `tampered` if any copy disagrees with the payload, and the displayed values always come from the payload.
+- A device is archived (`archived_at`), never deleted through the product. Its evaluations and certificates remain, so certificates stay verifiable.
+- `frameworks_one_draft` allows at most one `draft` framework. A draft has no `published_at`; publishing sets it. Published and retired definitions are never edited.
+- A certificate is judged under the framework version it was issued under. Re-evaluating a device after its own data changes supersedes a certificate only if its grade under that certificate's own version would change; publishing a new version never supersedes.
+- `staff_users` and `staff_sessions` are never touched by the demo reset.
 - Monetary values are whole US dollars (`integer`). Scores are `numeric(5,1)`; contributions are `numeric(6,2)`.
 
 ## Migrations
@@ -186,6 +218,8 @@ npm run db:generate   # after editing schema.ts: writes drizzle/NNNN_*.sql
 npm run db:migrate    # applies pending migrations to DATABASE_URL (or the embedded DB)
 ```
 
+Migration `0002_staff_admin.sql` adds `staff_users` and `staff_sessions`; `devices.archived_at`; `actor_id` on `activity_log` and `certificate_events` (both `ON DELETE SET NULL`); makes `frameworks.published_at` nullable with no default; and creates the partial unique index `frameworks_one_draft`. It changes no existing rows. Run it against Supabase before deploying the code that needs it.
+
 Embedded databases migrate themselves on first connection. Supabase is migrated explicitly, so concurrent serverless cold starts never race on DDL.
 
 ## Seed data
@@ -193,4 +227,4 @@ Embedded databases migrate themselves on first connection. Supabase is migrated 
 - `data/devices-research.json`: 18 researched devices with sources and confidence notes. `scripts/import-devices.ts` maps free-text research fields to the scored enumerations and writes `src/server/db/seed/devices.data.ts`.
 - 17 devices are seeded. The NVIDIA DGX Spark is excluded because it has no NPU: GPU-class AI systems are out of scope for NSF v1.0 and planned for a v1.1 criteria set.
 - `src/server/db/seed/evidence.data.ts` sets evidence states so the catalogue shows every part of the grading mechanism. See `docs/METHODOLOGY.md` for the resulting grades.
-- `npm run db:seed` seeds an empty database; `npm run db:seed -- --reset` or `POST /api/v1/demo/reset` truncates everything and reloads.
+- `npm run db:seed` seeds an empty database; `npm run db:seed -- --reset` or `POST /api/v1/demo/reset` (only with `ALLOW_DEMO_RESET=1`) truncates the catalogue tables and reloads. Staff accounts and sessions are kept.

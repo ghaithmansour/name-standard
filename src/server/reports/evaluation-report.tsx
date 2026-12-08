@@ -118,7 +118,7 @@ export function EvaluationReport({ device, generatedAt }: { device: DeviceDetail
             ]}
             rows={device.evidence}
           />
-          <Text style={s.note}>Items titled "Demo evidence" are illustrative records for this demonstration, not real lab documents.</Text>
+          <Text style={s.note}>Items titled &quot;Demo evidence&quot; are illustrative records for this demonstration, not real lab documents.</Text>
         </View>
 
         <Text style={s.h2} break>

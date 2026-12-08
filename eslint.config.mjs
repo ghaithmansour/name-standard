@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Working notes and review artefacts, not source.
+    ".superpowers/**",
   ]),
 ]);
 

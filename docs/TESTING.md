@@ -8,7 +8,6 @@ npm run test:coverage    # same, with a coverage report
 npm run typecheck        # route type generation + TypeScript
 npm run build            # production build (also validates route handler types)
 npm run test:e2e         # browser end-to-end tests (Playwright, installed Chrome, in-memory database)
-E2E_DEMO_PASSCODE=demo npx playwright test tests/e2e/passcode.spec.ts   # passcode behaviour
 ```
 
 Integration tests use a fresh in-memory Postgres (PGlite) per suite. It is migrated with the real SQL migrations and seeded with the real device data, so no external services are needed. On Windows, `npm test` goes through `scripts/run-vitest.mjs`, which starts Vitest from the canonical-case path. Without it, a lower-case drive letter makes Vitest load itself twice.
@@ -20,7 +19,7 @@ Integration tests use a fresh in-memory Postgres (PGlite) per suite. It is migra
 | Engines (`src/engine`) | Unit tests with hand-computed expectations and small fixture frameworks | The scoring, grading and cost formulas are the product; every rule is pinned by an exact number |
 | Database | Migration and constraint tests on real Postgres semantics | Enums, unique keys and cascades behave as in production |
 | Services | Integration tests through the real database | Re-grading, certificate supersession and tamper detection span several tables |
-| API | Handlers called directly with `Request` objects | Status codes, error envelope, validation and passcode behaviour |
+| API | Handlers called directly with `Request` objects | Status codes, error envelope, validation, staff session and Origin checks |
 | Reports | Render all four PDFs; check the PDF header, size and audit log; route headers | Reports are a deliverable; rendering must not regress |
 | Documentation | Generated framework tables compared against the framework data | The methodology document cannot drift from the code |
 
@@ -44,19 +43,31 @@ Development followed test-first practice: each behaviour's test was written and 
 | `integration/seed` | 10–20 devices, each with sources, three evidence items and one completed evaluation; ≥ 4 distinct grades; at least one device held below its band; one active framework with a matching checksum; demo reset restores state |
 | `integration/services` | One completed evaluation, one active certificate and one active framework enforced by the database; a certificate column edited outside the platform is reported as tampered; filters; device detail (EliteBook X G1a: 84.2, Gold band, Silver awarded); evidence verification re-grades Silver → Gold; certificate valid, case-insensitive, expired, superseded after evidence rejection, tampered after a payload edit, superseded on re-issue, revoked; Basic not certifiable; dashboard totals |
 | `integration/analysis` | Candidates and OS family; 4-device comparison; unknown device; government Gold-minimum profile; procurement persisted |
-| `integration/api` | Every endpoint's success path; 400 for invalid category, comparisons, quantity 0, malformed JSON; 404 for unknown resources; 401 without passcode; 409 for Basic; re-grading through PATCH; demo reset |
+| `integration/api` | Every endpoint's success path; 400 for invalid category, comparisons, quantity 0, malformed JSON; 404 for unknown resources; 401 `staff_session_required` on every write without a session; 409 for Basic; re-grading through PATCH; demo reset (403 unless `ALLOW_DEMO_RESET=1`) |
 | `integration/reports` | All four PDFs render (valid header, > 2 KB), embed the logo artwork and are logged; unknown subjects 404; route returns `application/pdf` as an attachment |
 | `unit/db-client` | The Postgres client never pipelines (`max_pipeline: 1`) or prepares statements, and closes idle sockets: Supabase's transaction pooler stalls on pipelined queries |
+| `unit/password` | scrypt hashing: round trip, per-user salt, encoded parameters, 12-character minimum |
+| `unit/cookies` | Session cookie attributes (`HttpOnly`, `SameSite=Lax`, `Max-Age=604800`, `Secure` in production), token reading, Origin check |
+| `unit/safe-next` | The sign-in return link only accepts paths inside `/admin` |
+| `unit/framework-validate` | Draft validation: weights sum to 100, each dimension has a weighted criterion, band minimums descend, normaliser ranges, enum maps, gate fields, hand-edited drafts never throw |
+| `unit/criteria-edit`, `unit/device-form`, `unit/score-scale`, `unit/evidence-message`, `unit/hallmark-view`, `unit/format` | Pure helpers behind the admin forms and views |
+| `integration/staff` | Bootstrap from `ADMIN_*`, sign-in, atomic lockout after 5 failures, session idle and absolute expiry, disabling, password change and reset end sessions, never disabling yourself or the last account |
+| `integration/staff-api` | Staff routes: sign-in cookie, one error for every failure, forced password change allows only change and sign-out, cross-site refusal |
+| `integration/catalogue`, `integration/catalogue-api` | Create, edit, archive and evidence: scored edits re-score in the same transaction, non-scored ones do not, slugs fixed, slug races, http(s) links only, archived devices out of the public views |
+| `integration/criteria`, `integration/criteria-api` | One draft at a time, validation issues, preview counts, atomic publish with typed confirmation, published rows never rewritten, `sample` forced on |
+| `integration/cross-version` | A certificate is judged under its own framework version; publishing never supersedes; issuing over an older-version certificate needs `confirm_replace` |
 | `unit/public-base-url` | Certificate QR links: `PUBLIC_BASE_URL` (a bare host gets https), else the Vercel production domain, else localhost |
 
 ## Latest results
 
-Run on 4 Dec 2026 (Node 26, Windows 11):
+Run on 8 Dec 2026 (Node 26, Windows 11):
 
 ```
-Test Files  23 passed (23)
-     Tests  155 passed (155)
+Test Files  37 passed (37)
+     Tests  280 passed (280)
 ```
+
+`npm run typecheck` and `npm run build` are clean, and `npm run lint` reports 0 errors (10 warnings). The coverage table below is from the 4 Dec 2026 run and has not been re-measured.
 
 Coverage (`npm run test:coverage`):
 
@@ -78,7 +89,7 @@ The lower database figure comes from the Supabase (postgres-js) connection branc
 
 ## End-to-end tests (Playwright)
 
-The tests drive the installed Chrome against `next dev` on an in-memory database. Each spec restores the seed data first.
+The tests drive the installed Chrome against `next dev` on an in-memory database. Specs that change data restore the seed data first.
 
 | Spec | What it proves |
 |---|---|
@@ -92,9 +103,13 @@ The tests drive the installed Chrome against `next dev` on an in-memory database
 | `procure` | Budget fit and best value; procurement PDF; inline validation |
 | `reports` | All four PDF generators; report log |
 | `demo-flow` | The whole investor demo in one pass: overview → held back → verified → Gold → certificate → public verification → comparison → recommendation → procurement → PDF |
-| `passcode` | With `DEMO_PASSCODE` set: writes prompt for it, a wrong passcode is rejected, the right one succeeds; reading needs none |
+| `admin-login` | Signed-out `/admin` lands on sign-in; a wrong password gives the generic error; staff sign in, see their name and sign out; admin pages are `noindex` |
+| `admin-devices` | Add a device and see it in the public catalogue with a grade; inline field errors; a scored edit warns and re-scores; a non-scored edit does not; archive and restore; slug locked; list search |
+| `admin-criteria` | Draft, raise the Gold minimum, preview grade changes and publish; a draft with bad weights saves but cannot be previewed; discard |
+| `admin-certify` | Evidence queue re-grades a device; issue and revoke; public pages offer no write actions; add evidence; archive and restore; confirm before replacing an older-version certificate; re-run an evaluation; demo reset after confirming |
+| `public-read-only` | No public page has a write control; write APIs refuse visitors; an archived device's page says it was withdrawn |
 
-Latest run (4 Dec 2026): **33 passed** (default run, 1.9 min) and **2 passed** (passcode run).
+Latest run (8 Dec 2026): **57 passed** (1.8 min). The browser tests sign in with a staff account created from `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD` (set in `playwright.config.ts`), and run with `ALLOW_DEMO_RESET=1`.
 
 The browser suite runs against `next dev` with in-memory PGlite. Production rendering against Supabase was checked separately with `next build && next start` on the real database: every page completed with its data in 0.4–2.4 s over three rounds. Before the `max_pipeline` fix, Overview and Devices never finished.
 
