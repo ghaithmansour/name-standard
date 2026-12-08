@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   date,
   doublePrecision,
@@ -40,6 +41,32 @@ export const frameworkStatus = pgEnum("framework_status", ["draft", "active", "r
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const score = (name: string) => numeric(name, { precision: 5, scale: 1, mode: "number" });
 
+export const staffUsers = pgTable("staff_users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Always stored lower-case. */
+  username: text("username").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
+  disabledAt: timestamp("disabled_at", { withTimezone: true }),
+  failedLogins: integer("failed_logins").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  createdBy: uuid("created_by").references((): AnyPgColumn => staffUsers.id),
+});
+
+export const staffSessions = pgTable("staff_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tokenHash: text("token_hash").notNull().unique(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => staffUsers.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const vendors = pgTable("vendors", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
@@ -65,6 +92,7 @@ export const devices = pgTable(
     priceSourceUrl: text("price_source_url"),
     priceNote: text("price_note"),
     summary: text("summary"),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("devices_slug_key").on(t.slug), index("devices_category_idx").on(t.category)],
@@ -128,12 +156,14 @@ export const frameworks = pgTable(
     status: frameworkStatus("status").notNull(),
     definition: jsonb("definition").$type<FrameworkDefinition>().notNull(),
     checksum: text("checksum").notNull(),
-    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("frameworks_code_version_key").on(t.code, t.version),
     // Exactly one framework can be active at a time.
     uniqueIndex("frameworks_one_active").on(t.status).where(sql`status = 'active'`),
+    // At most one draft can exist at a time.
+    uniqueIndex("frameworks_one_draft").on(t.status).where(sql`status = 'draft'`),
   ],
 );
 
@@ -236,6 +266,7 @@ export const certificateEvents = pgTable("certificate_events", {
   kind: text("kind").$type<"issued" | "superseded" | "revoked" | "verified_lookup">().notNull(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   detail: text("detail"),
+  actorId: uuid("actor_id").references(() => staffUsers.id, { onDelete: "set null" }),
 });
 
 export const procurementRequests = pgTable("procurement_requests", {
@@ -275,6 +306,7 @@ export const activityLog = pgTable(
     kind: text("kind").notNull(),
     text: text("text").notNull(),
     deviceId: uuid("device_id").references(() => devices.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id").references(() => staffUsers.id, { onDelete: "set null" }),
   },
   (t) => [index("activity_log_at_idx").on(t.at.desc())],
 );

@@ -21,6 +21,7 @@ export async function seedDatabase(db: Db): Promise<{ devices: number; evaluatio
     status: "active",
     definition: NSF_1_0,
     checksum: frameworkChecksum(NSF_1_0),
+    publishedAt: new Date(),
   });
   await db.insert(activityLog).values({ kind: "framework", text: `${NSF_1_0.name} v${NSF_1_0.version} published (sample criteria)` });
 
