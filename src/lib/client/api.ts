@@ -18,7 +18,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const e = body?.error ?? {};
-    if (res.status === 401 && e.code === "staff_session_required") {
+    if (res.status === 401 && e.code === "staff_session_required" && !location.pathname.startsWith("/admin/login")) {
       window.location.assign("/admin/login?next=" + encodeURIComponent(location.pathname + location.search));
     }
     throw new ApiClientError(res.status, e.code ?? "internal", e.message ?? "The request failed. Try again.", e.details);

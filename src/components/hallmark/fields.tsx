@@ -90,6 +90,7 @@ export function TextField({
   autoComplete = "off",
   className = "",
   placeholder,
+  type = "text",
 }: {
   id: string;
   label: ReactNode;
@@ -103,6 +104,7 @@ export function TextField({
   autoComplete?: string;
   className?: string;
   placeholder?: string;
+  type?: "text" | "password";
 }) {
   return (
     <div className={className}>
@@ -118,6 +120,7 @@ export function TextField({
         <input
           id={id}
           name={id}
+          type={type}
           className="field max-[759px]:text-[16px]"
           style={{ paddingLeft: prefix ? `${11 + prefix.length * 8 + 4}px` : undefined, paddingRight: suffix ? `${11 + suffix.length * 7.5 + 4}px` : undefined }}
           value={value}
