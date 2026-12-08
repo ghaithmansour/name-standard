@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { resetDemo, signInAsStaff } from "./helpers";
+import { expect, request, test } from "@playwright/test";
+import { resetDemo, signInAsStaff, STAFF_STATE } from "./helpers";
 
 const SLUG = "hp-elitebook-x-g1a-14";
 
@@ -18,7 +18,7 @@ test("verifying evidence in the admin queue re-grades the device", async ({ page
 
   await page.goto(`/admin/devices/${SLUG}`);
   await expect(page.getByRole("heading", { name: "HP EliteBook X G1a", level: 1 })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Gold/ }).first()).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Hallmark strip: .*grade Gold/ })).toBeVisible();
 });
 
 test("staff issue and revoke a certificate", async ({ page }) => {
@@ -71,4 +71,41 @@ test("staff archive and restore a device", async ({ page }) => {
   await page.getByRole("button", { name: "Restore" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Restore device" }).click();
   await expect(page.getByText("Archived", { exact: true })).toHaveCount(0);
+});
+
+test("after a new criteria version, issuing asks before replacing the older-version certificate", async ({ page, baseURL }) => {
+  const api = await request.newContext({ baseURL, storageState: STAFF_STATE });
+  try {
+    const device = (await (await api.get(`/api/v1/devices/${SLUG}`)).json()).data as { evidence: { id: string; status: string }[] };
+    for (const e of device.evidence.filter((x) => x.status !== "verified")) {
+      const res = await api.patch(`/api/v1/evidence/${e.id}`, { data: { status: "verified", verifiedBy: "lab" } });
+      expect(res.ok()).toBeTruthy();
+    }
+    const issued = await api.post("/api/v1/certificates", { data: { slug: SLUG } });
+    expect(issued.ok()).toBeTruthy();
+    const oldCode: string = (await issued.json()).data.code;
+
+    const draft = await api.post("/api/v1/frameworks/draft");
+    expect(draft.ok()).toBeTruthy();
+    const version: string = (await draft.json()).data.definition.version;
+    const published = await api.post("/api/v1/frameworks/draft/publish", { data: { confirmVersion: version } });
+    expect(published.ok()).toBeTruthy();
+
+    await page.goto(`/devices/${SLUG}`);
+    await expect(page.getByTestId("cross-version")).toContainText(/^Certified Gold under NSF .* · scores Gold under NSF /);
+    await expect(page.getByRole("button", { name: "Issue certificate" })).toHaveCount(0);
+
+    await page.goto(`/admin/devices/${SLUG}`);
+    await page.getByRole("button", { name: "Issue certificate" }).click();
+    const dialog = page.getByRole("dialog", { name: "Replace the current certificate?" });
+    await expect(dialog).toContainText("This replaces Gold (NSF 1.0, valid until");
+    await expect(dialog).toContainText("with Gold (NSF 1.1)");
+    await dialog.getByRole("button", { name: "Issue and replace" }).click();
+    await expect(page.getByTestId("certificate-code")).not.toHaveText(oldCode);
+    await expect(page.getByTestId("certificate-status")).toHaveText("Active");
+    await expect(page.getByTestId("cross-version")).toHaveCount(0);
+  } finally {
+    await api.dispose();
+    await resetDemo();
+  }
 });

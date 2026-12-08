@@ -10,7 +10,8 @@ import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
 import { apiFetch, ApiClientError } from "@/lib/client/api";
 import { fmtDate } from "@/lib/format";
-import { HallmarkStrip, type StripState } from "./HallmarkStrip";
+import { HallmarkStrip } from "./HallmarkStrip";
+import { hallmarkView } from "./hallmark-view";
 
 export interface CertificateFacts {
   code: string;
@@ -88,11 +89,9 @@ export function HallmarkConsole({
 
   const cert = certificate ?? issued;
   const expired = cert ? cert.expiresAt < today : false;
-  const valid = cert !== null && cert.status === "active" && !expired;
-  const olderVersion = valid && cert.framework !== evaluationFramework;
+  const { valid, olderVersion, state, stripGrade, crossVersion } = hallmarkView({ grade, certifiable, cert, today, evaluationFramework });
   const staff = mode === "staff";
   const shown = cert ?? lastCertificate;
-  const state: StripState = !certifiable ? "assessment" : valid ? "struck" : "ready";
   const year = Number((valid && cert ? cert.issuedAt : today).slice(0, 4));
 
   async function strike(next: CertificateFacts) {
@@ -184,11 +183,11 @@ export function HallmarkConsole({
               />
             </div>
           )}
-          <HallmarkStrip grade={valid && cert ? cert.grade : grade} maker={maker} vendor={vendor} year={year} state={state} stripRef={stripRef} struckRef={struckRef} flashRef={flashRef} />
+          <HallmarkStrip grade={stripGrade} maker={maker} vendor={vendor} year={year} state={state} stripRef={stripRef} struckRef={struckRef} flashRef={flashRef} />
         </div>
-        {olderVersion && cert && (
+        {crossVersion && (
           <p className="mt-3 mb-0 text-[13px] text-ink-2" data-testid="cross-version">
-            Certified {GRADE_LABEL[cert.grade]} under {cert.framework} · scores {GRADE_LABEL[grade]} under {evaluationFramework}
+            {crossVersion}
           </p>
         )}
         {children}
