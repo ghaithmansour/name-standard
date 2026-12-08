@@ -1,11 +1,16 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { resetDemo } from "./helpers";
+import { resetDemo, staffApi } from "./helpers";
 
 /** A certificate and a procurement analysis exist, so every generator has a subject. */
 async function prepare(request: APIRequestContext) {
   await resetDemo(request);
-  const cert = await request.post("/api/v1/certificates", { data: { slug: "lenovo-thinkpad-p14s-gen6-amd" } });
-  expect(cert.ok()).toBeTruthy();
+  const staff = await staffApi();
+  try {
+    const cert = await staff.post("/api/v1/certificates", { data: { slug: "lenovo-thinkpad-p14s-gen6-amd" } });
+    expect(cert.ok()).toBeTruthy();
+  } finally {
+    await staff.dispose();
+  }
   const analysis = await request.post("/api/v1/procurement/analyze", {
     data: { title: "Field laptops 2027", organization: "Ministry of Works", orgType: "government", quantity: 250, budgetUsd: 500000, horizonYears: 4, minGrade: "silver" },
   });

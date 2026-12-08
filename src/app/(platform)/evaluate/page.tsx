@@ -9,9 +9,7 @@ import { PageHeader, SampleNote, SectionTitle, Well } from "@/components/hallmar
 import { WeightBar } from "@/components/hallmark/WeightBar";
 import { CriteriaTable, GradeList, Pipeline } from "@/components/evaluate/Framework";
 import { recentEvaluations } from "@/components/evaluate/queries";
-import { RunEvaluation } from "@/components/evaluate/RunEvaluation";
 import { pageDb } from "@/server/page-data";
-import { listDevices } from "@/server/services/devices";
 import { getActiveFramework } from "@/server/services/frameworks";
 
 export const metadata: Metadata = { title: "Evaluate" };
@@ -73,9 +71,8 @@ export default function EvaluatePage() {
 
 async function EvaluateContent() {
   const db = await pageDb();
-  const [framework, devices, recent] = await Promise.all([getActiveFramework(db), listDevices(db), recentEvaluations(db, 4)]);
+  const [framework, recent] = await Promise.all([getActiveFramework(db), recentEvaluations(db, 4)]);
   const f = framework.definition;
-  const frameworkLabel = `${f.code} v${f.version}`;
 
   return (
     <>
@@ -89,11 +86,8 @@ async function EvaluateContent() {
 
         <Well aria-labelledby="run-title" className="order-first min-w-0 min-[1100px]:order-none">
           <SectionTitle>
-            <span id="run-title">Run an evaluation</span>
+            <span id="run-title">Recent evaluations</span>
           </SectionTitle>
-          <RunEvaluation frameworkLabel={frameworkLabel} devices={devices.map((d) => ({ slug: d.slug, name: d.name, score: d.score, grade: d.awardedGrade }))} />
-
-          <h3 className="mt-6 mb-2 text-[17px]">Recent evaluations</h3>
           {recent.length === 0 ? (
             <p className="m-0 text-[14px] text-ink-2">No evaluations have been run yet.</p>
           ) : (

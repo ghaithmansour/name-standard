@@ -31,9 +31,9 @@ test("the framework explorer lists the five dimensions with their weights and th
   await expect(page.getByText("Sample criteria").first()).toBeVisible();
 });
 
-test("running an evaluation opens the device result", async ({ page }) => {
+test("the evaluate page lists recent evaluations and offers no way to run one", async ({ page }) => {
   await page.goto("/evaluate");
-  await page.getByLabel("Device to evaluate").selectOption("dell-latitude-7455");
-  await page.getByRole("button", { name: "Run evaluation" }).click();
-  await expect(page).toHaveURL(/\/devices\/dell-latitude-7455$/);
+  await expect(page.getByRole("heading", { name: "Recent evaluations" })).toBeVisible();
+  await expect(page.getByLabel("Device to evaluate")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Run evaluation" })).toHaveCount(0);
 });

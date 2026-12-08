@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { resetDemo } from "./helpers";
+import { resetDemo, signInAsStaff } from "./helpers";
 
-test.skip(!!process.env.E2E_DEMO_PASSCODE, "Runs without a demo passcode");
 test.beforeEach(async ({ request }) => resetDemo(request));
 
 /** The five-minute investor demo, end to end, exactly as a presenter clicks through it. */
@@ -17,16 +16,20 @@ test("demo flow: held back → verified → certified → verified publicly → 
   await expect(page.getByRole("region", { name: /^Assay reading/ })).toContainText("84.2");
   await expect(hallmark.getByTestId("awarded-grade")).toHaveText("Silver");
 
-  // Verify the pending benchmark: re-graded to Gold.
+  // Staff verify the pending benchmark in the admin: re-graded to Gold.
+  await signInAsStaff(page);
+  await page.goto("/admin/devices/hp-elitebook-x-g1a-14");
+  const adminHallmark = page.getByRole("region", { name: /^Hallmark/ });
   const benchmark = page.getByRole("list", { name: "Evidence" }).getByRole("listitem").filter({ hasText: "Independent NPU benchmark report" });
   await benchmark.getByRole("button", { name: "Verify by lab" }).click();
-  await expect(hallmark.getByTestId("awarded-grade")).toHaveText("Gold");
+  await expect(adminHallmark.getByTestId("awarded-grade")).toHaveText("Gold");
 
-  // Issue the certificate and check it publicly.
-  await hallmark.getByRole("button", { name: "Issue certificate" }).click();
-  const code = (await hallmark.getByTestId("certificate-code").textContent())!.trim();
+  // Staff issue the certificate; the public checks it by code, signed out.
+  await adminHallmark.getByRole("button", { name: "Issue certificate" }).click();
+  const code = (await adminHallmark.getByTestId("certificate-code").textContent())!.trim();
   expect(code).toMatch(/^NS-\d{4}-\d{4}-[0-9A-F]{4}$/);
-  await hallmark.getByRole("link", { name: /Check it publicly/ }).click();
+  await page.context().clearCookies();
+  await page.goto(`/verify/${code}`);
   await expect(page).toHaveURL(new RegExp(`/verify/${code}`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Valid certificate");
   const pdf = await page.request.get(`/api/v1/reports/certificate?code=${code}`);

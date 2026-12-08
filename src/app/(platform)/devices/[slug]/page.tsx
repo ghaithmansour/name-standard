@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { CriteriaTrace, DimensionLedger } from "@/components/device/AssayLedger";
 import { makerMark } from "@/components/device/bands";
-import { EvidenceActions } from "@/components/device/EvidenceActions";
 import { GradePath } from "@/components/device/GradePath";
 import { certificateFacts as facts, latestCertificate } from "@/components/admin/queries";
 import { HallmarkConsole } from "@/components/device/HallmarkConsole";
-import { RerunEvaluation } from "@/components/device/RerunEvaluation";
 import { SpecimenTicket } from "@/components/device/SpecimenTicket";
 import { ScoreScale } from "@/components/hallmark/ScoreScale";
 import { AddToCompare } from "@/components/shell/CompareTray";
@@ -74,6 +72,11 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
             {device.name}
           </h1>
           <p className="mt-0 mb-[18px] text-[14px] text-ink-2">{device.soc}</p>
+          {device.archivedAt && (
+            <p role="note" className="mt-0 mb-[18px] text-[13.5px] text-copper">
+              This device has been withdrawn from the catalogue. Its certificates stay verifiable until they expire or are revoked.
+            </p>
+          )}
           <SpecimenTicket device={device} />
 
           <div id="evidence" className="scroll-mt-6">
@@ -94,7 +97,6 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
                         Open the source document<span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     )}
-                    <EvidenceActions id={x.id} label={EVIDENCE_TYPE_LABEL[x.type]} status={x.status} verifiedBy={x.verifiedBy} hasCertificate={device.certificate !== null} />
                   </div>
                 </li>
               ))}
@@ -142,10 +144,7 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
               <CriteriaTrace dimensions={e.dimensions} />
             </>
           ) : (
-            <div className="grid justify-items-start gap-3">
-              <p className="m-0 text-ink-2">This device has not been evaluated yet. Run the evaluation to score it against the {def.name}.</p>
-              <RerunEvaluation slug={device.slug} label="Run evaluation" />
-            </div>
+            <p className="m-0 text-ink-2">This device has not been evaluated yet. It is scored against the {def.name} when staff run its evaluation.</p>
           )}
         </section>
 

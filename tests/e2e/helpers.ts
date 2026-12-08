@@ -28,3 +28,8 @@ export async function signInAsStaff(page: Page) {
   const { cookies } = JSON.parse(await readFile(STAFF_STATE, "utf8")) as { cookies: Parameters<BrowserContext["addCookies"]>[0] };
   await page.context().addCookies(cookies);
 }
+
+/** An API client carrying the staff session. Dispose it when done. */
+export function staffApi(): Promise<APIRequestContext> {
+  return request.newContext({ baseURL: BASE_URL, storageState: STAFF_STATE });
+}
