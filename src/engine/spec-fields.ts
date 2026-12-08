@@ -52,3 +52,8 @@ export const NORMALIZERS_FOR: Record<FieldKind, Normalizer["kind"][]> = {
   enum: ["enum_map", "present"],
   text: ["enum_map", "present"],
 };
+
+/** The spec fields whose value differs between two snapshots, in SPEC_FIELDS order. Nulls compare equal. */
+export function scoredFieldsChanged(a: SpecSnapshot, b: SpecSnapshot): (keyof SpecSnapshot)[] {
+  return (Object.keys(SPEC_FIELDS) as (keyof SpecSnapshot)[]).filter((k) => a[k] !== b[k]);
+}

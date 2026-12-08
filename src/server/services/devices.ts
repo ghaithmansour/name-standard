@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import type { DeviceCategory, EvaluationResult, EvidenceLevel, GradeKey, SpecSnapshot } from "@/engine/types";
 import type { CertificatePayload } from "@/engine/certificate";
 import type { Db } from "../db/client";
@@ -26,6 +26,8 @@ export interface DeviceFilter {
   category?: DeviceCategory;
   grade?: GradeKey;
   q?: string;
+  /** Internal: staff lists include archived devices. The public API never sets it. */
+  includeArchived?: boolean;
 }
 
 export interface EvidenceRow {
@@ -62,6 +64,7 @@ export interface DeviceDetail extends DeviceSummary {
   model: string;
   os: string;
   config: string | null;
+  archivedAt: string | null;
   releaseYear: number;
   priceDate: string;
   priceSourceUrl: string | null;
@@ -106,7 +109,7 @@ export function toEvidenceRow(e: typeof evidence.$inferSelect): EvidenceRow {
 
 const EVIDENCE_ORDER = { spec_sheet: 0, security_attestation: 1, npu_benchmark: 2 } as const;
 
-async function baseRows(db: Db, where?: ReturnType<typeof eq>) {
+async function baseRows(db: Db, where?: SQL) {
   const q = db
     .select({ device: devices, vendor: vendors, spec: deviceSpecs, evaluation: evaluations })
     .from(devices)
@@ -158,7 +161,10 @@ export function filterDevices(list: DeviceSummary[], f: DeviceFilter = {}): Devi
 }
 
 export async function listDevices(db: Db, f: DeviceFilter = {}): Promise<DeviceSummary[]> {
-  const rows = await baseRows(db, f.category ? eq(devices.category, f.category) : undefined);
+  const rows = await baseRows(
+    db,
+    and(f.category ? eq(devices.category, f.category) : undefined, f.includeArchived ? undefined : isNull(devices.archivedAt)),
+  );
   const certs = await activeCertificates(db, rows.map((r) => r.device.id));
   return filterDevices(
     rows.map((r) => summarize(r, certs.get(r.device.id)?.code ?? null)),
@@ -181,6 +187,7 @@ export async function getDevice(db: Db, slug: string): Promise<DeviceDetail | nu
     model: r.device.model,
     os: r.device.os,
     config: r.device.config,
+    archivedAt: r.device.archivedAt?.toISOString() ?? null,
     releaseYear: r.device.releaseYear,
     priceDate: r.device.priceDate,
     priceSourceUrl: r.device.priceSourceUrl,

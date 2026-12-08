@@ -57,3 +57,7 @@ export function fmtMonth(yyyyMm: string): string {
 
 /** Lower-case a leading capitalised word for use mid-sentence, keeping acronyms ("NPU ≥ 40 TOPS") intact. */
 export const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+/** A URL-safe address from a name: lower-case, runs of anything but a-z and 0-9 become one dash, at most 80 characters. */
+export const slugify = (name: string): string =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "");

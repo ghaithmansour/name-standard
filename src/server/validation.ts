@@ -136,3 +136,95 @@ export const frameworkDefinitionSchema = z.looseObject({
 
 export const saveDraftBody = z.object({ definition: frameworkDefinitionSchema });
 export const publishBody = z.object({ confirmVersion: z.string().max(100) });
+
+/* Device catalogue (staff). */
+
+export const deviceSlugSchema = z
+  .string()
+  .max(80, "An address is at most 80 characters.")
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "An address uses lower-case letters, digits and single dashes, like acme-probook-14.");
+
+const text = (max = 300) => z.string().trim().min(1).max(max);
+const optText = (max = 300) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
+const optUrl = z.string().trim().max(2000).pipe(z.url()).nullish().transform((v) => v ?? null);
+const nullInt = (min = 0, max = 1_000_000) => z.number().int().min(min).max(max).nullish().transform((v) => v ?? null);
+const nullNum = (min = 0, max = 1_000_000) => z.number().min(min).max(max).nullish().transform((v) => v ?? null);
+const nullBool = z.boolean().nullish().transform((v) => v ?? null);
+const nullEnum = <const T extends readonly [string, ...string[]]>(values: T) => z.enum(values).nullish().transform((v) => v ?? null);
+
+export const deviceSpecSchema = z.object({
+  architecture: z.enum(["x86", "arm"]),
+  soc: text(),
+  cpuCores: nullInt(1, 512),
+  cpuThreads: nullInt(1, 1024),
+  cpuMaxGhz: nullNum(0, 10),
+  npuTops: nullNum(0, 1000),
+  gpu: optText(),
+  gpuClass: nullEnum(["integrated", "integrated_high", "discrete", "workstation"]),
+  gpuTops: nullNum(0, 10_000),
+  platformTops: nullNum(0, 10_000),
+  ramGb: nullInt(1, 4096),
+  ramType: optText(60),
+  ramMaxGb: nullInt(1, 8192),
+  storageGb: nullInt(1, 100_000),
+  storageType: optText(),
+  display: optText(),
+  weightKg: nullNum(0, 100),
+  batteryWh: nullNum(0, 1000),
+  batteryLifeHours: nullNum(0, 200),
+  batteryTest: optText(),
+  aiPlatform: nullEnum(["copilot_plus", "apple_intelligence", "none"]),
+  rootOfTrust: nullEnum(["pluton", "dtpm2", "ftpm2", "secure_enclave", "none"]),
+  secureBoot: nullBool,
+  securedCore: nullBool,
+  fingerprint: nullBool,
+  irCamera: nullBool,
+  selfEncryptingDrive: nullBool,
+  securitySuite: optText(),
+  remoteMgmt: nullEnum(["intel_vpro_enterprise", "amd_pro", "qualcomm_business", "apple_mdm", "basic"]),
+  zeroTouch: nullBool,
+  biosRemoteMgmt: nullBool,
+  mdmSupported: nullBool,
+  warrantyStdYears: nullInt(0, 20),
+  warrantyMaxYears: nullInt(0, 20),
+  milStd810h: nullBool,
+  epeat: nullEnum(["gold", "silver", "bronze", "none"]),
+  energyStar: nullBool,
+  tcoCertified: nullBool,
+  sourceUrls: z.array(z.string().trim().max(2000).pipe(z.url())).min(1, "Add at least one source URL for the specifications."),
+  confidence: z.enum(["high", "medium", "low"]),
+  confidenceNote: optText(),
+});
+
+export const deviceInputSchema = z.object({
+  vendor: z.union([
+    z.object({ id: z.uuid() }),
+    z.object({ name: text(120), website: optUrl, country: optText(60) }),
+  ]),
+  name: text(200),
+  model: text(200),
+  category: categorySchema,
+  releaseYear: z.number().int().min(1990).max(2100),
+  os: text(100),
+  config: optText(1000),
+  priceUsd: z.number().int().min(0).max(1_000_000),
+  priceDate: z.string().trim().min(1).max(20),
+  priceSourceUrl: optUrl,
+  priceNote: optText(1000),
+  summary: optText(2000),
+  spec: deviceSpecSchema,
+});
+export type DeviceInput = z.infer<typeof deviceInputSchema>;
+
+export const deviceCreateBody = deviceInputSchema.extend({ slug: deviceSlugSchema });
+export const archiveBody = z.object({ archived: z.boolean() });
+
+export const evidenceInputSchema = z.object({
+  type: z.enum(["spec_sheet", "security_attestation", "npu_benchmark"]),
+  title: optText(200),
+  issuer: optText(200),
+  url: optUrl,
+  sha256: z.string().trim().regex(/^[0-9a-f]{64}$/i, "A SHA-256 is 64 hexadecimal characters.").nullish().transform((v) => v ?? null),
+  notes: optText(2000),
+});
+export type EvidenceInput = z.infer<typeof evidenceInputSchema>;

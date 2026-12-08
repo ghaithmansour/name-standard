@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { compareDevices, CompareError, type Comparison } from "@/engine/compare";
 import { recommend, type DecisionCandidate, type DecisionProfile, type DecisionResult, type OrgType } from "@/engine/decision";
 import { analyzeProcurement, type ProcurementInput, type ProcurementResult } from "@/engine/procurement";
@@ -18,7 +18,7 @@ export async function loadCandidates(db: Db, slugs?: string[]): Promise<Candidat
     .innerJoin(vendors, eq(vendors.id, devices.vendorId))
     .innerJoin(deviceSpecs, eq(deviceSpecs.deviceId, devices.id))
     .innerJoin(evaluations, and(eq(evaluations.deviceId, devices.id), eq(evaluations.status, "completed")))
-    .where(slugs ? inArray(devices.slug, slugs) : undefined);
+    .where(and(isNull(devices.archivedAt), slugs ? inArray(devices.slug, slugs) : undefined));
   return rows.map((r) => ({
     slug: r.device.slug,
     name: r.device.name,

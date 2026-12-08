@@ -1,0 +1,145 @@
+import { eq } from "drizzle-orm";
+import { beforeAll, describe, expect, test } from "vitest";
+import { CompareError } from "@/engine/compare";
+import { scoredFieldsChanged } from "@/engine/spec-fields";
+import { createTestDb, type Db } from "@/server/db/client";
+import { activityLog, certificates, devices, evidence } from "@/server/db/schema";
+import { ValidationError } from "@/server/errors";
+import { compareBySlugs } from "@/server/services/analysis";
+import { addEvidence, createDevice, listCatalogue, setDeviceArchived, updateDevice } from "@/server/services/catalogue";
+import { issueCertificate, verifyCertificateByCode } from "@/server/services/certificates";
+import { getDevice, listDevices } from "@/server/services/devices";
+import { slugify } from "@/lib/format";
+import { deviceInputSchema } from "@/server/validation";
+import { addStaff } from "../fixtures/staff";
+import { deviceInput } from "../fixtures/device-input";
+
+describe("catalogue service", () => {
+  let db: Db;
+  let actor: Awaited<ReturnType<typeof addStaff>>["staff"];
+  beforeAll(async () => {
+    db = await createTestDb();
+    actor = (await addStaff(db, { username: "cataloguer" })).staff;
+  });
+
+  test("slugify lower-cases, collapses runs and caps at 80", () => {
+    expect(slugify("  Acme & Sons, Ltd.  ")).toBe("acme-sons-ltd");
+    expect(slugify("a".repeat(100))).toHaveLength(80);
+  });
+
+  test("scoredFieldsChanged lists changed keys in field order", async () => {
+    const dev = await createDevice(db, actor, { ...deviceInput({ name: "Snap Probe" }), slug: "snap-probe" });
+    const snap = (await getDevice(db, dev.slug))!.spec;
+    expect(scoredFieldsChanged(snap, snap)).toEqual([]);
+    expect(scoredFieldsChanged({ ...snap, npuTops: 10, category: "ai_desktop" }, snap)).toEqual(["category", "npuTops"]);
+    expect(scoredFieldsChanged({ ...snap, npuTops: null }, { ...snap, npuTops: null })).toEqual([]);
+  });
+
+  test("creating a device evaluates it and lists it publicly", async () => {
+    const made = await createDevice(db, actor, { ...deviceInput(), slug: "acme-probook-14" });
+    expect(made.slug).toBe("acme-probook-14");
+    expect(made.evaluation.total).toBeGreaterThan(0);
+    const listed = (await listDevices(db)).find((d) => d.slug === "acme-probook-14");
+    expect(listed?.score).toBe(made.evaluation.total);
+    const detail = (await getDevice(db, "acme-probook-14"))!;
+    expect(detail.evidence).toHaveLength(1);
+    expect(detail.evidence[0]).toMatchObject({ type: "spec_sheet", status: "submitted", issuer: "Acme Computing", url: "https://acme.example/spec", demo: false });
+    const log = await db.select().from(activityLog).where(eq(activityLog.deviceId, detail.id));
+    expect(log.map((l) => l.text)).toContain("cataloguer added Acme Probook 14");
+    expect(log.find((l) => l.kind === "device")?.actorId).toBe(actor.id);
+  });
+
+  test("a new vendor reuses an existing vendor with the same slug", async () => {
+    await createDevice(db, actor, { ...deviceInput({ name: "Acme Probook 16", vendor: { name: "Acme  Computing" } }), slug: "acme-probook-16" });
+    const a = await getDevice(db, "acme-probook-14");
+    const b = await getDevice(db, "acme-probook-16");
+    expect(b?.vendor).toBe(a?.vendor);
+  });
+
+  test("a duplicate slug is refused naming the device that has it", async () => {
+    await expect(createDevice(db, actor, { ...deviceInput({ name: "Other" }), slug: "acme-probook-14" })).rejects.toThrow(
+      new ValidationError("The address acme-probook-14 is already used by Acme Probook 14."),
+    );
+  });
+
+  test("a malformed slug is refused", async () => {
+    await expect(createDevice(db, actor, { ...deviceInput(), slug: "Bad Slug" })).rejects.toThrow(ValidationError);
+  });
+
+  test("sources are required", () => {
+    expect(() => deviceInput({}, { sourceUrls: [] })).toThrow();
+  });
+
+  test("editing price or summary does not re-evaluate; editing npuTops does, reporting before and after", async () => {
+    const before = (await getDevice(db, "acme-probook-14"))!;
+    const evalsBefore = before.evaluation!.id;
+    const cheap = await updateDevice(db, actor, "acme-probook-14", deviceInput({ priceUsd: 999, summary: "New summary." }));
+    expect(cheap).toEqual({ scoredChange: false, before: null, after: null });
+    const mid = (await getDevice(db, "acme-probook-14"))!;
+    expect(mid.priceUsd).toBe(999);
+    expect(mid.evaluation!.id).toBe(evalsBefore);
+
+    const scored = await updateDevice(db, actor, "acme-probook-14", deviceInput({ priceUsd: 999 }, { npuTops: 5 }));
+    expect(scored.scoredChange).toBe(true);
+    expect(scored.before?.score).toBe(before.score);
+    expect(scored.after!.score).toBeLessThan(scored.before!.score);
+    const after = (await getDevice(db, "acme-probook-14"))!;
+    expect(after.evaluation!.id).not.toBe(evalsBefore);
+    expect(after.spec.npuTops).toBe(5);
+    const texts = (await db.select().from(activityLog).where(eq(activityLog.deviceId, before.id))).map((l) => l.text);
+    expect(texts).toContain("cataloguer edited Acme Probook 14");
+    expect(texts).toContain(`cataloguer edited Acme Probook 14 (re-scored ${scored.before!.score.toFixed(1)} → ${scored.after!.score.toFixed(1)})`);
+  });
+
+  test("archived devices leave the catalogue, compare and procurement but their page data and certificates stay", async () => {
+    const slug = "hp-elitebook-x-g1a-14";
+    const issued = await issueCertificate(db, slug, { actorId: actor.id });
+    await setDeviceArchived(db, actor, slug, true);
+    expect((await listDevices(db)).some((d) => d.slug === slug)).toBe(false);
+    expect((await listCatalogue(db, {})).some((d) => d.slug === slug)).toBe(false);
+    const all = await listCatalogue(db, { includeArchived: true });
+    expect(all.find((d) => d.slug === slug)?.archived).toBe(true);
+    expect(all.find((d) => d.slug === "acme-probook-14")?.archived).toBe(false);
+    await expect(compareBySlugs(db, [slug, "acme-probook-14"])).rejects.toThrow(CompareError);
+    await expect(compareBySlugs(db, [slug, "acme-probook-14"])).rejects.toThrow(/Unknown device/);
+    const detail = await getDevice(db, slug);
+    expect(detail?.archivedAt).toEqual(expect.any(String));
+    expect(detail?.certificate?.code).toBe(issued.code);
+    expect((await verifyCertificateByCode(db, issued.code)).state).toBe("valid");
+    expect(await db.select().from(certificates).where(eq(certificates.code, issued.code))).toHaveLength(1);
+    const [row] = await db.select().from(devices).where(eq(devices.slug, slug));
+    const log = (await db.select().from(activityLog).where(eq(activityLog.deviceId, row.id))).map((l) => l.text);
+    expect(log).toContain(`cataloguer archived ${row.name}`);
+  });
+
+  test("restore brings it back", async () => {
+    const slug = "hp-elitebook-x-g1a-14";
+    await setDeviceArchived(db, actor, slug, false);
+    expect((await listDevices(db)).some((d) => d.slug === slug)).toBe(true);
+    expect((await getDevice(db, slug))?.archivedAt).toBeNull();
+    await expect(compareBySlugs(db, [slug, "acme-probook-14"])).resolves.toBeDefined();
+  });
+
+  test("archiving an unknown device is not found", async () => {
+    await expect(setDeviceArchived(db, actor, "nope", true)).rejects.toThrow(/not found/i);
+  });
+
+  test("added evidence is submitted and re-grades the device", async () => {
+    const before = (await getDevice(db, "acme-probook-16"))!;
+    const { evidence: row, reevaluation } = await addEvidence(db, actor, "acme-probook-16", { type: "npu_benchmark", url: "https://lab.example/r", sha256: "A".repeat(64) });
+    expect(row).toMatchObject({ type: "npu_benchmark", status: "submitted", title: "Independent NPU benchmark report" });
+    expect(reevaluation.evaluation.id).not.toBe(before.evaluation!.id);
+    const stored = await db.select().from(evidence).where(eq(evidence.id, row.id));
+    expect(stored[0].sha256).toBe("A".repeat(64));
+    const log = (await db.select().from(activityLog).where(eq(activityLog.deviceId, before.id))).filter((l) => l.kind === "evidence");
+    expect(log.map((l) => l.text)).toContain("cataloguer added Independent NPU benchmark report for Acme Probook 16");
+  });
+
+  test("evidence input rejects a bad sha256", async () => {
+    await expect(addEvidence(db, actor, "acme-probook-16", { type: "npu_benchmark", sha256: "xyz" })).rejects.toThrow();
+  });
+
+  test("the schema keeps the full spec shape", () => {
+    expect(deviceInputSchema.shape.spec.shape.sourceUrls).toBeDefined();
+  });
+});
