@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Gilda_Display, Marcellus_SC, Montserrat, Public_Sans } from "next/font/google";
 import { MetalDefs } from "@/components/hallmark/marks";
 import { Notices } from "@/components/shell/Notices";
-import { PasscodeDialog } from "@/components/shell/PasscodeDialog";
 import "./globals.css";
 
 const gilda = Gilda_Display({ weight: "400", subsets: ["latin"], variable: "--font-gilda", display: "swap" });
@@ -21,7 +20,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <MetalDefs />
         {children}
-        <PasscodeDialog />
         <Notices />
       </body>
     </html>

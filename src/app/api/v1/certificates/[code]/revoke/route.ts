@@ -5,5 +5,5 @@ import { revokeBody } from "@/server/validation";
 
 export const POST = route<{ code: string }>(
   async (req, { code }) => revokeCertificate(await getDb(), code, (await readJson(req, revokeBody)).reason),
-  { write: true },
+  { staff: true },
 );

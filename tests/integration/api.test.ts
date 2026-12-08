@@ -1,7 +1,12 @@
-import { afterEach, beforeAll, describe, expect, test } from "vitest";
+import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 process.env.PGLITE_DIR = "memory";
 delete process.env.DATABASE_URL;
+
+import { eq } from "drizzle-orm";
+import { getDb } from "@/server/db/client";
+import { staffUsers } from "@/server/db/schema";
+import { addStaff } from "../fixtures/staff";
 
 type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>;
 const ctx = (params: Record<string, string> = {}) => ({ params: Promise.resolve(params) });
@@ -31,9 +36,12 @@ beforeAll(async () => {
   } as unknown as typeof api;
 });
 
-afterEach(() => {
-  delete process.env.DEMO_PASSCODE;
-});
+afterEach(() => vi.unstubAllEnvs());
+
+let n = 0;
+async function staffCookie(): Promise<string> {
+  return (await addStaff(await getDb(), { username: `writer-${++n}` })).cookie;
+}
 
 describe("read endpoints", () => {
   test("GET /devices lists 10–20 devices and filters by category", async () => {
@@ -117,20 +125,37 @@ describe("validation", () => {
 });
 
 describe("write endpoints", () => {
-  test("the demo passcode protects writes when set", async () => {
-    process.env.DEMO_PASSCODE = "demo";
-    const denied = await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "hp-elitebook-x-g1a-14" }), ctx());
+  test("writes need a staff session (401 staff_session_required) and work with one", async () => {
+    const body = { slug: "hp-elitebook-x-g1a-14" };
+    const denied = await api.certificates.POST!(json("/api/v1/certificates", "POST", body), ctx());
     expect(denied.status).toBe(401);
-    expect((await denied.json()).error.code).toBe("passcode_required");
-    const ok = await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "hp-elitebook-x-g1a-14" }, { "x-demo-passcode": "demo" }), ctx());
+    expect((await denied.json()).error).toMatchObject({ code: "staff_session_required", message: "Sign in to staff admin to do this." });
+    const ok = await api.certificates.POST!(json("/api/v1/certificates", "POST", body, { cookie: await staffCookie() }), ctx());
     expect(ok.status).toBe(200);
     const cert = (await ok.json()).data;
     const verified = await (await api.verify.GET!(get("/x"), ctx({ code: cert.code }))).json();
     expect(verified.data.state).toBe("valid");
   });
 
+  test("a cross-site Origin is refused with 403", async () => {
+    const res = await api.certificates.POST!(
+      json("/api/v1/certificates", "POST", { slug: "hp-elitebook-x-g1a-14" }, { cookie: await staffCookie(), origin: "https://evil.example" }),
+      ctx(),
+    );
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("cross_site_request");
+  });
+
+  test("an account that must change its password gets 403 password_change_required", async () => {
+    const { staff, cookie } = await addStaff(await getDb(), { username: `forced-${++n}` });
+    await (await getDb()).update(staffUsers).set({ mustChangePassword: true }).where(eq(staffUsers.id, staff.id));
+    const res = await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "hp-elitebook-x-g1a-14" }, { cookie }), ctx());
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("password_change_required");
+  });
+
   test("a Basic device cannot be certified (409)", async () => {
-    const res = await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "apple-mac-mini-m4" }), ctx());
+    const res = await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "apple-mac-mini-m4" }, { cookie: await staffCookie() }), ctx());
     expect(res.status).toBe(409);
     expect((await res.json()).error.code).toBe("not_certifiable");
   });
@@ -138,15 +163,15 @@ describe("write endpoints", () => {
   test("PATCH evidence re-grades the device; verified without a verifier is a 400", async () => {
     const ev = (await (await api.deviceEvidence.GET!(get("/x"), ctx({ slug: "hp-elitebook-x-g1a-14" }))).json()).data;
     const bench = ev.find((e: { type: string }) => e.type === "npu_benchmark");
-    const bad = await api.evidence.PATCH!(json(`/api/v1/evidence/${bench.id}`, "PATCH", { status: "verified" }), ctx({ id: bench.id }));
+    const bad = await api.evidence.PATCH!(json(`/api/v1/evidence/${bench.id}`, "PATCH", { status: "verified" }, { cookie: await staffCookie() }), ctx({ id: bench.id }));
     expect(bad.status).toBe(400);
-    const res = await api.evidence.PATCH!(json(`/api/v1/evidence/${bench.id}`, "PATCH", { status: "verified", verifiedBy: "lab" }), ctx({ id: bench.id }));
+    const res = await api.evidence.PATCH!(json(`/api/v1/evidence/${bench.id}`, "PATCH", { status: "verified", verifiedBy: "lab" }, { cookie: await staffCookie() }), ctx({ id: bench.id }));
     expect(res.status).toBe(200);
     expect((await res.json()).data.reevaluation.evaluation.awardedGrade).toBe("gold");
   });
 
   test("POST /evaluations runs an evaluation that GET /evaluations/{id} returns", async () => {
-    const run = await (await api.evaluations.POST!(json("/api/v1/evaluations", "POST", { slug: "dell-latitude-7455" }), ctx())).json();
+    const run = await (await api.evaluations.POST!(json("/api/v1/evaluations", "POST", { slug: "dell-latitude-7455" }, { cookie: await staffCookie() }), ctx())).json();
     const id = run.data.evaluation.id;
     const got = await (await api.evaluation.GET!(get("/x"), ctx({ id }))).json();
     expect(got.data.deviceSlug).toBe("dell-latitude-7455");
@@ -162,12 +187,20 @@ describe("write endpoints", () => {
   });
 
   test("revoke then reset demo data", async () => {
-    const cert = (await (await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "dell-latitude-7455" }), ctx())).json()).data;
-    const rev = await api.revoke.POST!(json("/x", "POST", { reason: "Demo" }), ctx({ code: cert.code }));
+    vi.stubEnv("ALLOW_DEMO_RESET", "1");
+    const cookie = await staffCookie();
+    const cert = (await (await api.certificates.POST!(json("/api/v1/certificates", "POST", { slug: "dell-latitude-7455" }, { cookie }), ctx())).json()).data;
+    const rev = await api.revoke.POST!(json("/x", "POST", { reason: "Demo" }, { cookie }), ctx({ code: cert.code }));
     expect((await rev.json()).data.status).toBe("revoked");
-    const reset = await api.reset.POST!(json("/api/v1/demo/reset", "POST", {}), ctx());
+    const reset = await api.reset.POST!(json("/api/v1/demo/reset", "POST", {}, { cookie }), ctx());
     expect(reset.status).toBe(200);
     const after = await (await api.verify.GET!(get("/x"), ctx({ code: cert.code }))).json();
     expect(after.data.state).toBe("not_found");
+  });
+
+  test("demo reset is refused unless ALLOW_DEMO_RESET=1", async () => {
+    const res = await api.reset.POST!(json("/api/v1/demo/reset", "POST", {}, { cookie: await staffCookie() }), ctx());
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("demo_reset_disabled");
   });
 });

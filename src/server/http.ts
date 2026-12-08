@@ -1,7 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
 import { z } from "zod";
 import { CompareError } from "@/engine/compare";
+import { readSessionToken, sameOrigin } from "./auth/cookies";
+import { getStaffBySession, type Staff } from "./auth/staff";
+import { getDb } from "./db/client";
 import { NotCertifiableError, NotFoundError, ValidationError } from "./errors";
 
 /** An error with an explicit HTTP status and machine-readable code. */
@@ -34,22 +36,6 @@ export function errorResponse(err: unknown): Response {
   return Response.json(errorBody("internal", "Something went wrong on the server. Try again, and check the server log if it persists."), { status: 500 });
 }
 
-function passcodeMatches(given: string | null, expected: string): boolean {
-  if (given === null) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-/** When DEMO_PASSCODE is set, write requests must send it in the x-demo-passcode header. */
-export function requirePasscode(req: Request) {
-  const expected = process.env.DEMO_PASSCODE;
-  if (!expected) return;
-  if (!passcodeMatches(req.headers.get("x-demo-passcode"), expected)) {
-    throw new ApiError(401, "passcode_required", "This action changes demo data. Enter the demo passcode to continue.");
-  }
-}
-
 export async function readJson<T extends z.ZodType>(req: Request, schema: T): Promise<z.infer<T>> {
   let body: unknown;
   try {
@@ -65,14 +51,23 @@ export function readQuery<T extends z.ZodType>(req: Request, schema: T): z.infer
   return schema.parse(params);
 }
 
+export interface RouteOptions {
+  /** Require a signed-in staff session (implies the Origin check). */
+  staff?: boolean;
+  /** Let an account that must change its password through (password change and sign-out only). */
+  allowPasswordChange?: boolean;
+  /** Check Origin without requiring a session (sign-in). */
+  sameOrigin?: boolean;
+}
+
 /**
  * Wrap a route handler: waits for a real request (no build-time prerender of DB routes),
- * enforces the demo passcode on writes, returns `{ data }` on success and a uniform
- * `{ error: { code, message, details? } }` envelope on failure.
+ * enforces the staff session and Origin check where asked, returns `{ data }` on success and
+ * a uniform `{ error: { code, message, details? } }` envelope on failure.
  */
 export function route<P extends Record<string, string> = Record<string, string>>(
-  fn: (req: Request, params: P) => Promise<unknown>,
-  opts: { write?: boolean } = {},
+  fn: (req: Request, params: P, staff: Staff | null) => Promise<unknown>,
+  opts: RouteOptions = {},
 ) {
   return async (req: Request, ctx: { params: Promise<P> }): Promise<Response> => {
     // Defer to request time inside Next.js, so DB routes are never prerendered at build time.
@@ -81,9 +76,19 @@ export function route<P extends Record<string, string> = Record<string, string>>
     // scope (unit tests, scripts) there is nothing to defer.
     if (process.env.NEXT_RUNTIME) await connection();
     try {
-      if (opts.write) requirePasscode(req);
+      let staff: Staff | null = null;
+      if (opts.staff || opts.sameOrigin) {
+        if (!sameOrigin(req)) throw new ApiError(403, "cross_site_request", "This request came from another site, so it was refused. Use the staff admin pages on this site.");
+      }
+      if (opts.staff) {
+        staff = await getStaffBySession(await getDb(), readSessionToken(req));
+        if (!staff) throw new ApiError(401, "staff_session_required", "Sign in to staff admin to do this.");
+        if (staff.mustChangePassword && !opts.allowPasswordChange) {
+          throw new ApiError(403, "password_change_required", "Change your temporary password before doing anything else.");
+        }
+      }
       const params = ctx?.params ? await ctx.params : ({} as P);
-      const data = await fn(req, params);
+      const data = await fn(req, params, staff);
       return data instanceof Response ? data : Response.json({ data });
     } catch (err) {
       return errorResponse(err);

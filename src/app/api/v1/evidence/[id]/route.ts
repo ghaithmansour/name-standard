@@ -11,5 +11,5 @@ export const PATCH = route<{ id: string }>(
     if (!z.uuid().safeParse(id).success) throw new NotFoundError(`Evidence ${id} was not found.`);
     return updateEvidence(await getDb(), id, patch);
   },
-  { write: true },
+  { staff: true },
 );

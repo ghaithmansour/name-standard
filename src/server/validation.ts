@@ -76,3 +76,13 @@ export const evidencePatchBody = z
   });
 
 export const revokeBody = z.object({ reason: z.string().trim().min(1).max(300) });
+
+export const loginBody = z.object({ username: z.string().min(1).max(200), password: z.string().min(1).max(500) });
+export const passwordChangeBody = z.object({ current: z.string().min(1).max(500), next: z.string().min(1).max(500) });
+export const staffCreateBody = z.object({
+  username: z.string().min(1).max(200),
+  displayName: z.string().min(1).max(200),
+  temporaryPassword: z.string().min(1).max(500),
+});
+export const tempPasswordBody = z.object({ temporaryPassword: z.string().min(1).max(500) });
+export const disableBody = z.object({ disabled: z.boolean() });
