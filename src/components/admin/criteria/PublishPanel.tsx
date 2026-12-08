@@ -7,8 +7,8 @@ import { Well, SectionTitle } from "@/components/hallmark/ui";
 import { notify } from "@/components/shell/Notices";
 import { apiFetch, ApiClientError } from "@/lib/client/api";
 
-/** Publish the draft: type its version label to confirm, then every device is re-scored. */
-export function PublishPanel({ version }: { version: string }) {
+/** Publish the draft: the confirmation repeats the preview counts and asks for the version label, then every device is re-scored. */
+export function PublishPanel({ version, counts }: { version: string; counts: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,12 @@ export function PublishPanel({ version }: { version: string }) {
       <ConfirmDialog
         open={open}
         title={`Publish v${version}?`}
-        body={<p>{`Publishing makes v${version} active and re-scores every device. Existing certificates stay valid until they expire.`}</p>}
+        body={
+          <>
+            <p>{counts}</p>
+            <p>{`Publishing makes v${version} active and re-scores every device. Existing certificates stay valid until they expire.`}</p>
+          </>
+        }
         confirmLabel={`Publish v${version}`}
         typeToConfirm={version}
         busy={busy}

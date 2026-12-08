@@ -15,3 +15,13 @@ test("overview shows the catalogue, grade distribution, held-back devices and th
   await page.getByRole("link", { name: /Platinum: 1 device/ }).click();
   await expect(page).toHaveURL(/\/devices\?grade=platinum/);
 });
+
+test("every step of the demonstration path leads somewhere a visitor can act", async ({ page }) => {
+  await page.goto("/");
+  const path = page.getByRole("list").filter({ has: page.getByRole("link", { name: /Compare it with three rivals/ }) });
+  await expect(path.getByRole("link", { name: /certificate register/ })).toHaveAttribute("href", "/certify");
+  await expect(path).not.toContainText("Check the certificate publicly by code or QR.");
+  await path.getByRole("link", { name: /certificate register/ }).click();
+  await expect(page.getByRole("heading", { name: "Verify by code" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Certificate register" })).toBeVisible();
+});

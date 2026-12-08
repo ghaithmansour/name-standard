@@ -14,19 +14,22 @@ export type StoredEvaluation = EvaluationResult & { id: string; deviceSlug: stri
  * Evaluate a device against the active framework using its current specs and evidence.
  * Supersedes the previous evaluation. Each active certificate is then re-judged under its own
  * framework version (never the new one); it is superseded only if its grade under that version changed.
+ * `supersededCertificates` lists the codes of the certificates this run superseded.
  */
 export async function runEvaluation(
   db: Db,
   slug: string,
   opts: { actorId?: string } = {},
-): Promise<{ evaluation: EvaluationResult & { id: string }; previousGrade: GradeKey | null; gradeChanged: boolean }> {
+): Promise<{ evaluation: EvaluationResult & { id: string }; previousGrade: GradeKey | null; gradeChanged: boolean; supersededCertificates: string[] }> {
   const [found] = await db.select({ id: devices.id }).from(devices).where(eq(devices.slug, slug)).limit(1);
   if (!found) throw new NotFoundError(`Device ${slug} was not found.`);
-  const framework = await getActiveFramework(db);
 
   return db.transaction(async (tx) => {
     // Serialise evaluations of one device: concurrent requests wait here, then read fresh data.
     await tx.select({ id: devices.id }).from(devices).where(eq(devices.id, found.id)).for("update");
+    // Read after the lock: a publish holds this device's lock until it commits, so an evaluation
+    // that queued behind it sees the version it published.
+    const framework = await getActiveFramework(tx as unknown as Db);
     const [device] = await tx
       .select({ id: devices.id, name: devices.name, category: devices.category, spec: deviceSpecs })
       .from(devices)
@@ -72,9 +75,11 @@ export async function runEvaluation(
       .innerJoin(evaluations, eq(evaluations.id, certificates.evaluationId))
       .innerJoin(frameworks, eq(frameworks.id, evaluations.frameworkId))
       .where(and(eq(certificates.deviceId, device.id), eq(certificates.status, "active")));
+    const supersededCertificates: string[] = [];
     for (const c of active) {
       const own = evaluateDevice(input, c.definition).awardedGrade;
       if (own === c.payload.grade) continue;
+      supersededCertificates.push(c.payload.code);
       await tx.update(certificates).set({ status: "superseded" }).where(eq(certificates.id, c.id));
       await tx.insert(certificateEvents).values({
         certificateId: c.id,
@@ -94,7 +99,7 @@ export async function runEvaluation(
       actorId: opts.actorId,
     });
 
-    return { evaluation: { ...result, id: row.id }, previousGrade, gradeChanged };
+    return { evaluation: { ...result, id: row.id }, previousGrade, gradeChanged, supersededCertificates };
   });
 }
 

@@ -10,6 +10,7 @@ import { NotFoundError, ValidationError } from "../errors";
 import type { z } from "zod";
 import { deviceSlugSchema, evidenceInputSchema, type DeviceInput } from "../validation";
 import { runEvaluation } from "./evaluations";
+import { lockActiveFramework } from "./frameworks";
 import { listDevices, toEvidenceRow, type DeviceSummary, type EvidenceRow } from "./devices";
 import { toSpecSnapshot } from "./mappers";
 
@@ -51,8 +52,9 @@ const deviceColumns = (input: DeviceInput, vendorId: string) => ({
   summary: input.summary,
 });
 
+/** Records a staff change. The text never names the staff member: the public overview shows it; `actorId` says who. */
 async function note(tx: Tx, actor: Staff, kind: string, deviceId: string, text: string) {
-  await tx.insert(activityLog).values({ kind, deviceId, text: `${actor.displayName} ${text}`, actorId: actor.id });
+  await tx.insert(activityLog).values({ kind, deviceId, text, actorId: actor.id });
 }
 
 export async function createDevice(db: Db, actor: Staff, input: DeviceInput & { slug: string }) {
@@ -61,6 +63,8 @@ export async function createDevice(db: Db, actor: Staff, input: DeviceInput & { 
   const slug = slugCheck.data;
 
   return db.transaction(async (tx) => {
+    // A publish in flight cannot see this new device; hold the active version so it waits for us.
+    await lockActiveFramework(tx as unknown as Db);
     const [taken] = await tx.select({ name: devices.name }).from(devices).where(eq(devices.slug, slug));
     if (taken) throw new ValidationError(`The address ${slug} is already used by ${taken.name}.`);
 
@@ -85,7 +89,7 @@ export async function createDevice(db: Db, actor: Staff, input: DeviceInput & { 
       status: "submitted",
       demo: false,
     });
-    await note(tx, actor, "device", device.id, `added ${input.name}`);
+    await note(tx, actor, "device", device.id, `Added ${input.name}`);
     const { evaluation } = await runEvaluation(tx as unknown as Db, slug, { actorId: actor.id });
     return { slug, evaluation };
   });
@@ -138,19 +142,33 @@ export async function updateDevice(
       actor,
       "device",
       current.id,
-      before && after ? `edited ${input.name} (re-scored ${before.score.toFixed(1)} → ${after.score.toFixed(1)})` : `edited ${input.name}`,
+      before && after ? `Edited ${input.name} (re-scored ${before.score.toFixed(1)} → ${after.score.toFixed(1)})` : `Edited ${input.name}`,
     );
     return { scoredChange, before, after };
   });
 }
 
+/**
+ * Archive or restore a device. A publish skips archived devices, so a restored device whose
+ * evaluation is under an older version is re-evaluated under the active one in the same transaction.
+ */
 export async function setDeviceArchived(db: Db, actor: Staff, slug: string, archived: boolean): Promise<void> {
   await db.transaction(async (tx) => {
+    // Before the device lock: a publish in flight does not list this device, so it must finish first or wait for us.
+    const active = archived ? null : await lockActiveFramework(tx as unknown as Db);
     const [device] = await tx.select({ id: devices.id, name: devices.name, archivedAt: devices.archivedAt }).from(devices).where(eq(devices.slug, slug)).for("update");
     if (!device) throw new NotFoundError(`Device ${slug} was not found.`);
     if (Boolean(device.archivedAt) === archived) return;
     await tx.update(devices).set({ archivedAt: archived ? new Date() : null }).where(eq(devices.id, device.id));
-    await note(tx, actor, "device", device.id, `${archived ? "archived" : "restored"} ${device.name}`);
+    await note(tx, actor, "device", device.id, `${archived ? "Archived" : "Restored"} ${device.name}`);
+    if (active) {
+      const [latest] = await tx
+        .select({ frameworkId: evaluations.frameworkId })
+        .from(evaluations)
+        .where(and(eq(evaluations.deviceId, device.id), eq(evaluations.status, "completed")))
+        .limit(1);
+      if (latest?.frameworkId !== active.id) await runEvaluation(tx as unknown as Db, slug, { actorId: actor.id });
+    }
   });
 }
 
@@ -164,7 +182,7 @@ export async function addEvidence(db: Db, actor: Staff, slug: string, raw: z.inp
       .insert(evidence)
       .values({ deviceId: device.id, type: input.type, title, issuer: input.issuer, url: input.url, sha256: input.sha256, notes: input.notes, status: "submitted" })
       .returning();
-    await note(tx, actor, "evidence", device.id, `added ${title} for ${device.name}`);
+    await note(tx, actor, "evidence", device.id, `Added ${title} for ${device.name}`);
     const reevaluation = await runEvaluation(tx as unknown as Db, slug, { actorId: actor.id });
     return { evidence: toEvidenceRow(row) as EvidenceRow, reevaluation };
   });

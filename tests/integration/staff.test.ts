@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   changeOwnPassword,
@@ -100,6 +100,20 @@ describe("bootstrap", () => {
     expect(await db.$count(staffUsers)).toBe(1);
   });
 
+  test("an ADMIN_USERNAME that breaks the username rule is reported in the server log, not to the visitor", async () => {
+    const db = await createTestDb();
+    vi.stubEnv("ADMIN_USERNAME", "admin@agency.gov");
+    vi.stubEnv("ADMIN_INITIAL_PASSWORD", "initial password 1");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await signIn(db, "admin@agency.gov", "initial password 1", T0)).toBeNull();
+      expect(logged).toHaveBeenCalledWith(expect.stringMatching(/ADMIN_USERNAME .*3–40 characters: letters, digits, dot, dash or underscore/));
+    } finally {
+      logged.mockRestore();
+    }
+    expect(await db.$count(staffUsers)).toBe(0);
+  });
+
   test("without the variables nothing is created", async () => {
     const db = await createTestDb();
     expect(await signIn(db, "root", "initial password 1", T0)).toBeNull();
@@ -157,6 +171,19 @@ describe("management", () => {
     expect((await signIn(db, "bob", PW))?.staff.username).toBe("bob");
     const list = await listStaff(db);
     expect(list.map((s) => [s.username, s.disabled])).toEqual([["ada", false], ["bob", false]]);
+  });
+
+  test("two staff disabling each other at once leave one account enabled", async () => {
+    const db = await createTestDb();
+    const ada = await addStaff(db, { username: "ada" });
+    const bob = await addStaff(db, { username: "bob" });
+    // The two requests interleave at every await, so each reads the other as still enabled.
+    const results = await Promise.allSettled([setStaffDisabled(db, ada.staff, bob.staff.id, true), setStaffDisabled(db, bob.staff, ada.staff.id, true)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const refused = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(refused?.reason).toBeInstanceOf(ValidationError);
+    expect(refused?.reason.message).toBe("At least one staff account must stay enabled.");
+    expect(await db.$count(staffUsers, isNull(staffUsers.disabledAt))).toBe(1);
   });
 
   test("usernames are case-insensitive and validated", async () => {

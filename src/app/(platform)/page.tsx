@@ -12,7 +12,7 @@ const DEMO_PATH = [
   { href: "/devices/hp-elitebook-x-g1a-14", text: "Open the HP EliteBook X G1a evaluation: 84.2 is in the Gold range, but Silver is awarded." },
   { href: "/devices/hp-elitebook-x-g1a-14#evidence", text: "See why its pending NPU benchmark is holding the grade at Silver." },
   { href: "/devices/hp-elitebook-x-g1a-14#hallmark", text: "Read its hallmark and what a certificate would need." },
-  { href: "/verify", text: "Check the certificate publicly by code or QR." },
+  { href: "/certify", text: "Open the public certificate register, where anyone can check a certificate by its code." },
   { href: "/compare?d=hp-elitebook-x-g1a-14,lenovo-thinkpad-p14s-gen6-amd,apple-macbook-pro-14-m4-pro,dell-latitude-7455", text: "Compare it with three rivals." },
   { href: "/decide", text: "Get a recommendation for a government profile." },
   { href: "/procure", text: "Size a purchase against a budget and download the report." },

@@ -57,7 +57,7 @@ async function CertificatesContent() {
         <SectionTitle note={queue.length ? `${queue.length} item${queue.length === 1 ? "" : "s"} across ${groups.length} device${groups.length === 1 ? "" : "s"}` : undefined}>
           <span id="queue-title">Evidence queue</span>
         </SectionTitle>
-        <p className="mt-0 mb-4 text-[13.5px] text-ink-2">Verifying or rejecting evidence re-grades the device at once. A grade change supersedes any active certificate for that device.</p>
+        <p className="mt-0 mb-4 text-[13.5px] text-ink-2">Verifying or rejecting evidence re-grades the device at once. An active certificate is superseded only if the device&apos;s grade under the certificate&apos;s own criteria version changes.</p>
         {queue.length === 0 ? (
           <p className="m-0 text-[14.5px] text-ink-2">Nothing is waiting. New evidence appears here when it is submitted.</p>
         ) : (

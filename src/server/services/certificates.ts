@@ -20,8 +20,8 @@ export const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Issue a certificate for the device's current evaluation, which must be under the active framework.
- * A same-version active certificate is superseded; one from an older version is replaced only when
- * `opts.replace` names it.
+ * A same-version active certificate is superseded; a still-valid one from an older version is
+ * replaced only when `opts.replace` names it.
  */
 export async function issueCertificate(
   db: Db,
@@ -81,7 +81,9 @@ export async function issueCertificate(
       .where(and(eq(certificates.deviceId, row.device.id), eq(certificates.status, "active")));
     for (const p of previous) {
       const older = p.payload.frameworkCode !== framework.code || p.payload.frameworkVersion !== framework.version;
-      if (older && opts.replace !== p.payload.code) {
+      // Only a certificate that still stands needs confirming; an expired one is simply replaced.
+      const stillValid = p.payload.expiresAt >= today;
+      if (older && stillValid && opts.replace !== p.payload.code) {
         throw new ConfirmReplaceError(
           `This replaces ${GRADE_LABEL[p.payload.grade]} (${p.payload.frameworkCode} ${p.payload.frameworkVersion}, valid until ${fmtDate(p.payload.expiresAt)}) with ${GRADE_LABEL[payload.grade]} (${framework.code} ${framework.version}).`,
           { code: p.payload.code, grade: p.payload.grade, framework: `${p.payload.frameworkCode} ${p.payload.frameworkVersion}`, expiresAt: p.payload.expiresAt },

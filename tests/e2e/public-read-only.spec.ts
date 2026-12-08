@@ -30,6 +30,30 @@ test("an archived device's page says it was withdrawn", async ({ page, browser, 
     await p.goto(`/devices/${SLUG}`);
     await expect(p.getByRole("heading", { name: "HP EliteBook X G1a", level: 1 })).toBeVisible();
     await expect(p.getByText("This device has been withdrawn from the catalogue. Its certificates stay verifiable until they expire or are revoked.")).toBeVisible();
+    await expect(p.getByRole("button", { name: /Add to comparison/ })).toHaveCount(0);
+  } finally {
+    await visitor.close();
+  }
+});
+
+test("a comparison that holds an archived device drops it with a note and compares the rest", async ({ page, browser, baseURL }) => {
+  const rivals = ["lenovo-thinkpad-p14s-gen6-amd", "dell-latitude-7455"];
+  const visitor = await browser.newContext({ baseURL });
+  try {
+    const p = await visitor.newPage();
+    // The visitor put the device in the comparison tray before staff archived it.
+    await p.goto("/");
+    await p.evaluate((slugs) => localStorage.setItem("ns.compareTray", JSON.stringify(slugs)), [SLUG, ...rivals]);
+
+    await signInAsStaff(page);
+    const res = await page.request.post(`/api/v1/devices/${SLUG}/archive`, { data: { archived: true } });
+    expect(res.ok()).toBeTruthy();
+
+    await p.goto("/compare");
+    await expect(p).toHaveURL(new RegExp(`d=${SLUG}`));
+    await expect(p.getByText(/^HP EliteBook X G1a .+ has been withdrawn from the catalogue, so it was left out of the comparison\.$/)).toBeVisible();
+    await expect(p.getByRole("table", { name: "Device comparison" }).getByTestId("compare-device")).toHaveCount(2);
+    await expect.poll(() => p.evaluate(() => JSON.parse(localStorage.getItem("ns.compareTray") ?? "[]"))).toEqual(rivals);
   } finally {
     await visitor.close();
   }

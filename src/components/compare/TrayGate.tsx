@@ -21,7 +21,9 @@ export function TrayGate({ devices }: { devices: { slug: string; name: string }[
 
   const names = new Map(devices.map((d) => [d.slug, d.name]));
   const known = slugs.filter((s) => names.has(s));
-  const target = known.length >= 2 ? `/compare?d=${known.join(",")}` : null;
+  // With a device no longer listed (archived since it was added), open the whole tray anyway: the
+  // comparison page says what it left out and takes it out of the tray.
+  const target = known.length >= 2 || known.length < slugs.length ? `/compare?d=${slugs.join(",")}` : null;
 
   useEffect(() => {
     if (ready && target) router.replace(target);

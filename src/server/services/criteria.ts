@@ -7,7 +7,7 @@ import { GRADE_ORDER } from "@/engine/types";
 import type { Staff } from "../auth/staff";
 import type { Db } from "../db/client";
 import { activityLog, devices, deviceSpecs, evidence, frameworks } from "../db/schema";
-import { NotFoundError, ValidationError } from "../errors";
+import { DraftExistsError, NotFoundError, ValidationError } from "../errors";
 import * as evaluations from "./evaluations";
 import { getActiveFramework } from "./frameworks";
 import { toEvidenceLevels, toSpecSnapshot } from "./mappers";
@@ -23,6 +23,9 @@ export type PreviewRow = {
 };
 
 const NO_DRAFT = "There is no draft. Start one from the active version.";
+
+/** Activity kind for starting or discarding a draft: unpublished work, kept off the public overview. */
+export const DRAFT_ACTIVITY = "framework_draft";
 
 async function findDraft(db: Db) {
   const [row] = await db.select().from(frameworks).where(eq(frameworks.status, "draft")).limit(1);
@@ -60,15 +63,21 @@ export async function getDraft(db: Db): Promise<{ id: string; definition: Framew
 }
 
 export async function createDraft(db: Db, actor: Staff): Promise<{ id: string; definition: FrameworkDefinition }> {
-  if (await findDraft(db)) throw new ValidationError("A draft already exists. Open it or discard it first.");
+  if (await findDraft(db)) throw new DraftExistsError();
   const active = await getActiveFramework(db);
   const definition: FrameworkDefinition = { ...structuredClone(active.definition), version: nextVersion(active.version) };
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(frameworks)
       .values({ code: definition.code, version: definition.version, name: definition.name, status: "draft", definition, checksum: frameworkChecksum(definition) })
+      .onConflictDoNothing()
       .returning({ id: frameworks.id });
-    await tx.insert(activityLog).values({ kind: "framework", text: `${actor.displayName} started draft v${definition.version}`, actorId: actor.id });
+    if (!row) {
+      // Someone else started a draft between the check above and this insert (one draft at a time).
+      if (await findDraft(tx as unknown as Db)) throw new DraftExistsError();
+      throw new ValidationError(`Version ${definition.version} already exists, so the draft could not be started.`);
+    }
+    await tx.insert(activityLog).values({ kind: DRAFT_ACTIVITY, text: `Started draft v${definition.version}`, actorId: actor.id });
     return { id: row.id, definition };
   });
 }
@@ -104,7 +113,7 @@ export async function discardDraft(db: Db, actor: Staff): Promise<void> {
   await db.transaction(async (tx) => {
     const removed = await tx.delete(frameworks).where(and(eq(frameworks.id, draft.id), eq(frameworks.status, "draft"))).returning({ id: frameworks.id });
     if (removed.length === 0) throw new NotFoundError(NO_DRAFT);
-    await tx.insert(activityLog).values({ kind: "framework", text: `${actor.displayName} discarded draft v${draft.version}`, actorId: actor.id });
+    await tx.insert(activityLog).values({ kind: DRAFT_ACTIVITY, text: `Discarded draft v${draft.version}`, actorId: actor.id });
   });
 }
 
@@ -151,6 +160,13 @@ export function gradeChangeSummary(counts: Counts): string {
   return `${n} ${n === 1 ? "device changes" : "devices change"} grade: ${parts.join(", ")}`;
 }
 
+/** The preview counts as the publish confirmation states them: grade changes up and down, then the rest. */
+export function previewCountsText(counts: Counts): string {
+  if (counts.up + counts.down === 0) return `No device changes grade. All ${counts.same} keep their grade.`;
+  const rest = counts.same === 1 ? "1 device keeps its grade." : `${counts.same} devices keep their grade.`;
+  return `${gradeChangeSummary(counts)}. ${rest}`;
+}
+
 export async function publishDraft(db: Db, actor: Staff, confirmVersion: string): Promise<{ version: string; reevaluated: number; counts: Counts }> {
   return db.transaction(async (tx) => {
     const [draft] = await tx.select().from(frameworks).where(eq(frameworks.status, "draft")).limit(1).for("update");
@@ -170,7 +186,7 @@ export async function publishDraft(db: Db, actor: Staff, confirmVersion: string)
 
     await tx.insert(activityLog).values({
       kind: "framework",
-      text: `${actor.displayName} published ${draft.name} v${draft.version}: ${gradeChangeSummary(counts)}`,
+      text: `Published ${draft.name} v${draft.version}: ${gradeChangeSummary(counts)}`,
       actorId: actor.id,
     });
     return { version: draft.version, reevaluated: rows.length, counts };

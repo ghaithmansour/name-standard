@@ -130,7 +130,7 @@ async function AdminDeviceContent({ params }: PageProps<"/admin/devices/[slug]">
                     Open the source document<span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 )}
-                <EvidenceActions id={x.id} label={EVIDENCE_TYPE_LABEL[x.type]} status={x.status} verifiedBy={x.verifiedBy} hasCertificate={device.certificate !== null} />
+                <EvidenceActions id={x.id} label={EVIDENCE_TYPE_LABEL[x.type]} status={x.status} verifiedBy={x.verifiedBy} />
               </li>
             ))}
           </ul>

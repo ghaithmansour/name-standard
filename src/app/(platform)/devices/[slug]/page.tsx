@@ -109,7 +109,7 @@ async function DeviceContent({ params }: PageProps<"/devices/[slug]">) {
             {def.sample && " (sample criteria)"}
             {e && <>, evaluated {fmtDate(e.createdAt)}</>}. Framework checksum <span className="mono">{framework.checksum.slice(0, 10)}…</span>
           </p>
-          <AddToCompare slug={device.slug} className="mt-3.5 w-full font-medium" />
+          {!device.archivedAt && <AddToCompare slug={device.slug} className="mt-3.5 w-full font-medium" />}
         </section>
 
         {/* Assay reading */}

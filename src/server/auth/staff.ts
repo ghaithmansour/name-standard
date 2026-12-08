@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { and, asc, count, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { sha256Hex } from "@/engine/canonical";
 import type { Db } from "../db/client";
 import { activityLog, staffSessions, staffUsers } from "../db/schema";
@@ -17,6 +17,7 @@ export interface Staff {
 type StaffRow = typeof staffUsers.$inferSelect;
 
 const USERNAME_RULE = /^[a-z0-9._-]{3,40}$/;
+const USERNAME_RULE_TEXT = "Usernames are 3–40 characters: letters, digits, dot, dash or underscore.";
 const TOUCH_AFTER_MS = 60_000;
 
 const toStaff = (u: StaffRow): Staff => ({
@@ -66,7 +67,7 @@ async function getUser(db: Db, id: string): Promise<StaffRow> {
 function validateNew(input: { username: string; displayName: string; temporaryPassword: string }) {
   const username = normaliseUsername(input.username);
   if (!USERNAME_RULE.test(username)) {
-    throw new ValidationError("Usernames are 3–40 characters: letters, digits, dot, dash or underscore.");
+    throw new ValidationError(USERNAME_RULE_TEXT);
   }
   const displayName = input.displayName.trim();
   if (displayName.length < 1 || displayName.length > 80) {
@@ -121,10 +122,14 @@ async function bootstrap(db: Db, username: string, password: string): Promise<St
   if (!envUser || !envPassword) return undefined;
   const [{ n }] = await db.select({ n: count() }).from(staffUsers);
   if (n > 0) return undefined;
+  if (!USERNAME_RULE.test(normaliseUsername(envUser))) {
+    // A configuration mistake only the operator can fix; visitors still get the generic sign-in error.
+    console.error(`[staff] ADMIN_USERNAME is not a valid username, so the first staff account cannot be created. ${USERNAME_RULE_TEXT} Change it and redeploy.`);
+    return undefined;
+  }
   const userOk = digestEquals(username, normaliseUsername(envUser));
   const passwordOk = digestEquals(password, envPassword);
   if (!userOk || !passwordOk) return undefined;
-  if (!USERNAME_RULE.test(username)) return undefined;
   return insertStaff(db, { username, displayName: username, password, createdBy: null });
 }
 
@@ -211,17 +216,34 @@ export async function resetStaffPassword(db: Db, actor: Staff, userId: string, t
   await log(db, actor.id, `${actor.displayName} reset ${target.displayName}'s password`);
 }
 
+/** Advisory lock key that serialises disabling accounts (any constant unique to this purpose). */
+const DISABLE_LOCK_KEY = 7_340_011;
+
+/** Disables an account unless it would leave none enabled; false when refused. */
+async function disableUnlessLast(db: Db, userId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    // Under READ COMMITTED two disables of different accounts would each still see the other one
+    // enabled; taking turns makes the second see the first's result.
+    await tx.execute(sql`select pg_advisory_xact_lock(${DISABLE_LOCK_KEY})`);
+    const updated = await tx
+      .update(staffUsers)
+      .set({ disabledAt: new Date() })
+      .where(and(eq(staffUsers.id, userId), sql`exists (select 1 from ${staffUsers} as other where other.disabled_at is null and other.id <> ${userId})`))
+      .returning({ id: staffUsers.id });
+    return updated.length > 0;
+  });
+}
+
 export async function setStaffDisabled(db: Db, actor: Staff, userId: string, disabled: boolean): Promise<void> {
   const target = await getUser(db, userId);
   if (disabled) {
     if (userId === actor.id) throw new ValidationError("You can't disable your own account.");
-    if (!target.disabledAt) {
-      const [{ n }] = await db.select({ n: count() }).from(staffUsers).where(and(isNull(staffUsers.disabledAt), ne(staffUsers.id, userId)));
-      if (n === 0) throw new ValidationError("At least one staff account must stay enabled.");
-    }
+    // The guard lives in the write itself, so a colleague's disable landing meanwhile is seen.
+    if (!(await disableUnlessLast(db, userId))) throw new ValidationError("At least one staff account must stay enabled.");
+    await db.delete(staffSessions).where(eq(staffSessions.userId, userId));
+  } else {
+    await db.update(staffUsers).set({ disabledAt: null }).where(eq(staffUsers.id, userId));
   }
-  await db.update(staffUsers).set({ disabledAt: disabled ? new Date() : null }).where(eq(staffUsers.id, userId));
-  if (disabled) await db.delete(staffSessions).where(eq(staffSessions.userId, userId));
   await log(db, actor.id, `${actor.displayName} ${disabled ? "disabled" : "re-enabled"} ${target.displayName}`);
 }
 

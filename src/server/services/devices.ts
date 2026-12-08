@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, type SQL } from "drizzle-orm";
 import type { DeviceCategory, EvaluationResult, EvidenceLevel, GradeKey, SpecSnapshot } from "@/engine/types";
 import type { CertificatePayload } from "@/engine/certificate";
 import type { Db } from "../db/client";
@@ -171,6 +171,12 @@ export async function listDevices(db: Db, f: DeviceFilter = {}): Promise<DeviceS
     rows.map((r) => summarize(r, certs.get(r.device.id)?.code ?? null)),
     f,
   );
+}
+
+/** The archived devices among `slugs`, to explain why a saved selection or an old link lost them. */
+export async function findArchived(db: Db, slugs: string[]): Promise<{ slug: string; name: string }[]> {
+  if (slugs.length === 0) return [];
+  return db.select({ slug: devices.slug, name: devices.name }).from(devices).where(and(inArray(devices.slug, slugs), isNotNull(devices.archivedAt)));
 }
 
 export async function getDevice(db: Db, slug: string): Promise<DeviceDetail | null> {

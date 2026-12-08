@@ -5,6 +5,7 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { SYMBOL } from "@/components/hallmark/marks";
+import { rerunMessage, type Reevaluation } from "@/components/evidence/actions";
 import { notify } from "@/components/shell/Notices";
 import { GRADE_LABEL } from "@/engine/labels";
 import type { GradeKey } from "@/engine/types";
@@ -31,11 +32,7 @@ interface ReplaceDetails {
 
 const isReplaceDetails = (d: unknown): d is ReplaceDetails => typeof d === "object" && d !== null && typeof (d as ReplaceDetails).code === "string";
 
-interface EvaluationReply {
-  evaluation: { awardedGrade: GradeKey; total: number };
-  previousGrade: GradeKey | null;
-  gradeChanged: boolean;
-}
+type EvaluationReply = Reevaluation & { evaluation: { total: number } };
 
 const failure = (e: unknown, what: string) => (e instanceof ApiClientError ? e.message : `${what} did not complete. Check your connection and try again.`);
 
@@ -138,12 +135,7 @@ export function HallmarkConsole({
     setBusy("rerun");
     try {
       const r = await apiFetch<EvaluationReply>("/api/v1/evaluations", { method: "POST", body: JSON.stringify({ slug }) });
-      const now = GRADE_LABEL[r.evaluation.awardedGrade];
-      notify(
-        r.gradeChanged && r.previousGrade
-          ? `Re-graded ${GRADE_LABEL[r.previousGrade]} → ${now}.${valid ? " The previous certificate is now superseded." : ""}`
-          : `Evaluation re-run: score ${r.evaluation.total.toFixed(1)}, ${now}. Nothing changed.`,
-      );
+      notify(rerunMessage(r));
       startTransition(() => router.refresh());
     } catch (e) {
       notify(failure(e, "The evaluation"), "warn");

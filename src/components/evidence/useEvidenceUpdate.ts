@@ -10,7 +10,7 @@ import { EVIDENCE_ACTIONS, evidenceChangeMessage, type EvidenceActionKey, type R
  * Change one evidence item's status. The server re-grades the device; this reports the outcome
  * and refreshes the page. Shared by the device page and the certification queue.
  */
-export function useEvidenceUpdate(id: string, subject: string, opts: { hadCertificate?: boolean } = {}) {
+export function useEvidenceUpdate(id: string, subject: string) {
   const router = useRouter();
   const [busy, setBusy] = useState<EvidenceActionKey | null>(null);
   const [, startTransition] = useTransition();
@@ -20,7 +20,7 @@ export function useEvidenceUpdate(id: string, subject: string, opts: { hadCertif
     setBusy(key);
     try {
       const { reevaluation } = await apiFetch<{ reevaluation: Reevaluation }>(`/api/v1/evidence/${id}`, { method: "PATCH", body: JSON.stringify(action.body) });
-      notify(evidenceChangeMessage(subject, action.done, reevaluation, opts));
+      notify(evidenceChangeMessage(subject, action.done, reevaluation));
       startTransition(() => router.refresh());
     } catch (e) {
       notify(e instanceof ApiClientError ? e.message : "The change was not saved. Check your connection and try again.", "warn");

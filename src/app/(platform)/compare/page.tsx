@@ -4,10 +4,11 @@ import { COMPARE_LIMIT, CompareError, type Comparison } from "@/engine/compare";
 import { PageHeader } from "@/components/hallmark/ui";
 import { CompareEmpty } from "@/components/compare/CompareEmpty";
 import { CompareView } from "@/components/compare/CompareView";
+import { DropFromTray } from "@/components/compare/DropFromTray";
 import { TrayGate } from "@/components/compare/TrayGate";
 import { pageDb } from "@/server/page-data";
 import { compareBySlugs } from "@/server/services/analysis";
-import { listDevices } from "@/server/services/devices";
+import { findArchived, listDevices } from "@/server/services/devices";
 import { getActiveFramework } from "@/server/services/frameworks";
 
 function Notice({ children }: { children: ReactNode }) {
@@ -54,13 +55,16 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
 
   const bySlug = new Map(devices.map((d) => [d.slug, d]));
   const requested = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))];
-  const unknown = requested.filter((s) => !bySlug.has(s));
+  // A visitor's tray or an old link may still hold a device staff have since archived.
+  const withdrawn = await findArchived(db, requested.filter((s) => !bySlug.has(s)));
+  const unknown = requested.filter((s) => !bySlug.has(s) && !withdrawn.some((d) => d.slug === s));
   const unevaluated = requested.filter((s) => bySlug.get(s)?.score === null);
   const usable = requested.filter((s) => bySlug.get(s)?.score != null);
   const slugs = usable.slice(0, COMPARE_LIMIT);
   const dropped = usable.slice(COMPARE_LIMIT);
 
   const notices: ReactNode[] = [];
+  for (const d of withdrawn) notices.push(`${d.name} has been withdrawn from the catalogue, so it was left out of the comparison.`);
   if (unknown.length)
     notices.push(
       `No device matches ${quoted(unknown)}, so ${unknown.length === 1 ? "it was" : "they were"} left out. Check the link, or add devices from the catalogue.`,
@@ -81,6 +85,7 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
 
   return (
     <>
+      {withdrawn.length + unknown.length > 0 && <DropFromTray slugs={[...withdrawn.map((d) => d.slug), ...unknown]} />}
       {notices.map((n, i) => (
         <Notice key={i}>{n}</Notice>
       ))}

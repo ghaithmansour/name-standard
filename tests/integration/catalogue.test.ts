@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import { CompareError } from "@/engine/compare";
 import { scoredFieldsChanged } from "@/engine/spec-fields";
 import { createTestDb, type Db } from "@/server/db/client";
-import { activityLog, certificates, devices, evidence } from "@/server/db/schema";
+import { activityLog, certificates, devices, evaluations, evidence } from "@/server/db/schema";
 import { ValidationError } from "@/server/errors";
 import { compareBySlugs } from "@/server/services/analysis";
 import { addEvidence, createDevice, listCatalogue, setDeviceArchived, updateDevice } from "@/server/services/catalogue";
@@ -14,6 +14,9 @@ import { slugify } from "@/lib/format";
 import { deviceInputSchema, evidenceInputSchema } from "@/server/validation";
 import { addStaff } from "../fixtures/staff";
 import { deviceInput } from "../fixtures/device-input";
+import { activateVariant } from "../fixtures/frameworks";
+import * as frameworksModule from "@/server/services/frameworks";
+import * as evaluationsModule from "@/server/services/evaluations";
 
 describe("catalogue service", () => {
   let db: Db;
@@ -46,7 +49,7 @@ describe("catalogue service", () => {
     expect(detail.evidence).toHaveLength(1);
     expect(detail.evidence[0]).toMatchObject({ type: "spec_sheet", status: "submitted", issuer: "Acme Computing", url: "https://acme.example/spec", demo: false });
     const log = await db.select().from(activityLog).where(eq(activityLog.deviceId, detail.id));
-    expect(log.map((l) => l.text)).toContain("cataloguer added Acme Probook 14");
+    expect(log.map((l) => l.text)).toContain("Added Acme Probook 14");
     expect(log.find((l) => l.kind === "device")?.actorId).toBe(actor.id);
   });
 
@@ -144,8 +147,8 @@ describe("catalogue service", () => {
     expect(after.evaluation!.id).not.toBe(evalsBefore);
     expect(after.spec.npuTops).toBe(5);
     const texts = (await db.select().from(activityLog).where(eq(activityLog.deviceId, before.id))).map((l) => l.text);
-    expect(texts).toContain("cataloguer edited Acme Probook 14");
-    expect(texts).toContain(`cataloguer edited Acme Probook 14 (re-scored ${scored.before!.score.toFixed(1)} → ${scored.after!.score.toFixed(1)})`);
+    expect(texts).toContain("Edited Acme Probook 14");
+    expect(texts).toContain(`Edited Acme Probook 14 (re-scored ${scored.before!.score.toFixed(1)} → ${scored.after!.score.toFixed(1)})`);
   });
 
   test("archived devices leave the catalogue, compare and procurement but their page data and certificates stay", async () => {
@@ -172,7 +175,7 @@ describe("catalogue service", () => {
     expect(await db.select().from(certificates).where(eq(certificates.code, issued.code))).toHaveLength(1);
     const [row] = await db.select().from(devices).where(eq(devices.slug, slug));
     const log = (await db.select().from(activityLog).where(eq(activityLog.deviceId, row.id))).map((l) => l.text);
-    expect(log).toContain(`cataloguer archived ${row.name}`);
+    expect(log).toContain(`Archived ${row.name}`);
   });
 
   test("restore brings it back", async () => {
@@ -195,7 +198,7 @@ describe("catalogue service", () => {
     const stored = await db.select().from(evidence).where(eq(evidence.id, row.id));
     expect(stored[0].sha256).toBe("A".repeat(64));
     const log = (await db.select().from(activityLog).where(eq(activityLog.deviceId, before.id))).filter((l) => l.kind === "evidence");
-    expect(log.map((l) => l.text)).toContain("cataloguer added Independent NPU benchmark report for Acme Probook 16");
+    expect(log.map((l) => l.text)).toContain("Added Independent NPU benchmark report for Acme Probook 16");
   });
 
   test("evidence input rejects a bad sha256", async () => {
@@ -204,5 +207,109 @@ describe("catalogue service", () => {
 
   test("the schema keeps the full spec shape", () => {
     expect(deviceInputSchema.shape.spec.shape.sourceUrls).toBeDefined();
+  });
+});
+
+const raiseGold = (d: { grades: { key: string; minScore: number }[] }) => {
+  d.grades.find((g) => g.key === "platinum")!.minScore = 99;
+  d.grades.find((g) => g.key === "gold")!.minScore = 95;
+};
+
+async function latestEvaluation(db: Db, slug: string) {
+  const [row] = await db
+    .select({ frameworkId: evaluations.frameworkId })
+    .from(evaluations)
+    .innerJoin(devices, eq(devices.id, evaluations.deviceId))
+    .where(and(eq(devices.slug, slug), eq(evaluations.status, "completed")));
+  return row;
+}
+
+describe("the active version and catalogue writes", () => {
+  const SLUG = "dell-latitude-7455";
+
+  test("restoring a device archived before a publish re-scores it under the active version", async () => {
+    const db = await createTestDb();
+    const actor = (await addStaff(db, { username: "restorer" })).staff;
+    await setDeviceArchived(db, actor, SLUG, true);
+    await activateVariant(db, "1.1", raiseGold);
+    const active = await frameworksModule.getActiveFramework(db);
+    expect((await latestEvaluation(db, SLUG)).frameworkId).not.toBe(active.id);
+
+    await setDeviceArchived(db, actor, SLUG, false);
+    expect((await latestEvaluation(db, SLUG)).frameworkId).toBe(active.id);
+    expect((await listDevices(db)).find((d) => d.slug === SLUG)?.score).toEqual(expect.any(Number));
+  });
+
+  test("restoring a device already scored under the active version does not re-score it", async () => {
+    const db = await createTestDb();
+    const actor = (await addStaff(db, { username: "restorer" })).staff;
+    await setDeviceArchived(db, actor, SLUG, true);
+    const before = (await db.select({ n: count() }).from(evaluations))[0].n;
+    await setDeviceArchived(db, actor, SLUG, false);
+    expect((await db.select({ n: count() }).from(evaluations))[0].n).toBe(before);
+  });
+
+  // A publish takes the active version's row lock to retire it. Holding a share lock on that row
+  // first makes a concurrent publish wait for this write (and then see the device), or makes this
+  // write wait for the publish (and then score under the new version). PGlite has one connection,
+  // so these tests pin the order of the steps rather than racing two transactions.
+  test("restoring takes the active-version lock inside its transaction before re-scoring", async () => {
+    const db = await createTestDb();
+    const actor = (await addStaff(db, { username: "restorer" })).staff;
+    await setDeviceArchived(db, actor, SLUG, true);
+    await activateVariant(db, "1.1", raiseGold);
+    const steps: string[] = [];
+    const realLock = frameworksModule.lockActiveFramework;
+    const realRun = evaluationsModule.runEvaluation;
+    const lock = vi.spyOn(frameworksModule, "lockActiveFramework").mockImplementation(async (tx) => {
+      steps.push(tx === db ? "lock outside a transaction" : "lock");
+      return realLock(tx);
+    });
+    const run = vi.spyOn(evaluationsModule, "runEvaluation").mockImplementation(async (...args) => {
+      steps.push("evaluate");
+      return realRun(...args);
+    });
+    try {
+      await setDeviceArchived(db, actor, SLUG, false);
+    } finally {
+      lock.mockRestore();
+      run.mockRestore();
+    }
+    expect(steps).toEqual(["lock", "evaluate"]);
+  });
+
+  test("creating a device takes the active-version lock before the device exists", async () => {
+    const db = await createTestDb();
+    const actor = (await addStaff(db, { username: "creator" })).staff;
+    const seen: (string | undefined)[] = [];
+    const realLock = frameworksModule.lockActiveFramework;
+    const lock = vi.spyOn(frameworksModule, "lockActiveFramework").mockImplementation(async (tx) => {
+      const [row] = await tx.select({ slug: devices.slug }).from(devices).where(eq(devices.slug, "locked-probe"));
+      seen.push(tx === db ? "outside a transaction" : (row?.slug ?? "not yet"));
+      return realLock(tx);
+    });
+    try {
+      await createDevice(db, actor, { ...deviceInput({ name: "Locked Probe" }), slug: "locked-probe" });
+    } finally {
+      lock.mockRestore();
+    }
+    expect(seen).toEqual(["not yet"]);
+  });
+});
+
+describe("lockActiveFramework", () => {
+  test("re-reads when the locked read finds no active row because a publish just committed", async () => {
+    const db = await createTestDb();
+    // Under READ COMMITTED a FOR SHARE that waited on a publish re-checks the retired row, drops it,
+    // and never saw the new one: the first read comes back empty.
+    const empty = { from: () => empty, where: () => empty, limit: () => empty, for: () => Promise.resolve([]) };
+    const spy = vi.spyOn(db, "select").mockImplementationOnce((() => empty) as unknown as typeof db.select);
+    try {
+      const row = await frameworksModule.lockActiveFramework(db);
+      expect(row.status).toBe("active");
+      expect(spy).toHaveBeenCalledTimes(2);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

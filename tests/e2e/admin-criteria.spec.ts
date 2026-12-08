@@ -51,6 +51,9 @@ test("staff start a draft, raise the Gold minimum, preview the grade changes and
   await page.getByRole("button", { name: "Publish v1.1" }).click();
   const dialog = page.getByRole("dialog", { name: "Publish v1.1?" });
   await expect(dialog).toContainText("Publishing makes v1.1 active and re-scores every device. Existing certificates stay valid until they expire.");
+  const heading = (await page.getByRole("heading", { level: 1 }).textContent())!;
+  await expect(dialog).toContainText(`${heading}.`);
+  await expect(dialog).toContainText(/\d+ devices? keeps? (its|their) grade\./);
   const confirm = dialog.getByRole("button", { name: "Publish v1.1" });
   await expect(confirm).toBeDisabled();
   await dialog.getByLabel("Type 1.1 to confirm").fill("1.1");

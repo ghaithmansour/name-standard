@@ -13,8 +13,8 @@ const isCurrent = (key: EvidenceActionKey, status: Status, by: VerifiedBy) =>
   (key === "reject" && status === "rejected");
 
 /** Change an evidence item's status. The device is re-graded on the server; the page then refreshes. */
-export function EvidenceActions({ id, label, status, verifiedBy, hasCertificate }: { id: string; label: string; status: Status; verifiedBy: VerifiedBy; hasCertificate: boolean }) {
-  const { busy, run } = useEvidenceUpdate(id, label, { hadCertificate: hasCertificate });
+export function EvidenceActions({ id, label, status, verifiedBy }: { id: string; label: string; status: Status; verifiedBy: VerifiedBy }) {
+  const { busy, run } = useEvidenceUpdate(id, label);
   const keys = (Object.keys(EVIDENCE_ACTIONS) as EvidenceActionKey[]).filter((k) => !isCurrent(k, status, verifiedBy));
 
   return (

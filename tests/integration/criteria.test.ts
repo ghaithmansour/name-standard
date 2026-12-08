@@ -2,13 +2,15 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestDb, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
-import { NotFoundError, ValidationError } from "@/server/errors";
+import { DraftExistsError, NotFoundError, ValidationError } from "@/server/errors";
 import { getDevice } from "@/server/services/devices";
 import { updateEvidence } from "@/server/services/evidence";
 import * as frameworksModule from "@/server/services/frameworks";
 import * as evaluationsModule from "@/server/services/evaluations";
 import { issueCertificate } from "@/server/services/certificates";
-import { createDraft, discardDraft, getDraft, gradeChangeSummary, listFrameworks, previewDraft, publishDraft, saveDraft } from "@/server/services/criteria";
+import { createDraft, discardDraft, getDraft, gradeChangeSummary, listFrameworks, previewCountsText, previewDraft, publishDraft, saveDraft } from "@/server/services/criteria";
+import { listPublicActivity } from "@/server/services/dashboard";
+import { createStaff, signIn } from "@/server/auth/staff";
 import { addStaff } from "../fixtures/staff";
 import type { Staff } from "@/server/auth/staff";
 import type { FrameworkDefinition } from "@/engine/types";
@@ -45,12 +47,32 @@ describe("criteria drafts", () => {
     expect(list.map((f) => f.status)).toEqual(["draft", "active"]);
     expect((await getDraft(db))!.id).toBe(id);
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
-    expect(logs.map((l) => l.text)).toContain("criteria-user started draft v1.1");
+    expect(logs.map((l) => l.text)).toContain("Started draft v1.1");
   });
 
   test("only one draft at a time", async () => {
     await createDraft(db, actor);
     await expect(createDraft(db, actor)).rejects.toThrow("A draft already exists. Open it or discard it first.");
+    await expect(createDraft(db, actor)).rejects.toBeInstanceOf(DraftExistsError);
+  });
+
+  test("a second draft started at the same moment is a clear conflict, not a server error", async () => {
+    // The other click's insert lands between this request's check and its own insert.
+    const real = db.transaction.bind(db);
+    const spy = vi.spyOn(db, "transaction").mockImplementationOnce(async (fn, cfg) => {
+      const active = await frameworksModule.getActiveFramework(db);
+      const definition = { ...structuredClone(active.definition), version: "1.1" };
+      await db.insert(schema.frameworks).values({ code: "NSF", version: "1.1", name: active.name, status: "draft", definition, checksum: "other-click" });
+      return real(fn, cfg);
+    });
+    try {
+      const err = await createDraft(db, actor).catch((e) => e);
+      expect(err).toBeInstanceOf(DraftExistsError);
+      expect(err.message).toBe("A draft already exists. Open it or discard it first.");
+    } finally {
+      spy.mockRestore();
+    }
+    expect((await db.select().from(schema.frameworks).where(eq(schema.frameworks.status, "draft"))).map((r) => r.checksum)).toEqual(["other-click"]);
   });
 
   test("saving forces sample on and returns validation issues without refusing", async () => {
@@ -75,7 +97,7 @@ describe("criteria drafts", () => {
     await discardDraft(db, actor);
     expect(await getDraft(db)).toBeNull();
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
-    expect(logs.map((l) => l.text)).toContain("criteria-user discarded draft v1.1");
+    expect(logs.map((l) => l.text)).toContain("Discarded draft v1.1");
   });
 
   test("published versions can't be edited: saving when no draft exists is a 404", async () => {
@@ -139,8 +161,8 @@ describe("criteria drafts", () => {
     expect(cert.code).toBeTruthy();
 
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
-    const published = logs.find((l) => l.text.includes("published"))!;
-    expect(published.text).toMatch(/^criteria-user published .+ v1\.1: (\d+ devices? changes? grade: .+|No device changes grade)$/);
+    const published = logs.find((l) => l.text.includes("Published"))!;
+    expect(published.text).toMatch(/^Published .+ v1\.1: (\d+ devices? changes? grade: .+|No device changes grade)$/);
   });
 
   test("publish is all-or-nothing", async () => {
@@ -162,7 +184,7 @@ describe("criteria drafts", () => {
     expect(rows.find((r) => r.version === "1.0")!.status).toBe("active");
     expect((await db.select({ n: count() }).from(schema.evaluations).where(eq(schema.evaluations.frameworkId, id)))[0].n).toBe(0);
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
-    expect(logs.some((l) => l.text.includes("published"))).toBe(false);
+    expect(logs.some((l) => l.text.includes("Published"))).toBe(false);
   });
 });
 
@@ -208,7 +230,7 @@ describe("a draft that was published meanwhile", () => {
     const [row] = await db.select().from(schema.frameworks).where(eq(schema.frameworks.id, id));
     expect(row.status).toBe("active");
     const logs = await db.select().from(schema.activityLog).where(eq(schema.activityLog.actorId, actor.id));
-    expect(logs.some((l) => l.text.includes("discarded"))).toBe(false);
+    expect(logs.some((l) => l.text.includes("Discarded"))).toBe(false);
   });
 });
 
@@ -217,5 +239,33 @@ describe("gradeChangeSummary", () => {
     expect(gradeChangeSummary({ up: 1, down: 2, same: 5 })).toBe("3 devices change grade: 2 down, 1 up");
     expect(gradeChangeSummary({ up: 1, down: 0, same: 5 })).toBe("1 device changes grade: 1 up");
     expect(gradeChangeSummary({ up: 0, down: 0, same: 5 })).toBe("No device changes grade");
+  });
+});
+
+describe("previewCountsText", () => {
+  test("states the grade changes up and down, and how many devices keep their grade", () => {
+    expect(previewCountsText({ up: 1, down: 2, same: 14 })).toBe("3 devices change grade: 2 down, 1 up. 14 devices keep their grade.");
+    expect(previewCountsText({ up: 1, down: 0, same: 1 })).toBe("1 device changes grade: 1 up. 1 device keeps its grade.");
+    expect(previewCountsText({ up: 0, down: 0, same: 17 })).toBe("No device changes grade. All 17 keep their grade.");
+  });
+});
+
+describe("the public overview's activity feed", () => {
+  test("names no staff member and leaves out draft work, but keeps the publish", async () => {
+    await createStaff(db, null, { username: "jane", displayName: "Jane Doe", temporaryPassword: "correct horse battery" });
+    await db.update(schema.staffUsers).set({ mustChangePassword: false }).where(eq(schema.staffUsers.username, "jane"));
+    const jane = (await signIn(db, "jane", "correct horse battery"))!.staff;
+    await createDraft(db, jane);
+    await discardDraft(db, jane);
+    const { definition } = await createDraft(db, jane);
+    const next = structuredClone(definition);
+    raiseGold(next);
+    await saveDraft(db, jane, next);
+    await publishDraft(db, jane, "1.1");
+
+    const feed = (await listPublicActivity(db, 100)).map((a) => a.text);
+    expect(feed.some((t) => t.includes("Jane Doe"))).toBe(false);
+    expect(feed.some((t) => /draft/i.test(t))).toBe(false);
+    expect(feed.some((t) => t.startsWith("Published ") && t.includes("v1.1"))).toBe(true);
   });
 });

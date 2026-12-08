@@ -8,7 +8,7 @@ import { fmtScore } from "@/lib/format";
 import { requireStaffPage } from "@/server/auth/page";
 import { pageDb } from "@/server/page-data";
 import { getActiveFramework } from "@/server/services/frameworks";
-import { getDraft, gradeChangeSummary, previewDraft, type PreviewRow } from "@/server/services/criteria";
+import { getDraft, gradeChangeSummary, previewCountsText, previewDraft, type PreviewRow } from "@/server/services/criteria";
 
 export const metadata: Metadata = { title: "Preview draft criteria" };
 
@@ -108,7 +108,7 @@ async function PreviewContent() {
           </table>
         </div>
       </Well>
-      <PublishPanel version={version} />
+      <PublishPanel version={version} counts={previewCountsText(counts)} />
     </div>
   );
 }

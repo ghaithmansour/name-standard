@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { and, desc } from "drizzle-orm";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createTestDb, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { ConfirmReplaceError, ValidationError } from "@/server/errors";
@@ -7,6 +8,7 @@ import { getCertificateHistory, issueCertificate, verifyCertificateByCode } from
 import { getDevice } from "@/server/services/devices";
 import { runEvaluation } from "@/server/services/evaluations";
 import { updateEvidence } from "@/server/services/evidence";
+import { getActiveFramework } from "@/server/services/frameworks";
 import { activateVariant } from "../fixtures/frameworks";
 import { addStaff } from "../fixtures/staff";
 
@@ -57,6 +59,58 @@ describe("certificates across framework versions", () => {
     await runEvaluation(db, STORY);
     await updateEvidence(db, (await evidenceOf(db, "spec_sheet")).id, { status: "verified", verifiedBy: "lab" });
     expect((await verifyCertificateByCode(db, cert.code, "2027-01-01")).state).toBe("valid");
+  });
+
+  test("an evaluation that waited for a publish is scored under the version it published", async () => {
+    // A publish holds the device's row lock until it commits; this evaluation queues behind it.
+    const real = db.transaction.bind(db);
+    const spy = vi.spyOn(db, "transaction").mockImplementationOnce(async (fn, cfg) => {
+      await activateVariant(db, "1.1", raiseGold);
+      return real(fn, cfg);
+    });
+    try {
+      await runEvaluation(db, STORY);
+    } finally {
+      spy.mockRestore();
+    }
+    const active = await getActiveFramework(db);
+    const [latest] = await db
+      .select({ frameworkId: schema.evaluations.frameworkId })
+      .from(schema.evaluations)
+      .innerJoin(schema.devices, eq(schema.devices.id, schema.evaluations.deviceId))
+      .where(and(eq(schema.devices.slug, STORY), eq(schema.evaluations.status, "completed")))
+      .orderBy(desc(schema.evaluations.createdAt));
+    expect(active.version).toBe("1.1");
+    expect(latest.frameworkId).toBe(active.id);
+  });
+
+  test("a re-evaluation reports exactly the certificates it superseded, whatever the active-version grade did", async () => {
+    const cert = await goldWithCertificate(db);
+    await activateVariant(db, "1.1", raiseGold);
+    // The grade under 1.1 changes (Gold → Silver) but the 1.0 certificate still holds.
+    const regraded = await runEvaluation(db, STORY);
+    expect(regraded.gradeChanged).toBe(true);
+    expect(regraded.supersededCertificates).toEqual([]);
+    // Rejecting the benchmark leaves the 1.1 grade at Silver but drops it under 1.0.
+    const { reevaluation } = await updateEvidence(db, (await evidenceOf(db, "npu_benchmark")).id, { status: "rejected" });
+    expect(reevaluation.gradeChanged).toBe(false);
+    expect(reevaluation.supersededCertificates).toEqual([cert.code]);
+  });
+
+  test("an expired older-version certificate is replaced without asking", async () => {
+    const old = await goldWithCertificate(db);
+    await activateVariant(db, "1.1", raiseGold);
+    await runEvaluation(db, STORY);
+    const fresh = await issueCertificate(db, STORY, { today: "2028-12-05" });
+    expect(fresh.framework).toBe("NSF 1.1");
+    expect((await getCertificateHistory(db, old.code)).find((e) => e.kind === "superseded")!.detail).toBe(`Replaced by ${fresh.code}`);
+  });
+
+  test("an older-version certificate on its last valid day still asks", async () => {
+    await goldWithCertificate(db);
+    await activateVariant(db, "1.1", raiseGold);
+    await runEvaluation(db, STORY);
+    await expect(issueCertificate(db, STORY, { today: "2028-12-04" })).rejects.toBeInstanceOf(ConfirmReplaceError);
   });
 
   test("issuing over an older-version certificate needs confirmation naming it", async () => {

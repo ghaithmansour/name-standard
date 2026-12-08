@@ -21,6 +21,14 @@ export class NotCertifiableError extends Error {
   }
 }
 
+/** A criteria draft already exists; there is at most one at a time. */
+export class DraftExistsError extends Error {
+  constructor(message = "A draft already exists. Open it or discard it first.") {
+    super(message);
+    this.name = "DraftExistsError";
+  }
+}
+
 /** Issuing would replace a certificate from an older framework version; staff must confirm. */
 export class ConfirmReplaceError extends Error {
   constructor(

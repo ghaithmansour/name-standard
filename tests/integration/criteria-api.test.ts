@@ -37,7 +37,9 @@ describe("criteria routes", () => {
     const { definition } = (await created.json()).data;
     expect(definition.version).toBe("1.1");
 
-    expect((await draft.POST(call("POST", "/api/v1/frameworks/draft", cookie), ctx)).status).toBe(400);
+    const second = await draft.POST(call("POST", "/api/v1/frameworks/draft", cookie), ctx);
+    expect(second.status).toBe(409);
+    expect((await second.json()).error).toEqual({ code: "draft_exists", message: "A draft already exists. Open it or discard it first." });
 
     const bad = await draft.PUT(call("PUT", "/api/v1/frameworks/draft", cookie, { definition: { code: "NSF" } }), ctx);
     expect(bad.status).toBe(400);
